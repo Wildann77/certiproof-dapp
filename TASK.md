@@ -24,16 +24,16 @@
 - [x] T006 **[TDD — Test First]** Tulis suite pengujian unit, fuzz & invariant untuk aturan inti V1 di `contracts/test/CertificateRegistry.t.sol` — Verify: `cd contracts && forge test --match-path test/CertificateRegistry.t.sol` *(ekspektasi: gagal merah sebelum implementasi T007)*
   - Scope: Tulis test perilaku eksternal untuk kontrol akses (`Owner` vs `Issuer`), 2-step ownership, validasi input & batas byte, anti-duplikasi hash, state machine (`NOT_FOUND` → `REVOKED` → `EXPIRED` → `VALID`), pencabutan, audit events, Init Lock, dan fuzzing dasar.
 - [x] T007 Implementasi Smart Contract UUPS V1 di `contracts/src/CertificateRegistry.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistry.t.sol && forge fmt --check`
-  - Scope: Implementasikan kontrak mewarisi `Initializable`, `Ownable2StepUpgradeable`, dan `UUPSUpgradeable` hingga seluruh test T006 lulus hijau.
+  - Scope: Implementasikan kontrak V1 (Initializable, Ownable2StepUpgradeable, UUPSUpgradeable via `CertificateRegistryBase`) hingga seluruh test T006 lulus hijau.
   - [x] Kunci constructor dengan `_disableInitializers()`, terapkan `initialize(initialOwner)` dan `_authorizeUpgrade` (`onlyOwner`).
   - [x] Implementasikan `grantIssuer`, `revokeIssuer`, `isIssuer`, `issueCertificate`, `revokeCertificate`, `verifyByHash`, dan `verifyById` sesuai `PRD.md#logic-aplikasi`.
 - [x] T008 Buat skrip deployment UUPS Proxy & dry-run lokal di `contracts/script/Deploy.s.sol` — Verify: `cd contracts && forge script script/Deploy.s.sol --ffi`
   - Scope: Deploy `ERC1967Proxy` + V1 + inisialisasi atomik via `Upgrades.deployUUPSProxy`, lalu cetak alamat Proxy & nomor blok deployment untuk konfigurasi web.
-- [ ] T009 **[TDD — Test First]** Tulis suite pengujian upgrade UUPS V1 → V2 & kompatibilitas storage layout di `contracts/test/CertificateRegistryUpgrade.t.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol` *(ekspektasi: gagal merah sebelum implementasi T010)*
+- [x] T009 **[TDD — Test First]** Tulis suite pengujian upgrade UUPS V1 → V2 & kompatibilitas storage layout di `contracts/test/CertificateRegistryUpgrade.t.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol` *(ekspektasi: gagal merah sebelum implementasi T010)*
   - Scope: Tulis test otorisasi upgrade (non-owner & Issuer gagal, hanya `Owner` berhasil), preservasi state sertifikat/`certificateId`/status Issuer, dan validasi storage layout `Upgrades.validateUpgrade`.
-- [ ] T010 Implementasi kandidat V2 & skrip upgrade UUPS di `contracts/src/CertificateRegistryV2.sol`, `contracts/script/Upgrade.s.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol && forge fmt --check`
-  - Scope: Tambahkan anotasi `@custom:oz-upgrades-from CertificateRegistry` pada V2 (pertahankan `@custom:storage-location erc7201:certiproof.storage.CertificateRegistry`) dan skrip `Upgrades.upgradeProxy` hingga seluruh test T009 lulus hijau.
-- [ ] T011 Phase 2 Gate: Verifikasi penuh Smart Contract & keamanan statis — Verify: `cd contracts && forge test --ffi && forge fmt --check` *(opsional: `slither .`)*
+- [x] T010 Implementasi kandidat V2 & skrip upgrade UUPS di `contracts/src/CertificateRegistryV2.sol`, `contracts/src/abstract/CertificateRegistryBase.sol`, `contracts/script/Upgrade.s.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol && forge fmt --check`
+  - Scope: Ekstrak logika & storage ERC-7201 bersama ke `CertificateRegistryBase.sol` (DRY), tambahkan `@custom:oz-upgrades-from CertificateRegistry` + `version()` pada V2 (pertahankan `@custom:storage-location erc7201:certiproof.storage.CertificateRegistry`) dan skrip `Upgrades.upgradeProxy` hingga seluruh test T009 lulus hijau.
+- [x] T011 Phase 2 Gate: Verifikasi penuh Smart Contract & keamanan statis — Verify: `cd contracts && forge test --ffi && forge fmt --check` *(opsional: `slither .`)*
   - Scope: Pastikan seluruh unit, fuzz, invariant, dan UUPS upgrade test hijau serta bebas pelanggaran format/keamanan dasar.
 
 ## Phase 3: ABI Sync & Client Core — Hasher & Gateway *(Selective TDD)*

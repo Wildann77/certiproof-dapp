@@ -27,8 +27,9 @@ certiproof-dapp/
 │   ├── lib/                          # Git submodules (forge-std v1.17.0, openzeppelin-contracts-upgradeable v5.7.0, openzeppelin-foundry-upgrades v0.4.4)
 │   ├── src/
 │   │   ├── interfaces/               # Interface ABI publik kontrak (ICertificateRegistry.sol)
-│   │   ├── CertificateRegistry.sol   # Implementasi UUPS V1 (Initializable, Ownable2StepUpgradeable, UUPSUpgradeable)
-│   │   └── CertificateRegistryV2.sol # (Hanya saat upgrade) Implementasi V2 dengan @custom:oz-upgrades-from
+│   │   ├── abstract/                 # Shared stateful base contract & ERC-7201 storage (CertificateRegistryBase.sol)
+│   │   ├── CertificateRegistry.sol   # Implementasi UUPS V1 (mewarisi CertificateRegistryBase)
+│   │   └── CertificateRegistryV2.sol # Kandidat upgrade UUPS V2 (@custom:oz-upgrades-from CertificateRegistry)
 │   ├── script/
 │   │   ├── Deploy.s.sol              # Deploy ERC1967Proxy + V1 + initialize() via Upgrades.deployUUPSProxy
 │   │   └── Upgrade.s.sol             # Validasi storage layout & upgrade Proxy ke V2 via Upgrades.upgradeProxy
