@@ -1,14 +1,17 @@
-import { FileCheck2, Loader2, QrCode, RotateCcw, Search } from 'lucide-react'
+import { FileCheck2, Info, Loader2, QrCode, RotateCcw, Search } from 'lucide-react'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { FileDropzone } from '@/components/FileDropzone'
 import { Button } from '@/components/ui/button'
-import { Card } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { Skeleton } from '@/components/ui/skeleton'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
+import type { VerificationResult } from '@/lib/gateway/public'
+import type { HexBytes32 } from '@/lib/hasher'
 import { cn } from '@/lib/utils'
 import { CertificateResultCard } from './CertificateResultCard'
 import {
+  type TxProofControls,
   useVerifyCertificate,
   type VerifyGatewayDeps,
   type VerifyMode,
@@ -23,35 +26,88 @@ export interface VerificationWorkbenchProps extends VerifyGatewayDeps {
   readonly className?: string
 }
 
-function RpcLoadingNotice() {
+interface ActiveResultSnapshot {
+  readonly key: string
+  readonly mode: VerifyMode
+  readonly result: VerificationResult
+  readonly computedHash: HexBytes32 | null
+  readonly searchedId: bigint | null
+  readonly txProof: TxProofControls
+}
+
+function RpcLoadingState() {
   return (
-    <div
-      role="status"
-      aria-live="polite"
-      aria-busy="true"
-      className="flex items-center gap-3 rounded-md border border-border bg-canvas px-4 py-3 text-sm font-medium text-ink"
-    >
-      <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
-      <span>Memeriksa catatan di blockchain...</span>
+    <div className="flex flex-col gap-5 animate-in fade-in-0 duration-150">
+      <div
+        role="status"
+        aria-live="polite"
+        aria-busy="true"
+        className="flex items-center gap-3 rounded-lg border border-border bg-surface-soft px-4 py-3 text-sm font-medium text-ink"
+      >
+        <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
+        <span>Memeriksa catatan di blockchain...</span>
+      </div>
+
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-12" aria-hidden="true">
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface/65 p-6 sm:p-8 lg:col-span-7">
+          <div className="flex items-center justify-between gap-3">
+            <Skeleton className="h-7 w-28 rounded-full" />
+            <Skeleton className="h-7 w-40 rounded-full" />
+          </div>
+          <Skeleton className="h-9 w-3/4" />
+          <Skeleton className="h-14 w-full" />
+          <div className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+            <Skeleton className="h-12 w-full" />
+          </div>
+        </div>
+        <div className="flex flex-col gap-4 rounded-xl border border-border bg-surface-dark p-6 lg:col-span-5">
+          <Skeleton className="h-6 w-48 bg-surface-dark-elevated" />
+          <Skeleton className="h-20 w-full bg-surface-dark-soft" />
+          <div className="grid grid-cols-2 gap-3">
+            <Skeleton className="h-16 w-full bg-surface-dark-soft" />
+            <Skeleton className="h-16 w-full bg-surface-dark-soft" />
+          </div>
+        </div>
+      </div>
     </div>
   )
 }
 
-const MODE_DESCRIPTIONS: Record<VerifyMode, { readonly title: string; readonly detail: string }> = {
-  file: {
-    title: 'Verifikasi Integritas File (SHA-256 Lokal)',
-    detail:
-      'Browser menghitung hash SHA-256 dari seluruh byte dokumen Anda secara lokal dan mencocokkannya dengan catatan kontrak. File tidak pernah diunggah.',
-  },
-  id: {
-    title: 'Verifikasi Catatan Certificate ID / QR',
-    detail:
-      'Membaca status catatan on-chain berdasarkan Certificate ID. Metode ini memeriksa status tercatat, bukan kecocokan isi file fisik yang Anda pegang.',
-  },
+function ModeSemanticNotice({ mode }: { readonly mode: VerifyMode }) {
+  if (mode === 'file') {
+    return (
+      <div className="flex items-start gap-2.5 border-b border-border/80 pb-4 text-sm text-body">
+        <FileCheck2 className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+        <div>
+          <p className="font-medium text-ink">Verifikasi Integritas File (SHA-256 Lokal)</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-ink sm:text-sm">
+            Browser menghitung hash SHA-256 dari seluruh byte dokumen Anda secara lokal dan
+            mencocokkannya dengan catatan kontrak. File tidak pernah diunggah.
+          </p>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <div className="flex items-start gap-2.5 border-b border-border/80 pb-4 text-sm text-body">
+      <Info className="mt-0.5 size-4 shrink-0 text-accent" aria-hidden="true" />
+      <div>
+        <p className="font-medium text-ink">Verifikasi Catatan Certificate ID / QR</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-muted-ink sm:text-sm">
+          Membaca status catatan on-chain berdasarkan Certificate ID. Metode ini memeriksa status
+          tercatat, bukan kecocokan isi file fisik yang Anda pegang.
+        </p>
+      </div>
+    </div>
+  )
 }
 
 /**
- * Above-the-fold public verification workbench with `File Sertifikat` and `Certificate ID / QR` tabs.
+ * Clean single-surface public verification workbench with synchronized tabs and zero double-animation.
  */
 export function VerificationWorkbench({
   initialCertificateId,
@@ -73,7 +129,30 @@ export function VerificationWorkbench({
     config: injectedConfig,
   })
 
-  const modeInfo = MODE_DESCRIPTIONS[activeTab]
+  const activeResultSnapshot: ActiveResultSnapshot | null =
+    activeTab === 'file' && file.phase === 'success' && file.result
+      ? {
+          key: `file-${file.hashResult?.hash ?? ''}`,
+          mode: 'file',
+          result: file.result,
+          computedHash: file.hashResult?.hash ?? null,
+          searchedId: null,
+          txProof: file.txProof,
+        }
+      : activeTab === 'id' && id.phase === 'success' && id.result
+        ? {
+            key: `id-${id.submittedId?.toString() ?? ''}`,
+            mode: 'id',
+            result: id.result,
+            computedHash: null,
+            searchedId: id.submittedId,
+            txProof: id.txProof,
+          }
+        : null
+
+  const isRpcLoading =
+    (activeTab === 'file' && file.phase === 'rpc-loading') ||
+    (activeTab === 'id' && id.phase === 'rpc-loading')
 
   return (
     <section
@@ -88,13 +167,13 @@ export function VerificationWorkbench({
         />
       )}
 
-      <Card>
+      <div className="rounded-xl border border-border bg-surface/75 p-5 sm:p-8">
         <Tabs
           value={activeTab}
           onValueChange={(value) => setActiveTab(value as VerifyMode)}
           className="gap-5"
         >
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <TabsList className="w-full sm:w-fit">
               <TabsTrigger value="file" className="flex-1 sm:flex-initial">
                 <FileCheck2 className="size-4" aria-hidden="true" />
@@ -105,17 +184,15 @@ export function VerificationWorkbench({
                 <span>Certificate ID / QR</span>
               </TabsTrigger>
             </TabsList>
+
+            <span className="text-xs font-medium text-muted-ink">
+              Tanpa akun · Tanpa Wallet · Read-only
+            </span>
           </div>
 
-          <div
-            role="note"
-            className="rounded-md border border-border bg-canvas px-4 py-3 text-sm leading-relaxed text-body"
-          >
-            <p className="font-semibold text-ink">{modeInfo.title}</p>
-            <p className="mt-0.5 text-xs text-muted-ink sm:text-sm">{modeInfo.detail}</p>
-          </div>
+          <TabsContent value="file" className="flex flex-col gap-5">
+            <ModeSemanticNotice mode="file" />
 
-          <TabsContent value="file" className="flex flex-col gap-4">
             <FileDropzone
               id="verify-file-input"
               fileName={file.selectedFile?.fileName}
@@ -135,8 +212,6 @@ export function VerificationWorkbench({
               onClear={file.reset}
             />
 
-            {file.phase === 'rpc-loading' && <RpcLoadingNotice />}
-
             {file.error && file.error.source === 'gateway' && (
               <ErrorBanner
                 title="Gagal Memeriksa Hash Dokumen"
@@ -147,7 +222,9 @@ export function VerificationWorkbench({
             )}
           </TabsContent>
 
-          <TabsContent value="id" className="flex flex-col gap-4">
+          <TabsContent value="id" className="flex flex-col gap-5">
+            <ModeSemanticNotice mode="id" />
+
             <form
               onSubmit={(event) => {
                 event.preventDefault()
@@ -157,7 +234,9 @@ export function VerificationWorkbench({
               className="flex flex-col gap-3"
             >
               <div className="flex flex-col gap-2">
-                <Label htmlFor="verify-certificate-id">Certificate ID</Label>
+                <Label htmlFor="verify-certificate-id" className="text-sm font-medium text-ink">
+                  Certificate ID
+                </Label>
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-start">
                   <Input
                     id="verify-certificate-id"
@@ -174,7 +253,7 @@ export function VerificationWorkbench({
                     className="font-mono"
                   />
 
-                  <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="flex flex-col gap-2.5 sm:flex-row">
                     <Button
                       type="submit"
                       disabled={id.phase === 'rpc-loading'}
@@ -221,8 +300,6 @@ export function VerificationWorkbench({
               </div>
             </form>
 
-            {id.phase === 'rpc-loading' && <RpcLoadingNotice />}
-
             {id.error && id.error.source === 'gateway' && (
               <ErrorBanner
                 title="Gagal Membaca Certificate ID"
@@ -233,25 +310,19 @@ export function VerificationWorkbench({
             )}
           </TabsContent>
         </Tabs>
-      </Card>
+      </div>
 
-      {activeTab === 'file' && file.phase === 'success' && file.result && (
-        <CertificateResultCard
-          mode="file"
-          result={file.result}
-          computedHash={file.hashResult?.hash ?? null}
-          config={config}
-          txProof={file.txProof}
-        />
-      )}
+      {isRpcLoading && <RpcLoadingState />}
 
-      {activeTab === 'id' && id.phase === 'success' && id.result && (
+      {!isRpcLoading && activeResultSnapshot && (
         <CertificateResultCard
-          mode="id"
-          result={id.result}
-          searchedId={id.submittedId}
+          key={activeResultSnapshot.key}
+          mode={activeResultSnapshot.mode}
+          result={activeResultSnapshot.result}
+          computedHash={activeResultSnapshot.computedHash}
+          searchedId={activeResultSnapshot.searchedId}
           config={config}
-          txProof={id.txProof}
+          txProof={activeResultSnapshot.txProof}
         />
       )}
     </section>

@@ -31,7 +31,7 @@ function formatUnixTimestamp(seconds: number): string {
 
 /**
  * Displays verification outcome (`VALID | REVOKED | EXPIRED | NOT_FOUND`),
- * explicit File-vs-ID interpretation guidance, and the dark ProofInspector side-by-side on desktop.
+ * crisp editorial File-vs-ID scope guidance, and the dark ProofInspector side-by-side on desktop.
  */
 export function CertificateResultCard({
   mode,
@@ -50,21 +50,24 @@ export function CertificateResultCard({
       data-testid="verification-result"
       data-status={status}
       data-mode={mode}
-      className={cn('grid grid-cols-1 gap-6 lg:grid-cols-12', className)}
+      className={cn(
+        'grid grid-cols-1 gap-6 animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out lg:grid-cols-12',
+        className,
+      )}
     >
-      <Card className="lg:col-span-7">
-        <CardHeader className="gap-3">
+      <Card className="bg-surface lg:col-span-7">
+        <CardHeader className="gap-3.5">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <StatusBadge status={status} />
-            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-canvas px-3 py-1 text-xs font-medium text-muted-ink">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-soft px-3 py-1 text-xs font-medium text-muted-ink">
               {mode === 'file' ? (
                 <>
-                  <FileCheck2 className="size-3.5 text-primary" aria-hidden="true" />
+                  <FileCheck2 className="size-3.5 text-accent" aria-hidden="true" />
                   <span>Verifikasi Integritas File</span>
                 </>
               ) : (
                 <>
-                  <QrCode className="size-3.5 text-primary" aria-hidden="true" />
+                  <QrCode className="size-3.5 text-accent" aria-hidden="true" />
                   <span>Verifikasi Catatan ID / QR</span>
                 </>
               )}
@@ -72,28 +75,28 @@ export function CertificateResultCard({
           </div>
 
           {isNotFound ? (
-            <h2 className="font-display text-[24px] leading-[1.2] font-normal tracking-[-0.015em] text-ink sm:text-[28px]">
+            <h2 className="font-display text-[26px] leading-[1.15] font-normal tracking-[-0.015em] text-ink sm:text-[34px]">
               {mode === 'file'
                 ? 'Sidik Jari Dokumen Tidak Ditemukan'
                 : 'Catatan Sertifikat Tidak Ditemukan'}
             </h2>
           ) : (
-            <h2 className="font-display text-[24px] leading-[1.2] font-normal tracking-[-0.015em] text-ink sm:text-[28px]">
+            <h2 className="font-display text-[26px] leading-[1.15] font-normal tracking-[-0.015em] text-ink sm:text-[34px]">
               {certificate.courseTitle}
             </h2>
           )}
         </CardHeader>
 
-        <CardContent className="flex flex-col gap-4">
+        <CardContent className="flex flex-col gap-5">
           {mode === 'id' ? (
             <div
               role="note"
-              className="flex items-start gap-2.5 rounded-md border border-warning/35 border-l-4 border-l-warning bg-warning-soft p-3 text-xs leading-relaxed text-body"
+              className="flex items-start gap-2.5 border-y border-border/80 py-3 text-xs leading-relaxed text-muted-ink sm:text-[13px]"
             >
               <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
               <p>
                 Pemeriksaan via Certificate ID / QR hanya membaca catatan status di blockchain dan{' '}
-                <strong className="font-semibold text-ink">
+                <strong className="font-medium text-ink">
                   tidak memvalidasi kecocokan byte file fisik
                 </strong>{' '}
                 yang mungkin Anda pegang.
@@ -103,7 +106,7 @@ export function CertificateResultCard({
             !isNotFound && (
               <div
                 role="note"
-                className="flex items-start gap-2.5 rounded-md border border-success/35 bg-success-soft p-3 text-xs leading-relaxed text-body"
+                className="flex items-start gap-2.5 border-y border-border/80 py-3 text-xs leading-relaxed text-muted-ink sm:text-[13px]"
               >
                 <FileCheck2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
                 <p>
@@ -115,13 +118,13 @@ export function CertificateResultCard({
           )}
 
           {isNotFound ? (
-            <div className="flex flex-col gap-3 rounded-md border border-border bg-canvas p-4 text-sm text-body">
+            <div className="flex flex-col gap-3 rounded-lg border border-border bg-surface-soft p-5 text-sm leading-relaxed text-body">
               <p>
                 {mode === 'file'
                   ? 'Hash SHA-256 dari dokumen yang dipilih tidak cocok dengan catatan sertifikat mana pun pada kontrak aktif. Perubahan satu byte, metadata PDF, atau kompresi ulang menghasilkan hash berbeda.'
                   : `Certificate ID #${searchedId?.toString() ?? '-'} belum terdaftar pada kontrak aktif.`}
               </p>
-              <p className="text-xs text-muted-ink">
+              <p className="border-t border-border/70 pt-3 text-xs text-muted-ink">
                 Catatan interpretasi: Status NOT_FOUND tidak secara otomatis berarti pemalsuan;
                 status ini hanya menyatakan bahwa hash atau ID tidak ditemukan pada kontrak yang
                 diperiksa.
@@ -132,24 +135,32 @@ export function CertificateResultCard({
               {status === 'REVOKED' && (
                 <div
                   role="alert"
-                  className="flex flex-col gap-2 rounded-md border border-error/35 border-l-4 border-l-error bg-error-soft p-4"
+                  className="flex flex-col gap-3.5 rounded-lg border border-error/30 bg-error-soft/75 p-4 sm:p-5"
                 >
-                  <div className="flex items-center gap-2 text-sm font-semibold text-error">
-                    <ShieldAlert className="size-4 shrink-0" aria-hidden="true" />
-                    <span>Sertifikat Telah Dicabut</span>
-                  </div>
-                  <dl className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2">
+                  <div className="flex items-center gap-2.5">
+                    <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-error/15 text-error">
+                      <ShieldAlert className="size-4" aria-hidden="true" />
+                    </span>
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                      <p className="text-sm font-medium text-error">Sertifikat Telah Dicabut</p>
+                      <p className="text-xs text-body">
+                        Catatan ini dibatalkan secara permanen di Smart Contract.
+                      </p>
+                    </div>
+                  </div>
+
+                  <dl className="grid grid-cols-1 gap-3 border-t border-error/20 pt-3.5 text-sm sm:grid-cols-2">
+                    <div>
+                      <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                         ALASAN PENCABUTAN
                       </dt>
-                      <dd className="mt-0.5 text-ink">{certificate.revocationReason}</dd>
+                      <dd className="mt-1 font-medium text-ink">{certificate.revocationReason}</dd>
                     </div>
                     <div>
-                      <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                      <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                         WAKTU PENCABUTAN
                       </dt>
-                      <dd className="mt-0.5 tabular-nums text-ink">
+                      <dd className="mt-1 font-mono text-[13px] tabular-nums text-ink">
                         {formatUnixTimestamp(certificate.revokedAt)}
                       </dd>
                     </div>
@@ -160,12 +171,14 @@ export function CertificateResultCard({
               {status === 'EXPIRED' && (
                 <div
                   role="note"
-                  className="flex items-start gap-2.5 rounded-md border border-warning/35 bg-warning-soft p-3.5 text-sm text-body"
+                  className="flex items-start gap-3 rounded-lg border border-warning/30 bg-warning-soft/75 p-4 text-sm text-body"
                 >
-                  <ClockAlert className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
-                  <p>
+                  <span className="flex size-7 shrink-0 items-center justify-center rounded-md bg-warning/15 text-warning">
+                    <ClockAlert className="size-4" aria-hidden="true" />
+                  </span>
+                  <p className="leading-relaxed">
                     Sertifikat terdaftar di blockchain, tetapi masa berlakunya telah berakhir pada{' '}
-                    <span className="font-medium tabular-nums text-ink">
+                    <span className="font-mono text-[13px] font-medium tabular-nums text-ink">
                       {formatUnixTimestamp(certificate.expiresAt)}
                     </span>
                     .
@@ -173,27 +186,25 @@ export function CertificateResultCard({
                 </div>
               )}
 
-              <dl className="grid grid-cols-1 gap-4 border-t border-border pt-4 sm:grid-cols-2">
+              <dl className="grid grid-cols-1 gap-5 pt-1 sm:grid-cols-2">
                 <div>
-                  <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                  <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                     NAMA PENERIMA
                   </dt>
-                  <dd className="mt-1 text-[15px] font-medium text-ink">
+                  <dd className="mt-1 text-base font-medium text-ink">
                     {certificate.recipientName}
                   </dd>
                 </div>
 
                 <div>
-                  <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                  <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                     INSTITUSI PENERBIT
                   </dt>
-                  <dd className="mt-1 text-[15px] font-medium text-ink">
-                    {certificate.issuerName}
-                  </dd>
+                  <dd className="mt-1 text-base font-medium text-ink">{certificate.issuerName}</dd>
                 </div>
 
                 <div>
-                  <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                  <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                     TANGGAL TERBIT ON-CHAIN
                   </dt>
                   <dd className="mt-1 text-sm tabular-nums text-body">
@@ -202,7 +213,7 @@ export function CertificateResultCard({
                 </div>
 
                 <div>
-                  <dt className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+                  <dt className="text-[11px] font-medium tracking-[0.08em] text-muted-ink uppercase">
                     MASA BERLAKU
                   </dt>
                   <dd className="mt-1 text-sm tabular-nums text-body">
@@ -214,7 +225,7 @@ export function CertificateResultCard({
               </dl>
 
               {status === 'VALID' && (
-                <p className="border-t border-border-soft pt-3 text-xs leading-relaxed text-muted-ink">
+                <p className="border-t border-border-soft pt-3.5 text-xs leading-relaxed text-muted-ink">
                   Status VALID menunjukkan catatan sertifikat terdaftar, belum dicabut, dan masih
                   dalam masa berlaku. Status ini bukan bukti independen atas kebenaran informasi di
                   dunia nyata.
