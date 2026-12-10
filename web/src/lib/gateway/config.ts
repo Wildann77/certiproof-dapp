@@ -1,12 +1,5 @@
 import { getAddress, isAddress, zeroAddress } from 'viem'
-import { type Config, createConfig, http } from 'wagmi'
-import { getAccount, getWalletClient as getWagmiWalletClient } from 'wagmi/actions'
-import {
-  createGatewayPublicClient,
-  createPublicGateway,
-  createWalletGateway,
-  resolveViemChain,
-} from './client'
+import { createGatewayPublicClient, createPublicGateway } from './client'
 import { GatewayError } from './errors'
 import { DEFAULT_LOG_CHUNK_SIZE } from './logs'
 import {
@@ -122,21 +115,6 @@ export function parseGatewayConfig(rawEnv: Record<string, string | undefined>): 
   }
 }
 
-/**
- * Creates a client-only Wagmi config with EIP-6963 multi-injected provider discovery.
- */
-export function createGatewayWagmiConfig(config: GatewayConfig): Config {
-  const chain = resolveViemChain(config.chainId)
-  return createConfig({
-    chains: [chain],
-    transports: {
-      [chain.id]: http(config.rpcUrl),
-    },
-    multiInjectedProviderDiscovery: true,
-    ssr: false,
-  })
-}
-
 export function getExplorerTxUrl(explorerUrl: string | undefined, txHash: Hex): string | null {
   if (!explorerUrl) return null
   return `${explorerUrl.replace(/\/+$/, '')}/tx/${txHash}`
@@ -150,27 +128,55 @@ export function getExplorerAddressUrl(
   return `${explorerUrl.replace(/\/+$/, '')}/address/${address}`
 }
 
-export const gatewayConfig: GatewayConfig = parseGatewayConfig(
-  import.meta.env as unknown as Record<string, string | undefined>,
-)
+let cachedGatewayConfig: GatewayConfig | null = null
+let cachedPublicClient: ReturnType<typeof createGatewayPublicClient> | null = null
+let cachedPublicGateway: ReturnType<typeof createPublicGateway> | null = null
+const resetHooks = new Set<() => void>()
 
-export const wagmiConfig: Config = createGatewayWagmiConfig(gatewayConfig)
+export function registerGatewayResetHook(hook: () => void): void {
+  resetHooks.add(hook)
+}
 
-const defaultPublicClient = createGatewayPublicClient(gatewayConfig)
+/**
+ * Lazily validates and caches `VITE_*` gateway environment configuration on first access.
+ */
+export function getGatewayConfig(): GatewayConfig {
+  if (!cachedGatewayConfig) {
+    cachedGatewayConfig = parseGatewayConfig(
+      import.meta.env as unknown as Record<string, string | undefined>,
+    )
+  }
+  return cachedGatewayConfig
+}
 
-export const publicGateway = createPublicGateway({
-  publicClient: defaultPublicClient,
-  config: gatewayConfig,
-})
+export function getDefaultPublicClient() {
+  if (!cachedPublicClient) {
+    cachedPublicClient = createGatewayPublicClient(getGatewayConfig())
+  }
+  return cachedPublicClient
+}
 
-export const walletGateway = createWalletGateway({
-  publicClient: defaultPublicClient,
-  config: gatewayConfig,
-  getWalletClient: async () => {
-    const account = getAccount(wagmiConfig)
-    if (!account.isConnected) {
-      return null
-    }
-    return getWagmiWalletClient(wagmiConfig)
-  },
-})
+/**
+ * Lazily creates and caches the read-only Public Gateway adapter.
+ */
+export function getPublicGateway() {
+  if (!cachedPublicGateway) {
+    cachedPublicGateway = createPublicGateway({
+      publicClient: getDefaultPublicClient(),
+      config: getGatewayConfig(),
+    })
+  }
+  return cachedPublicGateway
+}
+
+/**
+ * Clears cached lazy gateway singletons (intended for isolated unit tests).
+ */
+export function resetGatewayConfigCache(): void {
+  cachedGatewayConfig = null
+  cachedPublicClient = null
+  cachedPublicGateway = null
+  for (const hook of resetHooks) {
+    hook()
+  }
+}

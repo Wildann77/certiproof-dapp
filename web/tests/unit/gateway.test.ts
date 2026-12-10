@@ -312,27 +312,33 @@ describe('config.ts (Eager Env Validation)', () => {
     ).toThrow(GatewayError)
   })
 
-  it('validates env eagerly when config.ts module is imported', async () => {
-    vi.resetModules()
+  it('validates env lazily on first getter access and caches singletons', async () => {
     vi.stubEnv('VITE_CHAIN_ID', '')
     vi.stubEnv('VITE_RPC_URL', '')
     vi.stubEnv('VITE_CONTRACT_ADDRESS', '')
     vi.stubEnv('VITE_DEPLOY_BLOCK', '')
 
-    await expect(import('@/lib/gateway/config')).rejects.toMatchObject({
-      name: 'GatewayError',
-      code: 'CONFIG_INVALID',
-    })
+    const mod = await import('@/lib/gateway')
+    mod.resetGatewayConfigCache()
 
-    vi.resetModules()
+    expect(() => mod.getGatewayConfig()).toThrowError(
+      expect.objectContaining({
+        name: 'GatewayError',
+        code: 'CONFIG_INVALID',
+      }),
+    )
+
     vi.stubEnv('VITE_CHAIN_ID', '31337')
     vi.stubEnv('VITE_RPC_URL', 'http://127.0.0.1:8545')
     vi.stubEnv('VITE_CONTRACT_ADDRESS', PROXY_ADDRESS)
     vi.stubEnv('VITE_DEPLOY_BLOCK', '0')
 
-    const mod = await import('@/lib/gateway/config')
-    expect(mod.gatewayConfig.chainId).toBe(31337)
-    expect(mod.wagmiConfig.chains[0]?.id).toBe(31337)
+    const config = mod.getGatewayConfig()
+    const wagmi = mod.getWagmiConfig()
+    expect(config.chainId).toBe(31337)
+    expect(wagmi.chains[0]?.id).toBe(31337)
+    expect(mod.getGatewayConfig()).toBe(config)
+    expect(mod.getWagmiConfig()).toBe(wagmi)
   })
 })
 
