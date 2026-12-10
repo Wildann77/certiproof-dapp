@@ -8,58 +8,136 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
-@theme {
-  /* Color Palette — CertiProof Hybrid Trust-Workbench (DESIGN.md) */
-  --color-canvas: #faf9f5;
-  --color-surface: #efe9de;
-  --color-surface-soft: #f5f0e8;
-  --color-surface-strong: #e8e0d2;
-  --color-surface-dark: #181715;
-  --color-surface-dark-soft: #1f1e1b;
-  --color-surface-dark-elevated: #252320;
+@custom-variant dark (&:where(.dark, .dark *));
 
-  --color-primary: #a9583e;
-  --color-primary-active: #8f462f;
-  --color-primary-disabled: #e6dfd8;
-  --color-accent: #cc785c;
-  --color-accent-teal: #5db8a6;
-  --color-accent-amber: #e8a55a;
+/* Light Mode — Claude Warm Cream (#faf9f5) */
+:root {
+  color-scheme: light;
+  --canvas: #faf9f5;
+  --surface-soft: #f5f0e8;
+  --surface: #efe9de;
+  --surface-strong: #e8e0d2;
+  --surface-dark: #181715;
+  --surface-dark-soft: #1f1e1b;
+  --surface-dark-elevated: #252320;
 
-  --color-ink: #141413;
-  --color-body: #3d3d3a;
-  --color-muted-ink: #5c5a54;
-  --color-on-primary: #ffffff;
-  --color-on-dark: #faf9f5;
-  --color-on-dark-soft: #a09d96;
+  --primary: #cc785c;
+  --primary-active: #a9583e;
+  --primary-disabled: #e6dfd8;
+  --on-primary: #141413;
+  --accent: #a9583e;
+  --coral: #cc785c;
+  --accent-teal: #2d7d6e;
+  --accent-amber: #8a6200;
 
-  --color-border: #e6dfd8;
-  --color-border-soft: #ebe6df;
+  --ink: #141413;
+  --body: #3d3d3a;
+  --muted-ink: #5c5a54;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
 
-  --color-success: #2f7a44;
-  --color-success-soft: #edf6ef;
-  --color-dark-success: #5db872;
-  --color-warning: #8a6200;
-  --color-warning-soft: #fdf6e7;
-  --color-error: #b33636;
-  --color-error-soft: #fbeeee;
+  --border: #e6dfd8;
+  --border-soft: #ebe6df;
+
+  --success: #2f7a44;
+  --success-soft: #edf6ef;
+  --dark-success: #5db872;
+  --warning: #8a6200;
+  --warning-soft: #fdf6e7;
+  --error: #b33636;
+  --error-soft: #fbeeee;
+}
+
+/* Dark Mode (Default) — Claude Warm Charcoal (#181715) */
+.dark {
+  color-scheme: dark;
+  --canvas: #181715;
+  --surface-soft: #1f1e1b;
+  --surface: #252320;
+  --surface-strong: #2e2b27;
+  --surface-dark: #141311;
+  --surface-dark-soft: #1b1a17;
+  --surface-dark-elevated: #252320;
+
+  --primary: #cc785c;
+  --primary-active: #a9583e;
+  --primary-disabled: #2e2b27;
+  --on-primary: #141413;
+  --accent: #cc785c;
+  --coral: #cc785c;
+  --accent-teal: #5db8a6;
+  --accent-amber: #e8a55a;
+
+  --ink: #faf9f5;
+  --body: #d4d0c7;
+  --muted-ink: #a09d96;
+  --on-dark: #faf9f5;
+  --on-dark-soft: #a09d96;
+
+  --border: #2e2b27;
+  --border-soft: #252320;
+
+  --success: #5db872;
+  --success-soft: #1a2b1e;
+  --dark-success: #5db872;
+  --warning: #e8a55a;
+  --warning-soft: #2d2414;
+  --error: #e06c6c;
+  --error-soft: #311b1b;
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface-soft: var(--surface-soft);
+  --color-surface: var(--surface);
+  --color-surface-strong: var(--surface-strong);
+  --color-surface-dark: var(--surface-dark);
+  --color-surface-dark-soft: var(--surface-dark-soft);
+  --color-surface-dark-elevated: var(--surface-dark-elevated);
+
+  --color-primary: var(--primary);
+  --color-primary-active: var(--primary-active);
+  --color-primary-disabled: var(--primary-disabled);
+  --color-on-primary: var(--on-primary);
+  --color-accent: var(--accent);
+  --color-coral: var(--coral);
+  --color-accent-teal: var(--accent-teal);
+  --color-accent-amber: var(--accent-amber);
+
+  --color-ink: var(--ink);
+  --color-body: var(--body);
+  --color-muted-ink: var(--muted-ink);
+  --color-on-dark: var(--on-dark);
+  --color-on-dark-soft: var(--on-dark-soft);
+
+  --color-border: var(--border);
+  --color-border-soft: var(--border-soft);
+
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-dark-success: var(--dark-success);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-error: var(--error);
+  --color-error-soft: var(--error-soft);
 
   /* shadcn/ui semantic tokens */
-  --color-background: var(--color-canvas);
-  --color-foreground: var(--color-ink);
-  --color-card: var(--color-surface);
-  --color-card-foreground: var(--color-ink);
-  --color-popover: var(--color-canvas);
-  --color-popover-foreground: var(--color-ink);
-  --color-primary-foreground: var(--color-on-primary);
-  --color-secondary: var(--color-surface-soft);
-  --color-secondary-foreground: var(--color-ink);
-  --color-muted: var(--color-surface);
-  --color-muted-foreground: var(--color-muted-ink);
-  --color-accent-foreground: var(--color-ink);
-  --color-destructive: var(--color-error);
-  --color-destructive-foreground: var(--color-on-primary);
-  --color-input: var(--color-border);
-  --color-ring: var(--color-primary);
+  --color-background: var(--canvas);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface-soft);
+  --color-popover-foreground: var(--ink);
+  --color-primary-foreground: var(--on-primary);
+  --color-secondary: var(--surface);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-soft);
+  --color-muted-foreground: var(--muted-ink);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--error);
+  --color-destructive-foreground: #ffffff;
+  --color-input: var(--border);
+  --color-ring: var(--primary);
 
   /* Typography */
   --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -67,6 +145,7 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Radius */
+  --radius-xs: 4px;
   --radius-sm: 6px;
   --radius-md: 8px;
   --radius-lg: 12px;
@@ -76,22 +155,23 @@
 
 @layer base {
   * {
-    border-color: var(--color-border);
+    border-color: var(--border);
   }
 
   html {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
+    scroll-behavior: smooth;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   body {
-    background-color: var(--color-canvas);
-    color: var(--color-ink);
+    background-color: var(--canvas);
+    color: var(--ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: 16px;
     line-height: 1.55;
     margin: 0;
   }
@@ -111,13 +191,12 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms;
+    animation-iteration-count: 1;
+    transition-duration: 0.01ms;
     scroll-behavior: auto;
-  }
-
-  .animate-pulse,
-  .animate-bounce,
-  .animate-ping {
-    animation: none;
   }
 }
