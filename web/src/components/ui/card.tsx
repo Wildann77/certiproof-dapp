@@ -5,7 +5,10 @@ function Card({ className, ...props }: ComponentProps<'div'>) {
   return (
     <div
       data-slot="card"
-      className={cn('rounded-lg border border-border bg-surface p-6 text-ink', className)}
+      className={cn(
+        'rounded-xl border border-border bg-surface/80 p-6 text-ink transition-colors duration-150 sm:p-8',
+        className,
+      )}
       {...props}
     />
   )
@@ -21,7 +24,7 @@ function CardTitle({ className, ...props }: ComponentProps<'h3'>) {
   return (
     <h3
       data-slot="card-title"
-      className={cn('text-xl font-semibold leading-[1.3] text-ink', className)}
+      className={cn('text-lg font-medium leading-[1.4] text-ink', className)}
       {...props}
     />
   )
@@ -31,7 +34,7 @@ function CardDescription({ className, ...props }: ComponentProps<'p'>) {
   return (
     <p
       data-slot="card-description"
-      className={cn('text-sm leading-normal text-muted-ink', className)}
+      className={cn('text-sm leading-relaxed text-muted-ink', className)}
       {...props}
     />
   )
