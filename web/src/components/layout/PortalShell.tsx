@@ -1,0 +1,485 @@
+import {
+  AlertTriangle,
+  ArrowRightLeft,
+  CheckCircle2,
+  ClipboardList,
+  ExternalLink,
+  FilePlus2,
+  History,
+  KeyRound,
+  Lock,
+  type LucideIcon,
+  Menu,
+  ShieldAlert,
+  ShieldCheck,
+  Users,
+  Wallet,
+} from 'lucide-react'
+import { type ReactNode, useState } from 'react'
+import { BrandMark } from '@/components/layout/BrandMark'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from '@/components/ui/sheet'
+import type { Address, SupportedChainId } from '@/lib/gateway'
+import { cn } from '@/lib/utils'
+
+export type PortalNavId = 'issue' | 'history' | 'admin-issuers' | 'admin-ownership' | 'admin-audit'
+
+export interface PortalWalletConnector {
+  readonly id: string
+  readonly name: string
+}
+
+export interface PortalShellProps {
+  readonly children: ReactNode
+  readonly activeNav?: PortalNavId
+  readonly isConnected?: boolean
+  readonly connectedAddress?: Address | null
+  readonly activeChainId?: number | null
+  readonly targetChainId?: SupportedChainId
+  readonly isOwner?: boolean
+  readonly isIssuer?: boolean
+  readonly isPendingOwner?: boolean
+  readonly connectors?: readonly PortalWalletConnector[]
+  readonly isConnecting?: boolean
+  readonly isSwitchingNetwork?: boolean
+  readonly onConnect?: (connectorId?: string) => void
+  readonly onDisconnect?: () => void
+  readonly onSwitchNetwork?: () => void
+  readonly onNavigate?: (navId: PortalNavId, href: string) => void
+  readonly className?: string
+}
+
+interface NavItemConfig {
+  readonly id: PortalNavId
+  readonly label: string
+  readonly href: string
+  readonly icon: LucideIcon
+  readonly group: 'issuer' | 'admin'
+  readonly requirementHint: string
+  readonly isAllowed: (flags: RoleFlags) => boolean
+}
+
+interface RoleFlags {
+  readonly isConnected: boolean
+  readonly isOwner: boolean
+  readonly isIssuer: boolean
+  readonly isPendingOwner: boolean
+}
+
+const PORTAL_NAV_ITEMS: readonly NavItemConfig[] = [
+  {
+    id: 'issue',
+    label: 'Terbitkan Sertifikat',
+    href: '/issuer',
+    icon: FilePlus2,
+    group: 'issuer',
+    requirementHint: 'Perlu Issuer',
+    isAllowed: (f) => f.isConnected && f.isIssuer,
+  },
+  {
+    id: 'history',
+    label: 'Riwayat Saya',
+    href: '/issuer?tab=history',
+    icon: History,
+    group: 'issuer',
+    requirementHint: 'Perlu Issuer',
+    isAllowed: (f) => f.isConnected && f.isIssuer,
+  },
+  {
+    id: 'admin-issuers',
+    label: 'Kelola Issuer',
+    href: '/admin',
+    icon: Users,
+    group: 'admin',
+    requirementHint: 'Khusus Owner',
+    isAllowed: (f) => f.isConnected && f.isOwner,
+  },
+  {
+    id: 'admin-ownership',
+    label: 'Transfer Ownership',
+    href: '/admin?tab=ownership',
+    icon: KeyRound,
+    group: 'admin',
+    requirementHint: 'Owner / Calon Owner',
+    isAllowed: (f) => f.isConnected && (f.isOwner || f.isPendingOwner),
+  },
+  {
+    id: 'admin-audit',
+    label: 'Audit Semua Sertifikat',
+    href: '/admin?tab=audit',
+    icon: ClipboardList,
+    group: 'admin',
+    requirementHint: 'Khusus Owner',
+    isAllowed: (f) => f.isConnected && f.isOwner,
+  },
+]
+
+function truncateAddress(address: Address): string {
+  if (address.length <= 12) return address
+  return `${address.slice(0, 6)}…${address.slice(-4)}`
+}
+
+function formatChainLabel(chainId: number | null | undefined): string {
+  if (chainId === 11155111) return 'Sepolia · 11155111'
+  if (chainId === 31337) return 'Anvil · 31337'
+  if (typeof chainId === 'number') return `Chain · ${chainId}`
+  return 'Jaringan Belum Terdeteksi'
+}
+
+function resolveRoleBadge(flags: RoleFlags): {
+  label: string
+  variant: 'valid' | 'expired' | 'revoked' | 'notFound'
+  icon: LucideIcon
+} {
+  if (!flags.isConnected) {
+    return { label: 'Belum Terhubung', variant: 'notFound', icon: Wallet }
+  }
+  if (flags.isOwner && flags.isIssuer) {
+    return { label: 'Owner · Authorized Issuer', variant: 'valid', icon: ShieldCheck }
+  }
+  if (flags.isOwner) {
+    return { label: 'Owner', variant: 'valid', icon: KeyRound }
+  }
+  if (flags.isIssuer) {
+    return { label: 'Authorized Issuer', variant: 'valid', icon: CheckCircle2 }
+  }
+  if (flags.isPendingOwner) {
+    return { label: 'Calon Owner', variant: 'expired', icon: KeyRound }
+  }
+  return { label: 'Tidak Terotorisasi', variant: 'revoked', icon: ShieldAlert }
+}
+
+interface PortalSidebarNavProps {
+  readonly activeNav?: PortalNavId
+  readonly flags: RoleFlags
+  readonly onNavigate?: (navId: PortalNavId, href: string) => void
+  readonly onItemSelected?: () => void
+}
+
+function PortalSidebarNav({ activeNav, flags, onNavigate, onItemSelected }: PortalSidebarNavProps) {
+  const issuerItems = PORTAL_NAV_ITEMS.filter((item) => item.group === 'issuer')
+  const adminItems = PORTAL_NAV_ITEMS.filter((item) => item.group === 'admin')
+
+  const renderNavGroup = (heading: string, items: readonly NavItemConfig[]) => (
+    <div className="flex flex-col gap-1.5">
+      <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+        {heading}
+      </p>
+      <ul className="flex flex-col gap-1">
+        {items.map((item) => {
+          const Icon = item.icon
+          const isActive = activeNav === item.id
+          const unlocked = item.isAllowed(flags)
+
+          return (
+            <li key={item.id}>
+              <a
+                href={item.href}
+                aria-current={isActive ? 'page' : undefined}
+                aria-disabled={!unlocked ? 'true' : undefined}
+                onClick={(event) => {
+                  if (onNavigate) {
+                    event.preventDefault()
+                    onNavigate(item.id, item.href)
+                  }
+                  onItemSelected?.()
+                }}
+                className={cn(
+                  'flex min-h-11 items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25',
+                  isActive
+                    ? 'bg-surface-strong text-ink'
+                    : unlocked
+                      ? 'text-body hover:bg-surface hover:text-ink'
+                      : 'text-muted-ink hover:bg-surface/70',
+                )}
+              >
+                <span className="flex min-w-0 items-center gap-2.5">
+                  <Icon
+                    className={cn('size-4 shrink-0', isActive ? 'text-primary' : 'text-muted-ink')}
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {!unlocked && (
+                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-canvas px-2 py-0.5 text-[11px] font-medium text-muted-ink">
+                    <Lock className="size-3" aria-hidden="true" />
+                    <span>{flags.isConnected ? item.requirementHint : 'Terkunci'}</span>
+                  </span>
+                )}
+              </a>
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+
+  return (
+    <nav aria-label="Navigasi portal" className="flex flex-1 flex-col justify-between gap-6">
+      <div className="flex flex-col gap-6">
+        {renderNavGroup('Portal Issuer', issuerItems)}
+        {renderNavGroup('Super Admin', adminItems)}
+      </div>
+
+      <div className="border-t border-border pt-4">
+        <a
+          href="/"
+          className="flex min-h-11 items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium text-body transition-colors hover:bg-surface hover:text-ink focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25"
+        >
+          <span>Verifikasi Publik</span>
+          <ExternalLink className="size-4 text-muted-ink" aria-hidden="true" />
+        </a>
+      </div>
+    </nav>
+  )
+}
+
+function NetworkPill({
+  isWrongChain,
+  activeChainId,
+  displayChainId,
+  className,
+}: {
+  readonly isWrongChain: boolean
+  readonly activeChainId: number | null
+  readonly displayChainId: number
+  readonly className?: string
+}) {
+  return (
+    <div
+      data-testid="network-pill"
+      className={cn(
+        'inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-xs font-medium',
+        isWrongChain
+          ? 'border-warning bg-warning-soft text-warning'
+          : 'border-border bg-surface text-ink',
+        className,
+      )}
+    >
+      {isWrongChain ? (
+        <AlertTriangle className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+      ) : (
+        <span className="size-2 shrink-0 rounded-full bg-success" aria-hidden="true" />
+      )}
+      <span className="font-mono tabular-nums">
+        {isWrongChain ? `Jaringan Salah (${activeChainId})` : formatChainLabel(displayChainId)}
+      </span>
+    </div>
+  )
+}
+
+/**
+ * Authenticated workspace shell for Issuer & Super Admin with 256px sidebar, mobile Sheet drawer,
+ * Network Pill, Role Badge, and EIP-6963 Wallet Pill.
+ */
+export function PortalShell({
+  children,
+  activeNav,
+  isConnected = false,
+  connectedAddress = null,
+  activeChainId = null,
+  targetChainId = 11155111,
+  isOwner = false,
+  isIssuer = false,
+  isPendingOwner = false,
+  connectors = [],
+  isConnecting = false,
+  isSwitchingNetwork = false,
+  onConnect,
+  onDisconnect,
+  onSwitchNetwork,
+  onNavigate,
+  className,
+}: PortalShellProps) {
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [connectorDialogOpen, setConnectorDialogOpen] = useState(false)
+
+  const flags: RoleFlags = {
+    isConnected: isConnected && Boolean(connectedAddress),
+    isOwner,
+    isIssuer,
+    isPendingOwner,
+  }
+
+  const isWrongChain =
+    flags.isConnected && activeChainId !== null && activeChainId !== targetChainId
+  const displayChainId = flags.isConnected ? (activeChainId ?? targetChainId) : targetChainId
+  const roleBadge = resolveRoleBadge(flags)
+  const RoleIcon = roleBadge.icon
+
+  const handleWalletButtonClick = () => {
+    if (connectors.length > 1) {
+      setConnectorDialogOpen(true)
+      return
+    }
+    onConnect?.(connectors[0]?.id)
+  }
+
+  return (
+    <div className="flex min-h-screen flex-col bg-canvas text-ink">
+      <header className="h-16 border-b border-border bg-canvas text-ink">
+        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2">
+            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+              <SheetTrigger asChild>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="icon"
+                  aria-label="Buka menu navigasi portal"
+                  className="lg:hidden"
+                >
+                  <Menu className="size-5" aria-hidden="true" />
+                </Button>
+              </SheetTrigger>
+              <SheetContent side="left" className="w-[280px] p-5">
+                <SheetHeader>
+                  <SheetTitle className="font-display text-xl font-medium">
+                    Portal CertiProof
+                  </SheetTitle>
+                  <SheetDescription>Navigasi Issuer dan Super Admin</SheetDescription>
+                </SheetHeader>
+                <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-border pb-3 md:hidden">
+                  <NetworkPill
+                    isWrongChain={isWrongChain}
+                    activeChainId={activeChainId}
+                    displayChainId={displayChainId}
+                  />
+                  <Badge variant={roleBadge.variant}>
+                    <RoleIcon aria-hidden="true" />
+                    <span>{roleBadge.label}</span>
+                  </Badge>
+                </div>
+                <div className="mt-4 flex flex-1 flex-col">
+                  <PortalSidebarNav
+                    activeNav={activeNav}
+                    flags={flags}
+                    onNavigate={onNavigate}
+                    onItemSelected={() => setMobileMenuOpen(false)}
+                  />
+                </div>
+              </SheetContent>
+            </Sheet>
+
+            <BrandMark href="/" subtitle="Portal Workspace" />
+          </div>
+
+          <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <NetworkPill
+              isWrongChain={isWrongChain}
+              activeChainId={activeChainId}
+              displayChainId={displayChainId}
+              className="hidden sm:inline-flex"
+            />
+
+            {isWrongChain && onSwitchNetwork && (
+              <Button
+                type="button"
+                variant="default"
+                size="default"
+                disabled={isSwitchingNetwork}
+                aria-busy={isSwitchingNetwork}
+                onClick={onSwitchNetwork}
+              >
+                <ArrowRightLeft aria-hidden="true" />
+                <span>{isSwitchingNetwork ? 'Memindahkan...' : 'Pindah Jaringan'}</span>
+              </Button>
+            )}
+
+            <Badge
+              variant={roleBadge.variant}
+              data-testid="role-badge"
+              className="hidden md:inline-flex"
+            >
+              <RoleIcon aria-hidden="true" />
+              <span>{roleBadge.label}</span>
+            </Badge>
+
+            {flags.isConnected && connectedAddress ? (
+              <div className="flex items-center gap-2" data-testid="wallet-pill">
+                <span className="inline-flex min-h-11 items-center gap-2 rounded-md border border-border bg-surface px-3 py-2 font-mono text-xs font-medium text-ink tabular-nums">
+                  <Wallet className="size-3.5 text-primary" aria-hidden="true" />
+                  <span>{truncateAddress(connectedAddress)}</span>
+                </span>
+                {onDisconnect && (
+                  <Button type="button" variant="outline" onClick={onDisconnect}>
+                    Putus Koneksi
+                  </Button>
+                )}
+              </div>
+            ) : (
+              <Button
+                type="button"
+                variant="default"
+                disabled={isConnecting}
+                aria-busy={isConnecting}
+                onClick={handleWalletButtonClick}
+                data-testid="wallet-connect-button"
+              >
+                <Wallet aria-hidden="true" />
+                <span>{isConnecting ? 'Menghubungkan...' : 'Hubungkan Wallet'}</span>
+              </Button>
+            )}
+          </div>
+        </div>
+      </header>
+
+      <div className="mx-auto flex w-full max-w-[1280px] flex-1">
+        <aside
+          aria-label="Sidebar portal"
+          className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface-soft p-5 lg:flex"
+        >
+          <PortalSidebarNav activeNav={activeNav} flags={flags} onNavigate={onNavigate} />
+        </aside>
+
+        <main className={cn('min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8', className)}>
+          {children}
+        </main>
+      </div>
+
+      <Dialog open={connectorDialogOpen} onOpenChange={setConnectorDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Pilih Penyedia Wallet (EIP-6963)</DialogTitle>
+            <DialogDescription>
+              Pilih ekstensi dompet digital yang terdeteksi di browser untuk menandatangani
+              transaksi.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="mt-2 flex flex-col gap-2">
+            {connectors.map((connector) => (
+              <Button
+                key={connector.id}
+                type="button"
+                variant="secondary"
+                className="w-full justify-between"
+                onClick={() => {
+                  setConnectorDialogOpen(false)
+                  onConnect?.(connector.id)
+                }}
+              >
+                <span>{connector.name}</span>
+                <Wallet className="size-4 text-primary" aria-hidden="true" />
+              </Button>
+            ))}
+          </div>
+        </DialogContent>
+      </Dialog>
+    </div>
+  )
+}
