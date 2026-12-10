@@ -39,25 +39,25 @@
 ## Phase 3: ABI Sync & Client Core — Hasher & Gateway *(Selective TDD)*
 > Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#3-module-boundaries--dependency-rules), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces)
 
-- [ ] T012 Bangun pipeline sinkronisasi ABI otomatis dari artefak Foundry di `web/scripts/sync-abi.ts`, `web/src/lib/gateway/abi/` — Verify: `bun --cwd web run sync:abi && cd web && bunx tsc --noEmit`
+- [x] T012 Bangun pipeline sinkronisasi ABI otomatis dari artefak Foundry di `web/scripts/sync-abi.ts`, `web/src/lib/gateway/abi/` — Verify: `bun run --cwd web sync:abi && cd web && bunx tsc --noEmit`
   - Scope: Baca `contracts/out/CertificateRegistry.sol/CertificateRegistry.json` dan hasilkan modul konstanta TypeScript `as const` otomatis (tanpa edit manual).
-- [ ] T013 [P] **[TDD — Test First]** Tulis unit test untuk Client-Side Document Hasher di `web/tests/unit/hasher.test.ts` — Verify: `cd web && bunx vitest run tests/unit/hasher.test.ts` *(ekspektasi: gagal merah sebelum implementasi T014)*
+- [x] T013 [P] **[TDD — Test First]** Tulis unit test untuk Client-Side Document Hasher di `web/tests/unit/hasher.test.ts` — Verify: `cd web && bunx vitest run tests/unit/hasher.test.ts` *(ekspektasi: gagal merah sebelum implementasi T014)*
   - Scope: Uji determinisme SHA-256 (`bytes32`), sensitivitas perubahan 1 byte, validasi tipe PDF/PNG/JPG, penolakan file `> 10 MB`/format ilegal, dan penanganan error pembacaan/Web Crypto.
-- [ ] T014 Implementasi modul murni Client-Side Document Hasher di `web/src/lib/hasher/index.ts` — Verify: `cd web && bunx vitest run tests/unit/hasher.test.ts && bunx biome check src/lib/hasher`
+- [x] T014 Implementasi modul murni Client-Side Document Hasher di `web/src/lib/hasher/index.ts` — Verify: `cd web && bunx vitest run tests/unit/hasher.test.ts && bunx biome check src/lib/hasher`
   - Scope: Implementasikan validasi file dan komputasi `crypto.subtle.digest('SHA-256', ...)` berbasis Browser API murni tanpa impor `react`/`wagmi`/`viem` hingga T013 hijau.
-- [ ] T015 [P] **[TDD — Test First]** Tulis unit test untuk Query Keys, Error Mapper & Chunked Log Range di `web/tests/unit/gateway.test.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts` *(ekspektasi: gagal merah sebelum implementasi T016–T017)*
+- [x] T015 [P] **[TDD — Test First]** Tulis unit test untuk Query Keys, Error Mapper & Chunked Log Range di `web/tests/unit/gateway.test.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts` *(ekspektasi: gagal merah sebelum implementasi T016–T017)*
   - Scope: Uji serialisasi `BigInt` & isolasi cache pada `queryKeys.ts`, pemetaan error RPC/wallet/revert (`4001`, wrong chain, insufficient funds) di `errors.ts`, dan pemecahan rentang blok `getLogs` (`5.000–10.000` blok).
-- [ ] T016 Implementasi Domain Ports, Query Key Factory & Typed Error Mapper di `web/src/lib/gateway/ports.ts`, `web/src/lib/gateway/queryKeys.ts`, `web/src/lib/gateway/errors.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts && bunx tsc --noEmit`
+- [x] T016 Implementasi Domain Ports, Query Key Factory & Typed Error Mapper di `web/src/lib/gateway/ports.ts`, `web/src/lib/gateway/queryKeys.ts`, `web/src/lib/gateway/errors.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts && bunx tsc --noEmit`
   - Scope: Definisikan kontrak DTO domain, hierarki key `['certiproof', chainId, proxyAddress, ...]`, dan normalisasi seluruh error transport/revert ke typed domain errors.
-- [ ] T017 Implementasi Wagmi/Viem Public Read Client, Wallet Write Client & Chunked Event Reader di `web/src/lib/gateway/config.ts`, `web/src/lib/gateway/client.ts`, `web/src/lib/gateway/logs.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts && bunx tsc --noEmit`
-  - Scope: Isolasi Public Read Client (zero-wallet) vs Wallet Write Client (EIP-6963, validasi `chainId` `31337`/`11155111`), chunked `getLogs` dari `VITE_DEPLOY_BLOCK`, batching status (`Multicall3` Sepolia + fallback Anvil), dan dukungan `AbortSignal`.
-- [ ] T018 Phase 3 Gate: Verifikasi penuh modul inti klien & batas dependensi — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
+- [x] T017 Implementasi Wagmi/Viem Public Read Client, Wallet Write Client & Chunked Event Reader di `web/src/lib/gateway/config.ts`, `web/src/lib/gateway/client.ts`, `web/src/lib/gateway/logs.ts`, `web/src/lib/gateway/index.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts && bunx tsc --noEmit`
+  - Scope: Isolasi Public Read Client (zero-wallet) vs Wallet Write Client (EIP-6963, validasi `chainId` `31337`/`11155111`), chunked `getLogs` dari `VITE_DEPLOY_BLOCK`, batching status (`Multicall3` Sepolia + fallback Anvil), dukungan `AbortSignal`, dan barrel `index.ts` tanpa ekspos ABI mentah.
+- [x] T018 Phase 3 Gate: Verifikasi penuh modul inti klien & batas dependensi — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh unit test `hasher/` & `gateway/` hijau serta tidak ada pelanggaran batas impor `ARCHITECTURE.md §3.2`.
 
 ## Phase 4: Design System & Dual-Shell UI Foundation
 > Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#2-color-palette--roles), [DESIGN.md](./DESIGN.md#3-typography-rules), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
-- [ ] T019 Petakan token YAML `DESIGN.md` ke Tailwind CSS v4, muat bundel `@fontsource` & pasang primitif shadcn/ui (`radix-ui`) di `web/src/styles.css`, `web/src/components/ui/` — Verify: `bun --cwd web run build && cd web && bunx biome check src/styles.css src/components/ui`
+- [ ] T019 Petakan token YAML `DESIGN.md` ke Tailwind CSS v4, muat bundel `@fontsource` & pasang primitif shadcn/ui (`radix-ui`) di `web/src/styles.css`, `web/src/components/ui/` — Verify: `bun run --cwd web build && cd web && bunx biome check src/styles.css src/components/ui`
   - Scope: Perluas stub `web/src/styles.css` dengan pemetaan token warna, tipografi (`tabular-nums`), dan radius dari YAML `DESIGN.md` ke `@theme` CSS, muat bundel font `@fontsource/{inter,newsreader,jetbrains-mono}`, dan pasang primitif `shadcn/ui` (Button, Card, Tabs, Dialog, Input, Checkbox, Badge, Sheet).
 - [ ] T020 [P] Bangun komponen inti domain reusable di `web/src/components/` — Verify: `cd web && bunx vitest run tests/unit/components.test.tsx && bunx tsc --noEmit`
   - Scope: Buat komponen bersama berikut sesuai unit test 4-state UI dan standar target sentuh `DESIGN.md §8`:
@@ -66,7 +66,7 @@
   - [ ] `ProofInspector.tsx` (surface gelap Proof Inspector `DESIGN.md §4`, hash `SHA-256`, tombol salin, tautan Block Explorer).
   - [ ] `QrCodeViewer.tsx` (`React.lazy` `qrcode.react`, quiet zone sesuai `DESIGN.md §4`, unduh SVG/PNG & salin tautan).
   - [ ] `TxStepper.tsx` & `ErrorBanner.tsx` (4 fase transaksi & aksi pemulihan non-destruktif).
-- [ ] T021 Bangun Dual-Shell layout, TanStack Router root & provider boundary di `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/components/layout/PublicShell.tsx`, `web/src/components/layout/PortalShell.tsx` — Verify: `bun --cwd web run build && cd web && bunx tsc --noEmit`
+- [ ] T021 Bangun Dual-Shell layout, TanStack Router root & provider boundary di `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/components/layout/PublicShell.tsx`, `web/src/components/layout/PortalShell.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
   - Scope: Kembangkan stub T002 (`router.tsx`, `routes/__root.tsx`) dengan `QueryClientProvider` (tiered `staleTime`, `refetchOnWindowFocus: false`), `WagmiProvider`, `useQueryErrorResetBoundary`, Public Header tanpa tombol Connect Wallet, serta Portal Sidebar/Topbar (Network Pill, Role Badge, Wallet Pill EIP-6963, Mobile Sheet).
 - [ ] T022 Phase 4 Gate: Verifikasi fondasi UI, routing & boundary check — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
   - Scope: Pastikan kompilasi `routeTree.gen.ts`, komponen bersama, dan Dual-Shell bersih tanpa impor terlarang.
@@ -78,7 +78,7 @@
   - Scope: Hubungkan `hasher/` + Gateway Public Read Client (`verifyByHash`, `verifyById`) via `queryOptions` (`staleTime` ~30 detik) tanpa dependensi Wallet serta pemisahan state `hashing-local` vs `rpc-loading`.
 - [ ] T024 Bangun Verification Workbench & Certificate Result Card di `web/src/features/verify/VerificationWorkbench.tsx`, `web/src/features/verify/CertificateResultCard.tsx` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx biome check src/features/verify`
   - Scope: Sediakan tab `File Sertifikat` vs `Certificate ID / QR`, penjelas semantik pembeda integritas file vs catatan ID, kartu hasil `VALID`/`REVOKED` (alasan + waktu)/`EXPIRED`/`NOT_FOUND`, dan integrasi `ProofInspector`.
-- [ ] T025 Hubungkan rute publik `/` & `/verify` dengan `validateSearch` URL state di `web/src/routes/index.tsx`, `web/src/routes/verify.tsx` — Verify: `bun --cwd web run build && cd web && bunx vitest run tests/unit/verify.test.tsx`
+- [ ] T025 Hubungkan rute publik `/` & `/verify` dengan `validateSearch` URL state di `web/src/routes/index.tsx`, `web/src/routes/verify.tsx` — Verify: `bun run --cwd web build && cd web && bunx vitest run tests/unit/verify.test.tsx`
   - Scope: Parsing & validasi runtime query `?id=<certificateId>` untuk pemindaian QR langsung, jaga rute publik tetap ringan (zero Wallet/Admin chunk), dan lengkapi tes integrasi 4 state & 4 status.
 - [ ] T026 Phase 5 Gate: Verifikasi fitur verifikasi publik — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh alur verifikasi tanpa Wallet (file, ID, QR, error jaringan) lulus tes dan tidak mengimpor modul portal.
@@ -94,7 +94,7 @@
   - Scope: Baca riwayat `CertificateIssued`/`CertificateRevoked` via chunked `getLogs` (`staleTime` ~2 menit) + batch status terkini, tampilan tabel desktop / stacked cards mobile, dan dialog konfirmasi destruktif `revokeCertificate` (alasan wajib + invalidasi cache).
 - [ ] T030 [P] Implementasi logic & UI Super Admin (Kelola Issuer, Transfer Ownership 2-Tahap & Audit Semua Sertifikat) di `web/src/features/admin/` — Verify: `cd web && bunx vitest run tests/unit/admin.test.tsx && bunx biome check src/features/admin`
   - Scope: Bangun modul terisolasi (tanpa impor silang ke `features/issuer`) untuk `grantIssuer`/`revokeIssuer` + daftar & riwayat log Issuer, `transferOwnership`/`acceptOwnership` dua tahap, serta tabel audit semua sertifikat dengan hak cabut lintas Issuer.
-- [ ] T031 Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun --cwd web run build && cd web && bunx tsc --noEmit`
+- [ ] T031 Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
   - Scope: Terapkan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, lindungi dengan `PortalShell` + `WalletGuard`, dan pastikan navigasi peran sesuai `DESIGN.md §4`.
 - [ ] T032 Phase 6 Gate: Verifikasi penuh portal Issuer & Admin serta isolasi antar-fitur — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh tes unit/integrasi portal lulus dan tidak ada impor silang antar `features/{verify,issuer,admin}` atau penggunaan `createServerFn`.

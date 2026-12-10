@@ -49,7 +49,7 @@ certiproof-dapp/
 │   │   ├── lib/
 │   │   │   ├── utils.ts              # Helper className shadcn/ui (cn: clsx + tailwind-merge)
 │   │   │   ├── hasher/               # Modul Client-Side Document Hasher (Web Crypto SHA-256 + validasi file)
-│   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (ports.ts, queryKeys.ts, errors.ts, abi/, Wagmi/Viem, chunked getLogs)
+│   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (index.ts, ports.ts, queryKeys.ts, errors.ts, config.ts, client.ts, logs.ts, abi/)
 │   │   ├── components/               # Komponen UI reusable (shadcn/ui primitives, QR viewer, status badge, wallet bar)
 │   │   └── styles.css                # Entry point Tailwind CSS v4 (@import "tailwindcss";)
 │   └── tests/                        # Unit/integration tests (Vitest) & E2E tests (Playwright + Anvil)
@@ -111,7 +111,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
    - Sebelum menandatangani penerbitan, `Gateway` menjalankan pra-cek `verifyByHash` untuk mencegah TX duplikat, lalu mengirim write TX (`issueCertificate` / `revokeCertificate` / `grantIssuer` / `revokeIssuer` / `transferOwnership` / `acceptOwnership`) melalui `Wallet Write Client` menuju `ERC1967Proxy`.
 3. **Riwayat Issuer & Sertifikat (Chunked Event Log & Batching Strategy):**
    - Tanpa server indexer dan tanpa polling berkala: `Gateway` hanya memanggil `getLogs` saat halaman riwayat/audit dibuka atau user memicu refresh.
-   - Kueri `getLogs` memfilter alamat `ERC1967Proxy` + event terindeks (`IssuerGranted`, `IssuerRevoked`, `CertificateIssued`, `CertificateRevoked`, `Upgraded`) dimulai dari `VITE_DEPLOY_BLOCK` hingga `latest` dalam **batch rentang blok tetap (5.000–10.000 blok per request)**.
+   - Kueri `getLogs` memfilter alamat `ERC1967Proxy` + event terindeks (`IssuerGranted`, `IssuerRevoked`, `CertificateIssued`, `CertificateRevoked`, `Upgraded`) dimulai dari `VITE_DEPLOY_BLOCK` hingga `latest` dalam **batch rentang blok tetap (5.000–10.000 blok per request)** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
    - Pembacaan status terkini untuk banyak `certificateId` hasil log di-batch untuk mencegah N+1 RPC waterfall: memakai **Viem `multicall` (`Multicall3`) pada Ethereum Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` pada Anvil lokal (`31337`)**, dengan **`AbortSignal` (`signal`)** untuk pembatalan query saat navigasi/refetch.
 4. **Route-Based Code Splitting, Vite 8 Chunking & Performance Boundary:**
    - Plugin order `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` wajib didaftarkan sebelum `viteReact()` (`@vitejs/plugin-react`), disertai `tailwindcss()` dan `resolve: { tsconfigPaths: true }`.
@@ -152,7 +152,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
   - `_authorizeUpgrade(address newImplementation)` wajib memakai `onlyOwner`, dan `renounceOwnership()` dinonaktifkan (`OwnershipRenunciationDisabled`).
   - State V1 memakai ERC-7201 namespaced storage (`erc7201:certiproof.storage.CertificateRegistry`); seluruh upgrade ke V2 wajib mempertahankannya dan melewati validasi storage layout (`@custom:oz-upgrades-from` + `Upgrades.upgradeProxy` dengan `--ffi`).
 - **Fail-Fast & 4-State UI Contract:**
-  - Validasi env `VITE_*`, kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
+  - Validasi env `VITE_*` (eager saat import `config.ts`), kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
   - Setiap alur data antarmuka memodelkan 4 state eksplisit (`loading`, `empty`, `error`, `success`) dengan pemisahan tegas antara proses *hashing lokal*, *RPC read*, dan *wallet TX confirmation*.
 - **Boundary Input & Status Delegation:**
   - Seluruh aturan batas panjang metadata on-chain, batas tipe/ukuran file klien, privasi data publik, serta prioritas evaluasi status kontrak mengikuti satu sumber kebenaran di [PRD.md](./PRD.md#skema-data-on-chain--kontrak-interaksi) dan [PRD.md](./PRD.md#2-logika-state-machine--evaluasi-status-verifikasi).

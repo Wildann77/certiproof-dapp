@@ -47,7 +47,7 @@ Output Yang Diharapkan:
 - Patuhi batas **Ask First** (`AGENTS.md §2`) sebelum menambah dependensi, memecah storage layout UUPS/ABI, mengubah `.env`/membuat `.md` baru, atau mengirim TX `--broadcast`/`cast send` ke jaringan publik.
 - Jalankan verifikasi bertingkat (Definition of Done Gate) sesuai cakupan perubahan:
   1. Per-Task Verify: jalankan perintah `Verify:` milik task target di `TASK.md`.
-  2. Contracts Gate (bila menyentuh `contracts/`): `cd contracts && forge test --ffi && forge fmt --check` (tambahkan `bun --cwd web run sync:abi` bila kontrak/`ICertificateRegistry` berubah).
+  2. Contracts Gate (bila menyentuh `contracts/`): `cd contracts && forge test --ffi && forge fmt --check` (tambahkan `bun run --cwd web sync:abi` bila kontrak/`ICertificateRegistry` berubah).
   3. Web Static & Unit Gate (bila menyentuh `web/`): `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`.
   4. Boundary & Full Phase Gate (akhir fase / pra-rilis): cek batas impor `ARCHITECTURE.md §3.2` (`createServerFn`, `viem` mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`) + `cd web && bunx playwright test` terhadap Anvil (`31337`).
 - Tandai checklist task (`[x]`) di `TASK.md` hanya setelah seluruh verifikasi relevan lulus hijau.

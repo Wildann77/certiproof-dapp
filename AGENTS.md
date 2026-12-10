@@ -4,8 +4,8 @@
 **CertiProof DApp** adalah aplikasi verifikasi sertifikat digital terdesentralisasi berbasis EVM Testnet dengan hash SHA-256 lokal di browser (tanpa unggah file & tanpa backend server) serta Smart Contract UUPS Proxy. Tech stack terkunci: **Foundry + Solidity `^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`) + OpenZeppelin Upgradeable `5.x`** (`contracts/`) dan **Bun + TanStack Start SPA + Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui + Viem/Wagmi v2 + TanStack Query** (`web/`).
 
 - **Install:** `cd contracts && forge install` | `bun install --cwd web`
-- **Dev:** `anvil` *(terminal lokal)* | `bun --cwd web run dev`
-- **Build / Typecheck:** `cd contracts && forge build` | `bun --cwd web run sync:abi && bun --cwd web run build && cd web && bunx tsc --noEmit`
+- **Dev:** `anvil` *(terminal lokal)* | `bun run --cwd web dev`
+- **Build / Typecheck:** `cd contracts && forge build` | `bun run --cwd web sync:abi && bun run --cwd web build && cd web && bunx tsc --noEmit`
 - **Lint / Format:** `cd contracts && forge fmt --check` | `cd web && bunx biome check .`
 - **Boundary Check:** Cek batas impor `ARCHITECTURE.md §3.2` via aturan Biome / `grep -rnE` (larangan `createServerFn`, `viem` mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
 - **Test (Unit / Integration / E2E):** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
@@ -13,7 +13,7 @@
 ## §2 Guardrails (Always / Ask First / Never)
 - **Always:**
   - Baca dokumen sumber melalui `§4` sebelum merancang atau menulis kode.
-  - Jalankan `bun --cwd web run sync:abi` setiap kali kontrak atau `ICertificateRegistry` berubah.
+  - Jalankan `bun run --cwd web sync:abi` setiap kali kontrak atau `ICertificateRegistry` berubah.
   - Jalankan verifikasi Definition of Done (`forge test --ffi`, `forge fmt --check`, `tsc --noEmit`, `biome check .`, Vitest/Playwright sesuai cakupan perubahan) setelah edit.
 - **Ask First:**
   - Menambah dependensi baru di `contracts/` atau `web/`.
