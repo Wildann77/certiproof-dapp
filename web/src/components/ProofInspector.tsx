@@ -126,12 +126,12 @@ export function ProofInspector({
   return (
     <section
       aria-label={title}
-      className={cn('rounded-lg bg-surface-dark p-6 text-on-dark', className)}
+      className={cn('rounded-xl border border-border bg-surface-dark p-6 text-on-dark', className)}
     >
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-surface-dark-elevated pb-4">
         <div className="flex items-center gap-2">
-          <Shield className="size-4 text-accent" aria-hidden="true" />
-          <h3 className="text-sm font-semibold tracking-wide text-on-dark">{title}</h3>
+          <Shield className="size-4 text-coral" aria-hidden="true" />
+          <h3 className="text-sm font-medium tracking-wide text-on-dark">{title}</h3>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs text-accent-teal">
           <span className="size-2 rounded-full bg-dark-success" aria-hidden="true" />
@@ -159,7 +159,7 @@ export function ProofInspector({
                   </>
                 ) : (
                   <>
-                    <Copy className="size-3.5 text-accent" aria-hidden="true" />
+                    <Copy className="size-3.5 text-coral" aria-hidden="true" />
                     <span>Salin Hash</span>
                   </>
                 )}
@@ -212,7 +212,7 @@ export function ProofInspector({
                     href={row.explorerHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex min-h-6 items-center gap-1 text-xs font-medium text-accent underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25"
+                    className="inline-flex min-h-6 items-center gap-1 text-xs font-medium text-coral underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30"
                   >
                     <span>{row.explorerLabel}</span>
                     <ExternalLink className="size-3.5" aria-hidden="true" />
@@ -249,12 +249,12 @@ export function ProofInspector({
                 >
                   {txLookupState === 'loading' ? (
                     <>
-                      <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden="true" />
+                      <Loader2 className="size-3.5 animate-spin text-coral" aria-hidden="true" />
                       <span>Memindai Log TX...</span>
                     </>
                   ) : (
                     <>
-                      <Search className="size-3.5 text-accent" aria-hidden="true" />
+                      <Search className="size-3.5 text-coral" aria-hidden="true" />
                       <span>
                         {txLookupState === 'error'
                           ? 'Coba Lagi Cari TX'

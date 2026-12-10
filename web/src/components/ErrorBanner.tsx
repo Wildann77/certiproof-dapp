@@ -16,7 +16,7 @@ export interface ErrorBannerProps {
   readonly className?: string
 }
 
-/** Accessible recovery banner displaying specific failure causes and non-destructive actions. */
+/** Accessible recovery banner with clean uniform 1px border and non-destructive recovery actions. */
 export function ErrorBanner({
   title,
   message,
@@ -40,21 +40,23 @@ export function ErrorBanner({
       data-tone={resolvedTone}
       data-error-code={code}
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-l-4 p-4 text-ink',
-        isWarning
-          ? 'border-warning/35 border-l-warning bg-warning-soft'
-          : 'border-error/35 border-l-error bg-error-soft',
+        'flex flex-col gap-3 rounded-lg border p-4 text-ink',
+        isWarning ? 'border-warning/35 bg-warning-soft/75' : 'border-error/35 bg-error-soft/75',
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex items-start gap-3">
-          <Icon
-            className={cn('mt-0.5 size-5 shrink-0', isWarning ? 'text-warning' : 'text-error')}
-            aria-hidden="true"
-          />
+          <span
+            className={cn(
+              'mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md',
+              isWarning ? 'bg-warning/15 text-warning' : 'bg-error/15 text-error',
+            )}
+          >
+            <Icon className="size-4" aria-hidden="true" />
+          </span>
           <div className="flex flex-col gap-1">
-            {title && <h4 className="text-sm font-semibold text-ink">{title}</h4>}
+            {title && <h4 className="text-sm font-medium text-ink">{title}</h4>}
             <p className="text-sm leading-relaxed text-body">{message}</p>
           </div>
         </div>
@@ -74,7 +76,7 @@ export function ErrorBanner({
       </div>
 
       {(onRetry || onSwitchNetwork) && (
-        <div className="flex flex-wrap items-center gap-3 pl-8">
+        <div className="flex flex-wrap items-center gap-3 pl-10">
           {onSwitchNetwork && (
             <Button type="button" variant="default" onClick={onSwitchNetwork}>
               <ArrowRightLeft aria-hidden="true" />
