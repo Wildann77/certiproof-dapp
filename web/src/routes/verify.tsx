@@ -14,7 +14,7 @@ function VerifyRoute() {
     <PublicVerifyPage
       search={search}
       onSearchChange={(updater) => {
-        void navigate({ search: updater, replace: true })
+        void navigate({ search: updater, replace: true, resetScroll: false })
       }}
     />
   )
