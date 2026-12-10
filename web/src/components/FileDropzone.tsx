@@ -28,7 +28,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
-/** Accessible client-side file dropzone enforcing native keyboard and drag-and-drop selection. */
+/** Accessible client-side file dropzone with full-surface click, drag-and-drop, and keyboard support. */
 export function FileDropzone({
   onFileSelect,
   onClear,
@@ -66,19 +66,19 @@ export function FileDropzone({
     event.target.value = ''
   }
 
-  const handleDragOver = (event: DragEvent<HTMLDivElement>) => {
+  const handleDragOver = (event: DragEvent<HTMLElement>) => {
     event.preventDefault()
     if (!isInteractiveDisabled) {
       setIsDragging(true)
     }
   }
 
-  const handleDragLeave = (event: DragEvent<HTMLDivElement>) => {
+  const handleDragLeave = (event: DragEvent<HTMLElement>) => {
     event.preventDefault()
     setIsDragging(false)
   }
 
-  const handleDrop = (event: DragEvent<HTMLDivElement>) => {
+  const handleDrop = (event: DragEvent<HTMLElement>) => {
     event.preventDefault()
     setIsDragging(false)
     if (isInteractiveDisabled) return
@@ -89,8 +89,10 @@ export function FileDropzone({
   }
 
   return (
-    <div className={cn('flex flex-col gap-2.5', className)}>
-      <Label htmlFor={inputId}>{label}</Label>
+    <div className={cn('flex flex-col gap-3', className)}>
+      <Label htmlFor={inputId} className="text-sm font-medium text-ink">
+        {label}
+      </Label>
 
       <section
         aria-label={label}
@@ -100,9 +102,10 @@ export function FileDropzone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'rounded-lg border-[1.5px] border-dashed border-accent bg-canvas px-6 py-8 transition-colors',
-          isDragging && 'border-primary bg-surface-soft',
-          status === 'error' && 'border-error bg-error-soft/40',
+          'rounded-xl border-[1.5px] border-dashed border-primary/55 bg-surface-soft transition-all duration-150 ease-out',
+          !hasFile && 'hover:border-primary hover:bg-surface/70',
+          isDragging && 'scale-[1.005] border-primary bg-surface ring-4 ring-primary/15',
+          status === 'error' && 'border-error bg-error-soft/50',
           isInteractiveDisabled && 'opacity-70',
         )}
       >
@@ -119,85 +122,92 @@ export function FileDropzone({
         />
 
         {hasFile ? (
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex min-w-0 items-start gap-3">
-              <div className="flex size-10 shrink-0 items-center justify-center rounded-md border border-border bg-surface text-ink">
-                {isBusy ? (
-                  <Loader2 className="size-5 animate-spin text-primary" aria-hidden="true" />
-                ) : (
-                  <FileText className="size-5 text-primary" aria-hidden="true" />
-                )}
+          <div className="p-6">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex min-w-0 items-center gap-3.5">
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink">
+                  {isBusy ? (
+                    <Loader2 className="size-5 animate-spin text-primary" aria-hidden="true" />
+                  ) : (
+                    <FileText className="size-5 text-primary" aria-hidden="true" />
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-ink">{fileName}</p>
+                  <p className="mt-0.5 text-xs text-muted-ink">
+                    {isBusy
+                      ? 'Menghitung SHA-256 di browser...'
+                      : typeof fileSize === 'number'
+                        ? formatBytes(fileSize)
+                        : 'Siap diproses'}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <p className="truncate text-sm font-medium text-ink">{fileName}</p>
-                <p className="text-xs text-muted-ink">
-                  {isBusy
-                    ? 'Menghitung SHA-256 di browser...'
-                    : typeof fileSize === 'number'
-                      ? formatBytes(fileSize)
-                      : 'Siap diproses'}
-                </p>
+
+              <div className="flex flex-wrap items-center gap-2.5">
+                <Button
+                  type="button"
+                  variant="secondary"
+                  disabled={isInteractiveDisabled}
+                  aria-busy={isBusy}
+                  onClick={openFilePicker}
+                >
+                  <Upload aria-hidden="true" />
+                  Ganti File
+                </Button>
+                {onClear && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={isInteractiveDisabled}
+                    onClick={onClear}
+                    aria-label="Hapus file terpilih"
+                  >
+                    <Trash2 aria-hidden="true" />
+                    Hapus
+                  </Button>
+                )}
               </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Button
-                type="button"
-                variant="secondary"
-                disabled={isInteractiveDisabled}
-                aria-busy={isBusy}
-                onClick={openFilePicker}
-              >
-                <Upload aria-hidden="true" />
-                Ganti File
-              </Button>
-              {onClear && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={isInteractiveDisabled}
-                  onClick={onClear}
-                  aria-label="Hapus file terpilih"
-                >
-                  <Trash2 aria-hidden="true" />
-                  Hapus
-                </Button>
-              )}
+            <div className="mt-5 flex items-center justify-center gap-2 border-t border-border pt-3.5 text-xs font-medium text-muted-ink">
+              <Lock className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <Cpu className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span>Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col items-center gap-3 text-center">
-            <button
-              type="button"
-              disabled={isInteractiveDisabled}
-              aria-busy={isBusy}
-              onClick={openFilePicker}
-              className="inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-md border border-border bg-surface px-4 py-2.5 text-sm font-medium text-ink transition-colors hover:bg-surface-strong focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25 disabled:cursor-not-allowed disabled:opacity-60"
-            >
+          <button
+            type="button"
+            disabled={isInteractiveDisabled}
+            aria-busy={isBusy}
+            onClick={openFilePicker}
+            className="group flex w-full cursor-pointer flex-col items-center gap-3 rounded-xl px-6 py-9 text-center transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:cursor-not-allowed"
+          >
+            <div className="flex size-12 items-center justify-center rounded-full border border-border bg-surface text-primary transition-transform duration-150 group-hover:scale-105 group-hover:border-primary/50">
               {isBusy ? (
-                <>
-                  <Loader2 className="size-4 animate-spin text-primary" aria-hidden="true" />
-                  <span>Menghitung SHA-256 di browser...</span>
-                </>
+                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
               ) : (
-                <>
-                  <Upload className="size-4 text-primary" aria-hidden="true" />
-                  <span>Pilih atau Seret File Sertifikat</span>
-                </>
+                <Upload className="size-5" aria-hidden="true" />
               )}
-            </button>
+            </div>
 
-            <p id={hintId} className="text-xs text-muted-ink">
-              Klik tombol di atas atau seret dokumen ke area ini (tanpa unggah ke server).
-            </p>
-          </div>
+            <div className="flex flex-col gap-1">
+              <span className="text-base font-medium text-ink">
+                {isBusy ? 'Menghitung SHA-256 di browser...' : 'Pilih atau Seret File Sertifikat'}
+              </span>
+              <span id={hintId} className="text-sm text-muted-ink">
+                Klik area ini atau lepaskan dokumen (tanpa unggah ke server).
+              </span>
+            </div>
+
+            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-canvas/80 px-3.5 py-1.5 text-xs font-medium text-muted-ink">
+              <Lock className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <Cpu className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span>Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
+            </div>
+          </button>
         )}
-
-        <div className="mt-4 flex items-center justify-center gap-2 border-t border-border-soft pt-3 text-xs font-medium text-muted-ink">
-          <Lock className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <Cpu className="size-3.5 shrink-0 text-primary" aria-hidden="true" />
-          <span>Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
-        </div>
       </section>
 
       {error && (
