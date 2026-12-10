@@ -83,6 +83,16 @@
 - [x] T026 Phase 5 Gate: Verifikasi fitur verifikasi publik — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh alur verifikasi tanpa Wallet (file, ID, QR, error jaringan) lulus tes dan tidak mengimpor modul portal.
 
+## Phase 5.5: Claude Editorial UI, Dark/Light Theme & Context Alignment
+> Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#4-component-stylings), [DESIGN.md](./DESIGN.md#5-layout-principles), [ARCHITECTURE.md](./ARCHITECTURE.md#43-state-ownership-query-key--cache-boundary)
+
+- [x] T026a Sinkronisasi dokumen konteks (`DESIGN.md`, `ARCHITECTURE.md`, `AGENTS.md`, `PROMPT.md`, `TASK.md`) tanpa overlap — Verify: cek validitas tautan markdown dan batas tanggung jawab dokumen
+  - Scope: Perbarui `DESIGN.md` (Claude Editorial `1200px`, Dark default `#181715` + toggle Light `#faf9f5`, Newsreader `64/48/36/28px`, Motion Language CSS + `tw-animate-css`), catat preferensi tema di `ARCHITECTURE.md §4.3`, dan daftarkan `shadcn-ui` di `AGENTS.md` + `PROMPT.md`.
+- [x] T026b Upgrade fondasi theme Dark/Light, motion CSS & komponen bersama di `web/src/styles.css`, `web/src/routes/__root.tsx`, `web/src/components/` — Verify: `cd web && bunx vitest run tests/unit/components.test.tsx && bunx tsc --noEmit && bunx biome check .`
+  - Scope: Petakan variabel `:root`/`.dark` + `@theme inline` + global `prefers-reduced-motion` di `styles.css`, tambah anti-FOUC bootstrap di `__root.tsx`, tambah `ThemeToggle` + `Skeleton`, rapikan `ui/{button,tabs,card}`, `FileDropzone` (full-area clickable + hover/drag halus), `ProofInspector`, `QrCodeViewer` (invariant `#ffffff`), `PublicShell` (`1200px`), dan `PortalShell` (`1280px` + `ThemeToggle`).
+- [x] T026c Redesign halaman verifikasi publik (`/`, `/verify`) & perbarui unit tests di `web/src/features/verify/`, `web/tests/unit/` — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
+  - Scope: Terapkan alur 6-band Claude Editorial (`Hero 6/6` → `#workbench` bersih tanpa kotak bertumpuk → `3-up Feature Cards` → `Dark Showcase` → `Coral Callout` → `Dark Footer`), kunci `resetScroll: false` pada navigasi search `/` & `/verify`, hapus banner `border-l-4` bertumpuk di `CertificateResultCard`/`ErrorBanner`, hapus `ResultPanelSlot` double-animation, sinkronkan panel tab + skeleton loading (`CLS = 0`), dan tambah tes `ThemeToggle` + layout baru.
+
 ## Phase 6: Issuer & Super Admin Portals (`/issuer`, `/admin`)
 > Ref: [PRD.md](./PRD.md#user-stories) (US 1–20, 30), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
