@@ -19,7 +19,7 @@
 
 ```text
 certiproof-dapp/
-├── .agents/                          # Workspace AI skills (solidity-*, frontend-engineering, clean-code)
+├── .agents/                          # Workspace AI skills (solidity-*, frontend-*, shadcn-ui, clean-code)
 ├── contracts/                        # Foundry workspace untuk Smart Contract & skrip deployment
 │   ├── foundry.toml                  # Konfigurasi solc = "0.8.28", evm_version = "cancun", optimizer 200, remappings, ffi/ast/build_info/storageLayout
 │   ├── foundry.lock                  # Pin versi & commit submodule Foundry
@@ -131,7 +131,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
 | **On-Chain / Server State** | TanStack Query (`queryOptions` + `useQuery`/`useMutation`) | `verifyById`, `verifyByHash`, status peran (`owner`, `isIssuer`), riwayat chunked `getLogs` |
 | **URL State** | TanStack Router (`validateSearch` + `Route.useSearch()`) | Parameter verifikasi publik (`/verify?id=...`) & filter tab |
 | **Shared Connection State** | Wagmi Provider (`useAccount`, `useChainId`) | Wallet address terhubung & network aktif |
-| **Local / Form UI State** | Lokal komponen (`useState`) | File terpilih, progress hashing lokal, form metadata, konfirmasi privasi |
+| **Local / Form UI State** | Lokal komponen (`useState`) & `localStorage` | File terpilih, progress hashing lokal, form metadata, konfirmasi privasi, preferensi tema (`dark`/`light`) |
 
 - **Query Key Factory (`web/src/lib/gateway/queryKeys.ts`):**
   Seluruh key tersentralisasi dengan hierarki `['certiproof', chainId, proxyAddress, connectedAddress?, entity, ...params]`. Nilai `BigInt` (`certificateId`, `blockNumber`) WAJIB dikonversi ke `string` agar JSON-serializable, dan pergantian wallet atau chain otomatis mengisolasi cache tanpa kebocoran data lintas akun/jaringan.
