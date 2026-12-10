@@ -19,20 +19,20 @@
 ## Phase 2: Smart Contract UUPS Core & Tests *(Selective TDD)*
 > Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces)
 
-- [ ] T005 Definisikan interface ABI publik, struct, enum status, custom errors & events di `contracts/src/interfaces/ICertificateRegistry.sol` — Verify: `cd contracts && forge build && forge fmt --check`
+- [x] T005 Definisikan interface ABI publik, struct, enum status, custom errors & events di `contracts/src/interfaces/ICertificateRegistry.sol` — Verify: `cd contracts && forge build && forge fmt --check`
   - Scope: Kunci kontrak antarmuka `ICertificateRegistry` (administrasi peran, ownership 2-tahap, siklus hidup sertifikat, event terindeks, dan batas input) sebagai *single source of truth* ABI.
-- [ ] T006 **[TDD — Test First]** Tulis suite pengujian unit, fuzz & invariant untuk aturan inti V1 di `contracts/test/CertificateRegistry.t.sol` — Verify: `cd contracts && forge test --match-path test/CertificateRegistry.t.sol` *(ekspektasi: gagal merah sebelum implementasi T007)*
+- [x] T006 **[TDD — Test First]** Tulis suite pengujian unit, fuzz & invariant untuk aturan inti V1 di `contracts/test/CertificateRegistry.t.sol` — Verify: `cd contracts && forge test --match-path test/CertificateRegistry.t.sol` *(ekspektasi: gagal merah sebelum implementasi T007)*
   - Scope: Tulis test perilaku eksternal untuk kontrol akses (`Owner` vs `Issuer`), 2-step ownership, validasi input & batas byte, anti-duplikasi hash, state machine (`NOT_FOUND` → `REVOKED` → `EXPIRED` → `VALID`), pencabutan, audit events, Init Lock, dan fuzzing dasar.
-- [ ] T007 Implementasi Smart Contract UUPS V1 di `contracts/src/CertificateRegistry.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistry.t.sol && forge fmt --check`
+- [x] T007 Implementasi Smart Contract UUPS V1 di `contracts/src/CertificateRegistry.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistry.t.sol && forge fmt --check`
   - Scope: Implementasikan kontrak mewarisi `Initializable`, `Ownable2StepUpgradeable`, dan `UUPSUpgradeable` hingga seluruh test T006 lulus hijau.
-  - [ ] Kunci constructor dengan `_disableInitializers()`, terapkan `initialize(initialOwner)` dan `_authorizeUpgrade` (`onlyOwner`).
-  - [ ] Implementasikan `grantIssuer`, `revokeIssuer`, `isIssuer`, `issueCertificate`, `revokeCertificate`, `verifyByHash`, dan `verifyById` sesuai `PRD.md#logic-aplikasi`.
-- [ ] T008 Buat skrip deployment UUPS Proxy & dry-run lokal di `contracts/script/Deploy.s.sol` — Verify: `cd contracts && forge script script/Deploy.s.sol --ffi`
+  - [x] Kunci constructor dengan `_disableInitializers()`, terapkan `initialize(initialOwner)` dan `_authorizeUpgrade` (`onlyOwner`).
+  - [x] Implementasikan `grantIssuer`, `revokeIssuer`, `isIssuer`, `issueCertificate`, `revokeCertificate`, `verifyByHash`, dan `verifyById` sesuai `PRD.md#logic-aplikasi`.
+- [x] T008 Buat skrip deployment UUPS Proxy & dry-run lokal di `contracts/script/Deploy.s.sol` — Verify: `cd contracts && forge script script/Deploy.s.sol --ffi`
   - Scope: Deploy `ERC1967Proxy` + V1 + inisialisasi atomik via `Upgrades.deployUUPSProxy`, lalu cetak alamat Proxy & nomor blok deployment untuk konfigurasi web.
 - [ ] T009 **[TDD — Test First]** Tulis suite pengujian upgrade UUPS V1 → V2 & kompatibilitas storage layout di `contracts/test/CertificateRegistryUpgrade.t.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol` *(ekspektasi: gagal merah sebelum implementasi T010)*
   - Scope: Tulis test otorisasi upgrade (non-owner & Issuer gagal, hanya `Owner` berhasil), preservasi state sertifikat/`certificateId`/status Issuer, dan validasi storage layout `Upgrades.validateUpgrade`.
 - [ ] T010 Implementasi kandidat V2 & skrip upgrade UUPS di `contracts/src/CertificateRegistryV2.sol`, `contracts/script/Upgrade.s.sol` — Verify: `cd contracts && forge test --ffi --match-path test/CertificateRegistryUpgrade.t.sol && forge fmt --check`
-  - Scope: Tambahkan anotasi `@custom:oz-upgrades-from CertificateRegistry` pada V2 dan skrip `Upgrades.upgradeProxy` hingga seluruh test T009 lulus hijau.
+  - Scope: Tambahkan anotasi `@custom:oz-upgrades-from CertificateRegistry` pada V2 (pertahankan `@custom:storage-location erc7201:certiproof.storage.CertificateRegistry`) dan skrip `Upgrades.upgradeProxy` hingga seluruh test T009 lulus hijau.
 - [ ] T011 Phase 2 Gate: Verifikasi penuh Smart Contract & keamanan statis — Verify: `cd contracts && forge test --ffi && forge fmt --check` *(opsional: `slither .`)*
   - Scope: Pastikan seluruh unit, fuzz, invariant, dan UUPS upgrade test hijau serta bebas pelanggaran format/keamanan dasar.
 
@@ -108,5 +108,5 @@
   - Scope: Uji alur end-to-end penuh: akses publik tanpa Wallet, otorisasi Issuer, penerbitan sertifikat, verifikasi via ID/QR & file asli (`VALID`), file dimodifikasi (`NOT_FOUND`), skenario `EXPIRED`, pencabutan (`REVOKED` + alasan), pencabutan Issuer (sertifikat lama tetap valid), Wallet tidak terotorisasi, salah jaringan, penolakan TX, dan error RPC.
 - [ ] T035 Audit responsivitas, aksesibilitas (WCAG 2.2 AA) & performa SPA di `web/tests/e2e/a11y-responsive.spec.ts` — Verify: `cd web && bunx playwright test tests/e2e/a11y-responsive.spec.ts`
   - Scope: Validasi rute `/verify`, `/issuer`, `/admin` pada seluruh breakpoint & aturan aksesibilitas [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints)–[§9](./DESIGN.md#9-agent-prompt-guide) (zoom, navigasi keyboard penuh, `prefers-reduced-motion`, quiet zone QR) serta target CWV pada [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces).
-- [ ] T036 Deploy staging Ethereum Sepolia (`11155111`) & post-deploy smoke test *(Ask First sebelum `--broadcast`)* — Verify: `cd contracts && forge script script/Deploy.s.sol --rpc-url $RPC_URL --account $KEYSTORE_NAME` *(dry-run terlebih dahulu, lalu `--broadcast` setelah konfirmasi)*
+- [ ] T036 Deploy staging Ethereum Sepolia (`11155111`) & post-deploy smoke test *(Ask First sebelum `--broadcast`)* — Verify: `cd contracts && forge script script/Deploy.s.sol --rpc-url $RPC_URL --account $KEYSTORE_NAME --ffi` *(dry-run terlebih dahulu, lalu `--broadcast` setelah konfirmasi)*
   - Scope: Jalankan 6-lapis preflight `solidity-checklist`, deploy `ERC1967Proxy` + V1 dengan Foundry Keystore `--account` (tanpa private key mentah), catat `VITE_CONTRACT_ADDRESS` & `VITE_DEPLOY_BLOCK` staging, dan verifikasi smoke test read/write + tautan Block Explorer Sepolia.

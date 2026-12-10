@@ -62,8 +62,8 @@ Sistem dipecah menjadi empat modul utama dengan antarmuka sederhana dan tanggung
    * Inisialisasi Owner awal dilakukan satu kali melalui `initialize(initialOwner)` lewat Proxy (`initializer`), sedangkan kontrak implementasi mentah wajib mengunci inisialisasi pada constructor (`_disableInitializers()`).
    * Otorisasi upgrade logika (`_authorizeUpgrade`) dibatasi hanya untuk `Owner`, sehingga hanya Super Admin yang dapat mengarahkan Proxy ke kontrak implementasi versi baru.
    * Mengenkapsulasi seluruh aturan bisnis, kontrol akses berbasis peran (`Owner` dan `Authorized Issuer`), penyimpanan data sertifikat, pencegahan duplikasi hash, serta pencabutan sertifikat secara permanen.
-   * Antarmuka administrasi peran & upgrade: `initialize`, `grantIssuer`, `revokeIssuer`, `isIssuer`, `transferOwnership`, `acceptOwnership`, dan `upgradeToAndCall`.
-   * Antarmuka siklus hidup sertifikat: `issueCertificate`, `revokeCertificate`, `verifyByHash`, dan `verifyById`.
+   * Antarmuka administrasi peran & upgrade: `initialize`, `grantIssuer`, `revokeIssuer`, `isIssuer`, `transferOwnership`, `acceptOwnership` (`renounceOwnership` dinonaktifkan), dan `upgradeToAndCall`.
+   * Antarmuka siklus hidup sertifikat: `issueCertificate`, `revokeCertificate`, `verifyByHash`, `verifyById`, dan `totalCertificates`.
    * Pemilik kontrak (`Owner`) memiliki kewenangan administrasi, termasuk mengelola Issuer, meng-upgrade implementasi proxy, dan mencabut seluruh sertifikat. Owner tidak otomatis memiliki hak menerbitkan sertifikat kecuali alamatnya juga didaftarkan sebagai Issuer.
    * Issuer aktif hanya dapat menerbitkan sertifikat baru. Issuer yang statusnya dicabut tidak dapat menerbitkan sertifikat berikutnya, tetapi sertifikat yang diterbitkan ketika statusnya aktif tetap dapat diverifikasi.
    * Memancarkan event terindeks (`IssuerGranted`, `IssuerRevoked`, `CertificateIssued`, `CertificateRevoked`, `OwnershipTransferStarted`, `OwnershipTransferred`, dan `Upgraded` dari ERC-1967) untuk kebutuhan audit serta pembentukan riwayat di antarmuka pengguna.

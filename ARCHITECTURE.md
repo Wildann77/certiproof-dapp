@@ -99,7 +99,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
                                                      [CertificateRegistry Implementation (V1 / V2)]
 ```
 - Seluruh interaksi `web/src/lib/gateway/` selalu menargetkan **alamat `ERC1967Proxy`** (`VITE_CONTRACT_ADDRESS`), bukan alamat kontrak implementasi.
-- **ABI Sync Pipeline (Single Source of Truth):** Kompilasi Foundry (`forge build` → `contracts/out/CertificateRegistry.sol/CertificateRegistry.json`) disinkronkan ke `web/src/lib/gateway/abi/` melalui skrip ringan `bun run sync:abi` sebagai konstanta TypeScript `as const` (dilarang menyalin atau mengedit ABI secara manual), mencakup interface administrasi (`initialize`, `grantIssuer`, `revokeIssuer`, `isIssuer`, `transferOwnership`, `acceptOwnership`, `upgradeToAndCall`) dan siklus hidup sertifikat (`issueCertificate`, `revokeCertificate`, `verifyByHash`, `verifyById`).
+- **ABI Sync Pipeline (Single Source of Truth):** Kompilasi Foundry (`forge build` → `contracts/out/CertificateRegistry.sol/CertificateRegistry.json`) disinkronkan ke `web/src/lib/gateway/abi/` melalui skrip ringan `bun run sync:abi` sebagai konstanta TypeScript `as const` (dilarang menyalin atau mengedit ABI secara manual), mencakup interface administrasi (`initialize`, `grantIssuer`, `revokeIssuer`, `isIssuer`, `transferOwnership`, `acceptOwnership`, `upgradeToAndCall`) dan siklus hidup sertifikat (`issueCertificate`, `revokeCertificate`, `verifyByHash`, `verifyById`, `totalCertificates`).
 
 ### 4.2 Primary Read, Write & Event Flows
 1. **Verifikasi Publik (Public Read Flow — Zero Wallet):**
@@ -148,8 +148,8 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
 - **UUPS Safety Invariants:**
   - Constructor kontrak implementasi WAJIB memanggil `_disableInitializers()`.
   - `initialize(address initialOwner)` memakai modifier `initializer` dan hanya dijalankan atomik saat deployment Proxy via `Upgrades.deployUUPSProxy(...)`.
-  - `_authorizeUpgrade(address newImplementation)` wajib memakai `onlyOwner`.
-  - Seluruh upgrade ke V2 wajib melewati validasi kompatibilitas storage layout (`@custom:oz-upgrades-from` + `Upgrades.upgradeProxy` dengan `--ffi`).
+  - `_authorizeUpgrade(address newImplementation)` wajib memakai `onlyOwner`, dan `renounceOwnership()` dinonaktifkan (`OwnershipRenunciationDisabled`).
+  - State V1 memakai ERC-7201 namespaced storage (`erc7201:certiproof.storage.CertificateRegistry`); seluruh upgrade ke V2 wajib mempertahankannya dan melewati validasi storage layout (`@custom:oz-upgrades-from` + `Upgrades.upgradeProxy` dengan `--ffi`).
 - **Fail-Fast & 4-State UI Contract:**
   - Validasi env `VITE_*`, kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
   - Setiap alur data antarmuka memodelkan 4 state eksplisit (`loading`, `empty`, `error`, `success`) dengan pemisahan tegas antara proses *hashing lokal*, *RPC read*, dan *wallet TX confirmation*.
@@ -165,7 +165,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
 
 - **Environment Variable Policy:**
   - `web/` hanya membaca variabel berawalan `VITE_` (`VITE_CHAIN_ID`, `VITE_RPC_URL`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL`, `VITE_LOG_CHUNK_SIZE`) via `import.meta.env` dengan kontrak tipe di `web/src/vite-env.d.ts` (`ImportMetaEnv`). Variabel sensitif tanpa `VITE_` tidak boleh diakses maupun dibundel di browser.
-  - `contracts/` menggunakan variabel deployment lokal (`RPC_URL`, `PROXY_ADDRESS`, `ETHERSCAN_API_KEY` opsional untuk verifikasi terpisah, dan `--account <KEYSTORE_NAME>`) yang tidak pernah dikomit ke Git.
+  - `contracts/` menggunakan variabel deployment lokal (`RPC_URL`, `PROXY_ADDRESS`, serta opsional `INITIAL_OWNER` dan `ETHERSCAN_API_KEY` untuk verifikasi terpisah, plus `--account <KEYSTORE_NAME>`) yang tidak pernah dikomit ke Git.
   - `.env` wajib terdaftar di `.gitignore`; `.env.example` di root hanya memuat placeholder nama variabel tanpa nilai sensitif.
 
 ### 5.3 Testing Layer Map (Macro Boundary)
