@@ -17,6 +17,7 @@ import {
 } from 'lucide-react'
 import { type ReactNode, useState } from 'react'
 import { BrandMark } from '@/components/layout/BrandMark'
+import { ThemeToggle } from '@/components/ThemeToggle'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -380,6 +381,8 @@ export function PortalShell({
           </div>
 
           <div className="flex flex-wrap items-center justify-end gap-2 sm:gap-3">
+            <ThemeToggle />
+
             <NetworkPill
               isWrongChain={isWrongChain}
               activeChainId={activeChainId}
