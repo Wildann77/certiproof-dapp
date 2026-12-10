@@ -66,21 +66,21 @@
   - [x] `ProofInspector.tsx` (surface gelap Proof Inspector `DESIGN.md §4`, hash `SHA-256`, tombol salin, tautan Block Explorer).
   - [x] `QrCodeViewer.tsx` (`React.lazy` `qrcode.react`, quiet zone sesuai `DESIGN.md §4`, unduh SVG/PNG & salin tautan).
   - [x] `TxStepper.tsx` & `ErrorBanner.tsx` (4 fase transaksi & aksi pemulihan non-destruktif).
-- [ ] T021 Bangun Dual-Shell layout, TanStack Router root & provider boundary di `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/components/layout/PublicShell.tsx`, `web/src/components/layout/PortalShell.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
-  - Scope: Kembangkan stub T002 (`router.tsx`, `routes/__root.tsx`) dengan `QueryClientProvider` (tiered `staleTime`, `refetchOnWindowFocus: false`), `WagmiProvider`, `useQueryErrorResetBoundary`, Public Header tanpa tombol Connect Wallet, serta Portal Sidebar/Topbar (Network Pill, Role Badge, Wallet Pill EIP-6963, Mobile Sheet).
-- [ ] T022 Phase 4 Gate: Verifikasi fondasi UI, routing & boundary check — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
+- [x] T021 Bangun Dual-Shell layout, TanStack Router root & provider boundary di `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/lib/gateway/provider.tsx`, `web/src/components/layout/PublicShell.tsx`, `web/src/components/layout/PortalShell.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
+  - Scope: Kembangkan stub T002 (`router.tsx`, `routes/__root.tsx`) dengan `QueryClientProvider` (tiered defaults, `refetchOnWindowFocus: false`) dan `useQueryErrorResetBoundary`, isolasi `WagmiProvider` dalam `GatewayWalletProvider` (`lib/gateway/provider.tsx`) dengan konfigurasi env lazy agar rute publik tetap zero-wallet, Public Header/Footer tanpa tombol Connect Wallet, serta Portal Sidebar/Topbar prop-driven (Network Pill, Role Badge, Wallet Pill EIP-6963, Mobile Sheet).
+- [x] T022 Phase 4 Gate: Verifikasi fondasi UI, routing & boundary check — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
   - Scope: Pastikan kompilasi `routeTree.gen.ts`, komponen bersama, dan Dual-Shell bersih tanpa impor terlarang.
 
 ## Phase 5: Public Verification Portal (`/`, `/verify`)
 > Ref: [PRD.md](./PRD.md#user-stories) (US 21–31), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
-- [ ] T023 Implementasi domain hooks & query options verifikasi publik di `web/src/features/verify/useVerifyCertificate.ts` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx tsc --noEmit`
+- [x] T023 Implementasi domain hooks & query options verifikasi publik di `web/src/features/verify/useVerifyCertificate.ts` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx tsc --noEmit`
   - Scope: Hubungkan `hasher/` + Gateway Public Read Client (`verifyByHash`, `verifyById`) via `queryOptions` (`staleTime` ~30 detik) tanpa dependensi Wallet serta pemisahan state `hashing-local` vs `rpc-loading`.
-- [ ] T024 Bangun Verification Workbench & Certificate Result Card di `web/src/features/verify/VerificationWorkbench.tsx`, `web/src/features/verify/CertificateResultCard.tsx` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx biome check src/features/verify`
-  - Scope: Sediakan tab `File Sertifikat` vs `Certificate ID / QR`, penjelas semantik pembeda integritas file vs catatan ID, kartu hasil `VALID`/`REVOKED` (alasan + waktu)/`EXPIRED`/`NOT_FOUND`, dan integrasi `ProofInspector`.
-- [ ] T025 Hubungkan rute publik `/` & `/verify` dengan `validateSearch` URL state di `web/src/routes/index.tsx`, `web/src/routes/verify.tsx` — Verify: `bun run --cwd web build && cd web && bunx vitest run tests/unit/verify.test.tsx`
-  - Scope: Parsing & validasi runtime query `?id=<certificateId>` untuk pemindaian QR langsung, jaga rute publik tetap ringan (zero Wallet/Admin chunk), dan lengkapi tes integrasi 4 state & 4 status.
-- [ ] T026 Phase 5 Gate: Verifikasi fitur verifikasi publik — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
+- [x] T024 Bangun Verification Workbench & Certificate Result Card di `web/src/features/verify/VerificationWorkbench.tsx`, `web/src/features/verify/CertificateResultCard.tsx` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx biome check src/features/verify`
+  - Scope: Sediakan tab `File Sertifikat` vs `Certificate ID / QR`, penjelas semantik pembeda integritas file vs catatan ID, kartu hasil `VALID`/`REVOKED` (alasan + waktu)/`EXPIRED`/`NOT_FOUND`, dan integrasi `ProofInspector` (termasuk prop opsional lookup TX on-demand).
+- [x] T025 Hubungkan rute publik `/` & `/verify` dengan `validateSearch` URL state di `web/src/routes/index.tsx`, `web/src/routes/verify.tsx`, `web/src/features/verify/PublicVerifyPage.tsx` — Verify: `bun run --cwd web build && cd web && bunx vitest run tests/unit/verify.test.tsx`
+  - Scope: Parsing & validasi runtime query `?id=<certificateId>` untuk pemindaian QR langsung, jaga rute publik tetap ringan (zero Wallet/Admin chunk via `lib/gateway/public.ts` & `wallet.ts` split), dan lengkapi tes integrasi 4 state & 4 status.
+- [x] T026 Phase 5 Gate: Verifikasi fitur verifikasi publik — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh alur verifikasi tanpa Wallet (file, ID, QR, error jaringan) lulus tes dan tidak mengimpor modul portal.
 
 ## Phase 6: Issuer & Super Admin Portals (`/issuer`, `/admin`)
@@ -95,7 +95,7 @@
 - [ ] T030 [P] Implementasi logic & UI Super Admin (Kelola Issuer, Transfer Ownership 2-Tahap & Audit Semua Sertifikat) di `web/src/features/admin/` — Verify: `cd web && bunx vitest run tests/unit/admin.test.tsx && bunx biome check src/features/admin`
   - Scope: Bangun modul terisolasi (tanpa impor silang ke `features/issuer`) untuk `grantIssuer`/`revokeIssuer` + daftar & riwayat log Issuer, `transferOwnership`/`acceptOwnership` dua tahap, serta tabel audit semua sertifikat dengan hak cabut lintas Issuer.
 - [ ] T031 Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
-  - Scope: Terapkan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, lindungi dengan `PortalShell` + `WalletGuard`, dan pastikan navigasi peran sesuai `DESIGN.md §4`.
+  - Scope: Terapkan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, bungkus dengan `GatewayWalletProvider` + `PortalShell` + `WalletGuard`, dan pastikan navigasi peran sesuai `DESIGN.md §4`.
 - [ ] T032 Phase 6 Gate: Verifikasi penuh portal Issuer & Admin serta isolasi antar-fitur — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh tes unit/integrasi portal lulus dan tidak ada impor silang antar `features/{verify,issuer,admin}` atau penggunaan `createServerFn`.
 
@@ -103,7 +103,7 @@
 > Ref: [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#5-key-invariants--environment-separation), [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints), [DESIGN.md](./DESIGN.md#9-agent-prompt-guide)
 
 - [ ] T033 Jalankan full static quality gate, boundary audit & produksi bundle check di `web/` dan `contracts/` — Verify: `cd contracts && forge test --ffi && forge fmt --check && cd ../web && bun run sync:abi && bun run build && bunx tsc --noEmit && bunx biome check .`
-  - Scope: Verifikasi tidak ada impor terlarang (`grep -rnE "createServerFn|from ['\"]viem['\"]" web/src/routes web/src/features web/src/components`), pastikan vendor chunks (`react-vendor`, `web3-vendor`) terpisah dan ukuran chunk `<= 500 kB`.
+  - Scope: Verifikasi tidak ada impor terlarang (`grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components`), pastikan vendor chunks (`react-vendor`, `web3-vendor`) terpisah dan ukuran chunk `<= 500 kB`.
 - [ ] T034 Bangun & jalankan full E2E Playwright suite terhadap Anvil lokal (`31337`) di `web/tests/e2e/certiproof.spec.ts` — Verify: `cd web && bunx playwright test`
   - Scope: Uji alur end-to-end penuh: akses publik tanpa Wallet, otorisasi Issuer, penerbitan sertifikat, verifikasi via ID/QR & file asli (`VALID`), file dimodifikasi (`NOT_FOUND`), skenario `EXPIRED`, pencabutan (`REVOKED` + alasan), pencabutan Issuer (sertifikat lama tetap valid), Wallet tidak terotorisasi, salah jaringan, penolakan TX, dan error RPC.
 - [ ] T035 Audit responsivitas, aksesibilitas (WCAG 2.2 AA) & performa SPA di `web/tests/e2e/a11y-responsive.spec.ts` — Verify: `cd web && bunx playwright test tests/e2e/a11y-responsive.spec.ts`

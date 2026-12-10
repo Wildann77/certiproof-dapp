@@ -300,10 +300,10 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
   - Area `border-dashed` (`{colors.accent}`), radius `{radius.lg}` (`12px`), menerima klik, *drag-and-drop*, dan fokus keyboard penuh (`<button>`/`<input type="file">` native — tidak boleh bergantung pada *drag* semata).
   - Menampilkan badge jaminan lokal (`"Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG"`) dengan ikon `Lock` / `Cpu`.
 - **Cryptographic Proof Inspector (`{component.proof-inspector-dark}`):**
-  - Kartu gelap `{colors.surface-dark}` (`#181715`) yang menampung blok `{colors.surface-dark-soft}` untuk `documentHash` (`0x...` dengan tombol `Salin Hash` berumpan balik `"Tersalin"`), `certificateId`, alamat wallet penerbit, nomor blok, dan tautan eksternal ke Block Explorer.
+  - Kartu gelap `{colors.surface-dark}` (`#181715`) yang menampung blok `{colors.surface-dark-soft}` untuk `documentHash` (`0x...` dengan tombol `Salin Hash` berumpan balik `"Tersalin"`), `certificateId`, alamat wallet penerbit/Proxy, tautan Block Explorer, serta aksi opsional on-demand `Cari Bukti TX (getLogs)` untuk memuat nomor blok, `txHash`, dan TX pencabutan.
   - String hex panjang membungkus rapi (`break-all` atau scroll horizontal aman di layar sempit) tanpa memicu overflow halaman.
 - **Certificate Result Card & QR Code Viewer:**
-  - Latar `{colors.surface}` (`#efe9de`) dengan header berisi **Status Badge** (`VALID` / `REVOKED` / `EXPIRED` / `NOT_FOUND`), judul program dalam `Newsreader`, dan kisi metadata (*Penerima*, *Penerbit*, *Tanggal Terbit*, *Kedaluwarsa*, serta blok khusus **Alasan & Waktu Pencabutan** jika `REVOKED`).
+  - Latar `{colors.surface}` (`#efe9de`) dengan header berisi **Status Badge** (`VALID` / `REVOKED` / `EXPIRED` / `NOT_FOUND`), judul program dalam `Newsreader`, kisi metadata (*Penerima*, *Penerbit*, *Tanggal Terbit*, *Kedaluwarsa*, serta blok **Alasan & Waktu Pencabutan** jika `REVOKED`), dan `ProofInspector` tetap tampil pada `NOT_FOUND` untuk hash/ID lokal.
   - **QR Code Card** merender SVG di latar putih murni `#ffffff` di dalam bingkai `{colors.bg}` dengan *quiet zone* minimal `16px` agar kamera ponsel selalu terbaca andal, disertai tombol `Unduh QR (SVG/PNG)` dan `Salin Tautan Verifikasi`.
 - **Privacy Notice & Consent Callout (`#issuer`):**
   - Banner `{colors.warning-soft}` bergaris kiri `{colors.warning}` (`4px`) yang mengingatkan sifat permanen dan publik data blockchain, dipasangkan dengan `<Checkbox>` wajib yang terhubung (`aria-describedby`) ke tombol `Terbitkan Sertifikat`.

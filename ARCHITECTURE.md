@@ -35,7 +35,7 @@ certiproof-dapp/
 │   │   └── Upgrade.s.sol             # Validasi storage layout & upgrade Proxy ke V2 via Upgrades.upgradeProxy
 │   └── test/                         # Unit, fuzz, invariant, dan UUPS upgrade/storage tests (*.t.sol)
 ├── web/                              # TanStack Start SPA workspace (client-only, tanpa server backend)
-│   ├── vite.config.ts                # Plugin tanstackStart({ spa: { enabled: true } }) -> viteReact() -> tailwindcss(), tsconfigPaths & rolldownOptions
+│   ├── vite.config.ts                # Plugin tanstackStart({ spa: { enabled: true } }) -> viteReact() -> tailwindcss(), envDir '..', tsconfigPaths & rolldownOptions
 │   ├── tsconfig.json                 # Konfigurasi TypeScript strict, verbatimModuleSyntax: false, path alias @/*
 │   ├── components.json               # Konfigurasi shadcn/ui (style new-york, unified radix-ui, Tailwind v4)
 │   ├── package.json                  # Dependensi web & skrip build/lint/test/e2e/sync:abi
@@ -52,8 +52,8 @@ certiproof-dapp/
 │   │   ├── lib/
 │   │   │   ├── utils.ts              # Helper className shadcn/ui (cn: clsx + tailwind-merge)
 │   │   │   ├── hasher/               # Modul Client-Side Document Hasher (Web Crypto SHA-256 + validasi file)
-│   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (index.ts, ports.ts, queryKeys.ts, errors.ts, config.ts, client.ts, logs.ts, abi/)
-│   │   ├── components/               # Komponen UI reusable (shadcn/ui primitives, QR viewer, status badge, wallet bar)
+│   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (index.ts, public.ts, wallet.ts, ports.ts, queryKeys.ts, errors.ts, config.ts, client.ts, logs.ts, provider.tsx, abi/)
+│   │   ├── components/               # Komponen UI reusable (ui/, layout/, status/dropzone/proof/QR/TX/error, wallet guard)
 │   │   └── styles.css                # Entry point Tailwind CSS v4 (@theme tokens & @fontsource)
 │   └── tests/                        # Unit/integration tests (Vitest) & E2E tests (Playwright + Anvil)
 ├── .gitmodules                       # Konfigurasi Git submodule Foundry di contracts/lib/
@@ -86,7 +86,7 @@ Pemetaan 4 modul utama dari [PRD.md](./PRD.md#arsitektur-modul-utama-deep-module
 Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang antar-fitur):
 `routes/` → `features/{verify,issuer,admin}/` → `components/` & `lib/{gateway,hasher}/`
 
-1. **UI & Features (`web/src/routes/`, `web/src/features/`, `web/src/components/`)** DILARANG mengimpor `viem` client transport mentah, ABI mentah, atau memanggil JSON-RPC langsung — seluruh interaksi on-chain WAJIB melewati port/hooks `web/src/lib/gateway/` (*Dependency Inversion*). Seluruh error transport/revert/wallet (mis. user rejection `4001`, wrong chain, insufficient gas) wajib dinormalisasi di `web/src/lib/gateway/errors.ts` menjadi **typed domain error** sebelum mencapai `features/`.
+1. **UI & Features (`web/src/routes/`, `web/src/features/`, `web/src/components/`)** DILARANG mengimpor `viem`/`wagmi` mentah, ABI mentah, atau memanggil JSON-RPC langsung — seluruh interaksi on-chain WAJIB melewati port/hooks `web/src/lib/gateway/` (*Dependency Inversion*). Seluruh error transport/revert/wallet (mis. user rejection `4001`, wrong chain, insufficient gas) wajib dinormalisasi di `web/src/lib/gateway/errors.ts` menjadi **typed domain error** sebelum mencapai `features/`.
 2. **Isolasi Antar-Fitur (`web/src/features/*`)** DILARANG saling mengimpor langsung antar folder fitur (`verify`, `issuer`, `admin`); komponen bersama wajib ditempatkan di `web/src/components/`.
 3. **Client-Side Document Hasher (`web/src/lib/hasher/`)** DILARANG mengimpor `react`, `wagmi`, `viem`, atau melakukan panggilan jaringan/upload eksternal — modul harus murni berbasis Web Browser API (`File`, `ArrayBuffer`, `crypto.subtle`).
 4. **TanStack Start Server Boundary (`web/src/`)** DILARANG menggunakan `createServerFn`, `createServerOnlyFn`, API routes, atau penyimpanan database/backend terpusat — seluruh logika web berjalan di client SPA (`spa: { enabled: true }`).
@@ -109,6 +109,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
 1. **Verifikasi Publik (Public Read Flow — Zero Wallet):**
    - *Via File:* `UI` → `Hasher` (validasi format/ukuran → `crypto.subtle.digest('SHA-256')` → `bytes32`) → `Gateway Public Read Client` (`viem` HTTP RPC) → `verifyByHash(hash)` pada `ERC1967Proxy` → `UI` tampilkan status (`VALID | REVOKED | EXPIRED | NOT_FOUND`) + kecocokan hash.
    - *Via ID / QR Code:* Kamera ponsel memindai QR → membuka URL `/verify?id=<certificateId>` (divalidasi runtime via `validateSearch` TanStack Router) → `Gateway Public Read Client` memanggil `verifyById(id)` → `UI` tampilkan status & metadata on-chain (menegaskan verifikasi ID ≠ verifikasi integritas file biner).
+   - *Efisiensi 1-RPC + TX Proof On-Demand:* Verifikasi awal cukup 1 panggilan kontrak; pemindaian chunked `getLogs` (`CertificateIssued`/`CertificateRevoked`) hanya dijalankan jika pengguna memicu `Cari Bukti TX`.
 2. **Penerbitan & Pencabutan (Wallet Write Flow):**
    - `UI` memicu koneksi Wallet EIP-6963 (`wagmi`) → `Gateway` memvalidasi `chainId` (`31337` atau `11155111`) + status peran (`isIssuer` / `owner`).
    - Sebelum menandatangani penerbitan, `Gateway` menjalankan pra-cek `verifyByHash` untuk mencegah TX duplikat, lalu mengirim write TX (`issueCertificate` / `revokeCertificate` / `grantIssuer` / `revokeIssuer` / `transferOwnership` / `acceptOwnership`) melalui `Wallet Write Client` menuju `ERC1967Proxy`.
@@ -118,7 +119,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
    - Pembacaan status terkini untuk banyak `certificateId` hasil log di-batch untuk mencegah N+1 RPC waterfall: memakai **Viem `multicall` (`Multicall3`) pada Ethereum Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` pada Anvil lokal (`31337`)**, dengan **`AbortSignal` (`signal`)** untuk pembatalan query saat navigasi/refetch.
 4. **Route-Based Code Splitting, Vite 8 Chunking & Performance Boundary:**
    - Plugin order `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` wajib didaftarkan sebelum `viteReact()` (`@vitejs/plugin-react`), disertai `tailwindcss()` dan `resolve: { tsconfigPaths: true }`.
-   - Rute publik (`/verify`) tetap ringan (zero Wallet/Admin portal dependencies); rute `/issuer` & `/admin` dipisah lewat TanStack Router lazy routes (`createLazyFileRoute` / `.lazy.tsx`; `__root.tsx` tidak di-split), sedangkan komponen berat (`qrcode.react`, panel wallet) dimuat lewat `React.lazy()` + `Suspense` boundary.
+   - Rute publik (`/`, `/verify`) hanya mengimpor `@/lib/gateway/public` (zero Wallet/`wagmi`/Admin dependencies); rute `/issuer` & `/admin` (dibungkus `GatewayWalletProvider`) dipisah lewat TanStack Router lazy routes (`createLazyFileRoute` / `.lazy.tsx`; `__root.tsx` tidak di-split), sedangkan komponen berat (`qrcode.react`, panel wallet) dimuat lewat `React.lazy()` + `Suspense` boundary.
    - Vite 8 Rolldown output grouping (`build.rolldownOptions.output.codeSplitting.groups`): isolasi vendor chunk `react-vendor` & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`, dan content-hashed assets di atas SPA shell `/_shell.html`.
    - Target Core Web Vitals SPA: `LCP <= 2.5s`, `INP <= 100ms`, `CLS <= 0.1`.
 
@@ -155,7 +156,7 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
   - `_authorizeUpgrade(address newImplementation)` wajib memakai `onlyOwner`, dan `renounceOwnership()` dinonaktifkan (`OwnershipRenunciationDisabled`).
   - State V1 memakai ERC-7201 namespaced storage (`erc7201:certiproof.storage.CertificateRegistry`); seluruh upgrade ke V2 wajib mempertahankannya dan melewati validasi storage layout (`@custom:oz-upgrades-from` + `Upgrades.upgradeProxy` dengan `--ffi`).
 - **Fail-Fast & 4-State UI Contract:**
-  - Validasi env `VITE_*` (eager saat import `config.ts`), kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
+  - Validasi env `VITE_*` (lazy fail-fast saat akses pertama `getGatewayConfig()` / `getWagmiConfig()`, agar build/prerender rute publik tanpa env wallet tetap aman), kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
   - Setiap alur data antarmuka memodelkan 4 state eksplisit (`loading`, `empty`, `error`, `success`) dengan pemisahan tegas antara proses *hashing lokal*, *RPC read*, dan *wallet TX confirmation*.
 - **Boundary Input & Status Delegation:**
   - Seluruh aturan batas panjang metadata on-chain, batas tipe/ukuran file klien, privasi data publik, serta prioritas evaluasi status kontrak mengikuti satu sumber kebenaran di [PRD.md](./PRD.md#skema-data-on-chain--kontrak-interaksi) dan [PRD.md](./PRD.md#2-logika-state-machine--evaluasi-status-verifikasi).

@@ -7,7 +7,7 @@
 - **Dev:** `anvil` *(terminal lokal)* | `bun run --cwd web dev`
 - **Build / Typecheck:** `cd contracts && forge build` | `bun run --cwd web sync:abi && bun run --cwd web build && cd web && bunx tsc --noEmit`
 - **Lint / Format:** `cd contracts && forge fmt --check` | `cd web && bunx biome check .`
-- **Boundary Check:** Cek batas impor `ARCHITECTURE.md §3.2` via aturan Biome / `grep -rnE` (larangan `createServerFn`, `viem` mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
+- **Boundary Check:** Cek batas impor `ARCHITECTURE.md §3.2` via aturan Biome / `grep -rnE` (larangan `createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
 - **Test (Unit / Integration / E2E):** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
 
 ## §2 Guardrails (Always / Ask First / Never)
@@ -23,7 +23,7 @@
 - **Never:**
   - Menulis private key, seed phrase, atau kredensial sensitif secara hardcoded di kode atau `.env.example`.
   - Mengedit manual file ABI hasil generate (`web/src/lib/gateway/abi/`) atau `web/src/routeTree.gen.ts`.
-  - Melanggar batas arsitektur `ARCHITECTURE.md §3.2` (memakai `createServerFn`/backend DB, mengimpor `viem`/RPC mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`, atau mengunggah file dokumen ke server eksternal).
+  - Melanggar batas arsitektur `ARCHITECTURE.md §3.2` (memakai `createServerFn`/backend DB, mengimpor `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`, atau mengunggah file dokumen ke server eksternal).
 
 ## §3 Workspace & Companion Skills
 Baca skill terkait di `.agents/skills/` sebelum implementasi atau review:

@@ -49,6 +49,6 @@ Output Yang Diharapkan:
   1. Per-Task Verify: jalankan perintah `Verify:` milik task target di `TASK.md`.
   2. Contracts Gate (bila menyentuh `contracts/`): `cd contracts && forge test --ffi && forge fmt --check` (tambahkan `bun run --cwd web sync:abi` bila kontrak/`ICertificateRegistry` berubah).
   3. Web Static & Unit Gate (bila menyentuh `web/`): `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`.
-  4. Boundary & Full Phase Gate (akhir fase / pra-rilis): cek batas impor `ARCHITECTURE.md §3.2` (`createServerFn`, `viem` mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`) + `cd web && bunx playwright test` terhadap Anvil (`31337`).
+  4. Boundary & Full Phase Gate (akhir fase / pra-rilis): cek batas impor `ARCHITECTURE.md §3.2` (`createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`) + `cd web && bunx playwright test` terhadap Anvil (`31337`).
 - Tandai checklist task (`[x]`) di `TASK.md` hanya setelah seluruh verifikasi relevan lulus hijau.
 ```
