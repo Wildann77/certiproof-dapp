@@ -4,21 +4,22 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/lib/utils'
 
 const buttonVariants = cva(
-  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium leading-none whitespace-nowrap transition-colors select-none focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25 disabled:pointer-events-none disabled:bg-primary-disabled disabled:text-muted-ink [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
+  'inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-md text-sm font-medium leading-none whitespace-nowrap transition-all duration-150 ease-out select-none active:scale-[0.98] focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:pointer-events-none disabled:bg-primary-disabled disabled:text-muted-ink disabled:active:scale-100 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0',
   {
     variants: {
       variant: {
-        default: 'bg-primary text-on-primary hover:bg-primary-active active:bg-primary-active',
-        destructive: 'bg-error text-on-primary hover:bg-error/90 active:bg-error/90',
+        default:
+          'bg-primary text-on-primary hover:bg-primary-active hover:text-white active:bg-primary-active active:text-white',
+        destructive: 'bg-error text-white hover:bg-error/90 active:bg-error/90',
         secondary:
-          'border border-border bg-canvas text-ink hover:bg-surface-soft active:bg-surface',
+          'border border-border bg-surface text-ink hover:border-primary/40 hover:bg-surface-strong active:bg-surface-strong',
         outline:
-          'border border-border bg-transparent text-ink hover:bg-surface-soft active:bg-surface',
+          'border border-border bg-transparent text-ink hover:border-primary/45 hover:bg-surface-soft active:bg-surface',
         ghost: 'text-ink hover:bg-surface-soft active:bg-surface',
-        link: 'min-h-0 px-0 py-0 text-primary underline-offset-4 hover:text-primary-active hover:underline',
+        link: 'min-h-0 px-0 py-0 text-accent underline-offset-4 hover:text-primary hover:underline active:scale-100',
       },
       size: {
-        default: 'min-h-11 px-[18px] py-2.5',
+        default: 'min-h-11 px-5 py-2.5',
         sm: 'min-h-9 px-3 py-2 text-xs',
         lg: 'min-h-12 px-6 py-3 text-[15px]',
         icon: 'size-11',
