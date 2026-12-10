@@ -1,7 +1,9 @@
-import { Check, Copy, ExternalLink, Shield } from 'lucide-react'
+import { Check, Copy, ExternalLink, Loader2, Search, Shield } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { cn } from '@/lib/utils'
+
+export type TxLookupState = 'idle' | 'loading' | 'loaded' | 'error'
 
 export interface ProofInspectorProps {
   readonly documentHash?: string | null
@@ -10,6 +12,11 @@ export interface ProofInspectorProps {
   readonly contractAddress?: string | null
   readonly blockNumber?: bigint | number | string | null
   readonly txHash?: string | null
+  readonly secondaryTxHash?: string | null
+  readonly secondaryTxLabel?: string
+  readonly txLookupState?: TxLookupState
+  readonly txLookupError?: string | null
+  readonly onLookupTx?: () => void
   readonly explorerUrl?: string
   readonly title?: string
   readonly className?: string
@@ -54,6 +61,11 @@ export function ProofInspector({
   contractAddress,
   blockNumber,
   txHash,
+  secondaryTxHash,
+  secondaryTxLabel = 'REVOCATION TRANSACTION HASH',
+  txLookupState = 'idle',
+  txLookupError,
+  onLookupTx,
   explorerUrl,
   title = 'Cryptographic Proof Inspector',
   className,
@@ -74,37 +86,42 @@ export function ProofInspector({
   }
 
   const hexRows: HexProofRow[] = [
-    ...(issuerAddress
+    {
+      label: 'ISSUER ADDRESS',
+      value: issuerAddress,
+      segment: 'address' as const,
+      explorerLabel: 'Explorer',
+    },
+    {
+      label: 'ERC1967PROXY CONTRACT',
+      value: contractAddress,
+      segment: 'address' as const,
+      explorerLabel: 'Lihat Kontrak',
+    },
+    {
+      label: 'TRANSACTION HASH',
+      value: txHash,
+      segment: 'tx' as const,
+      explorerLabel: 'Block Explorer',
+    },
+    {
+      label: secondaryTxLabel,
+      value: secondaryTxHash,
+      segment: 'tx' as const,
+      explorerLabel: 'Block Explorer',
+    },
+  ].flatMap((row) =>
+    row.value
       ? [
           {
-            label: 'ISSUER ADDRESS',
-            value: issuerAddress,
-            explorerHref: resolveExplorerLink(explorerUrl, 'address', issuerAddress),
-            explorerLabel: 'Explorer',
+            label: row.label,
+            value: row.value,
+            explorerHref: resolveExplorerLink(explorerUrl, row.segment, row.value),
+            explorerLabel: row.explorerLabel,
           },
         ]
-      : []),
-    ...(contractAddress
-      ? [
-          {
-            label: 'ERC1967PROXY CONTRACT',
-            value: contractAddress,
-            explorerHref: resolveExplorerLink(explorerUrl, 'address', contractAddress),
-            explorerLabel: 'Lihat Kontrak',
-          },
-        ]
-      : []),
-    ...(txHash
-      ? [
-          {
-            label: 'TRANSACTION HASH',
-            value: txHash,
-            explorerHref: resolveExplorerLink(explorerUrl, 'tx', txHash),
-            explorerLabel: 'Block Explorer',
-          },
-        ]
-      : []),
-  ]
+      : [],
+  )
 
   return (
     <section
@@ -205,6 +222,51 @@ export function ProofInspector({
             </div>
           ))}
         </dl>
+
+        {onLookupTx && !txHash && (
+          <div className="flex flex-col gap-2 border-t border-surface-dark-elevated pt-4">
+            {txLookupState === 'error' && txLookupError && (
+              <p role="alert" className="text-xs text-accent-amber">
+                {txLookupError}
+              </p>
+            )}
+            {txLookupState === 'loaded' ? (
+              <p className="text-xs text-on-dark-soft">
+                Bukti transaksi tidak ditemukan pada rentang log kontrak saat ini.
+              </p>
+            ) : (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs text-on-dark-soft">
+                  Opsional: pindai event log kontrak untuk mengambil TX hash &amp; nomor blok.
+                </p>
+                <Button
+                  type="button"
+                  size="sm"
+                  disabled={txLookupState === 'loading'}
+                  aria-busy={txLookupState === 'loading'}
+                  onClick={onLookupTx}
+                  className="min-h-11 border border-surface-dark-elevated bg-surface-dark-elevated px-3.5 text-xs text-on-dark hover:bg-surface-dark-soft"
+                >
+                  {txLookupState === 'loading' ? (
+                    <>
+                      <Loader2 className="size-3.5 animate-spin text-accent" aria-hidden="true" />
+                      <span>Memindai Log TX...</span>
+                    </>
+                  ) : (
+                    <>
+                      <Search className="size-3.5 text-accent" aria-hidden="true" />
+                      <span>
+                        {txLookupState === 'error'
+                          ? 'Coba Lagi Cari TX'
+                          : 'Cari Bukti TX (getLogs)'}
+                      </span>
+                    </>
+                  )}
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
       </div>
     </section>
   )
