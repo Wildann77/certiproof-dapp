@@ -9,6 +9,7 @@ import {
 } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { ErrorBanner } from '@/components/ErrorBanner'
+import { THEME_BOOTSTRAP_SCRIPT } from '@/components/ThemeToggle'
 import { Button } from '@/components/ui/button'
 import { normalizeGatewayError } from '@/lib/gateway/errors'
 import type { RouterContext } from '../router'
@@ -39,9 +40,13 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
   const { queryClient } = Route.useRouteContext()
 
   return (
-    <html lang="id">
+    <html lang="id" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
+        <script
+          // biome-ignore lint/security/noDangerouslySetInnerHtml: Inline pre-paint theme hydration prevents dark-to-light FOUC without server storage.
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP_SCRIPT }}
+        />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased">
         <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
@@ -63,7 +68,7 @@ export function RootErrorFallback({ error, reset }: ErrorComponentProps) {
   }
 
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-[960px] flex-col justify-center gap-4 px-4 py-12 sm:px-6">
+    <main className="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col justify-center gap-4 px-4 py-12 sm:px-6">
       <ErrorBanner
         title="Terjadi Gangguan Saat Memuat Halaman"
         message={normalized.message}
@@ -81,17 +86,17 @@ export function RootErrorFallback({ error, reset }: ErrorComponentProps) {
 
 function RootNotFoundFallback() {
   return (
-    <main className="mx-auto flex min-h-[60vh] max-w-[960px] flex-col justify-center gap-4 px-4 py-12 sm:px-6">
-      <div className="rounded-lg border border-border bg-surface p-6">
-        <p className="text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">404</p>
-        <h1 className="mt-2 font-display text-[28px] leading-[1.2] tracking-[-0.015em] text-ink">
+    <main className="mx-auto flex min-h-[60vh] max-w-[1200px] flex-col justify-center gap-4 px-4 py-12 sm:px-6">
+      <div className="rounded-lg border border-border bg-surface p-8">
+        <p className="text-xs font-medium tracking-[0.08em] text-muted-ink uppercase">404</p>
+        <h1 className="mt-2 font-display text-[36px] leading-[1.15] font-normal tracking-[-0.015em] text-ink">
           Halaman Tidak Ditemukan
         </h1>
-        <p className="mt-2 text-sm text-body">
+        <p className="mt-2 max-w-[54ch] text-base text-body">
           Rute yang Anda tuju tidak tersedia. Gunakan portal verifikasi publik untuk memeriksa
           sertifikat.
         </p>
-        <div className="mt-4">
+        <div className="mt-6">
           <Button asChild variant="default">
             <a href="/">Buka Verifikasi Publik</a>
           </Button>
