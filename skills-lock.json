@@ -28,6 +28,13 @@
       "source": "asyrafhussin/agent-skills",
       "sourceType": "github"
     },
+    "shadcn-ui": {
+      "commit": "953d8f86cb1d19517afc93350e376b56778ee73e",
+      "computedHash": "428d409f1cf74762dd6031bbdc45a3a7f6cc5e0fb4a24ca6f6ce6511939dfa2b",
+      "skillPath": "plugins/stitch-build/skills/shadcn-ui/SKILL.md",
+      "source": "google-labs-code/stitch-skills",
+      "sourceType": "github"
+    },
     "solidity-checklist": {
       "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
       "computedHash": "dda314bcced0e173d46cbc8bb7d44fba583cb4d7515820c5833ebcf4d4b81995",
