@@ -3,9 +3,12 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { FileDropzone } from '@/components/FileDropzone'
+import { PortalShell } from '@/components/layout/PortalShell'
+import { PublicShell } from '@/components/layout/PublicShell'
 import { ProofInspector } from '@/components/ProofInspector'
 import { QrCodeViewer } from '@/components/QrCodeViewer'
 import { StatusBadge } from '@/components/StatusBadge'
+import { THEME_STORAGE_KEY, ThemeToggle } from '@/components/ThemeToggle'
 import { SIMPLE_TX_STEPS, TxStepper } from '@/components/TxStepper'
 import type { CertificateStatus } from '@/lib/gateway'
 
@@ -304,6 +307,51 @@ describe('T020 Reusable Domain Components', () => {
         />,
       )
       expect(screen.getByRole('alert')).toHaveAttribute('data-tone', 'error')
+    })
+  })
+
+  describe('ThemeToggle & Dual-Shell Chrome', () => {
+    beforeEach(() => {
+      window.localStorage.clear()
+      document.documentElement.classList.add('dark')
+    })
+
+    it('defaults to dark mode and toggles between dark and light mode', () => {
+      render(<ThemeToggle />)
+
+      const toggle = screen.getByTestId('theme-toggle')
+      expect(toggle).toHaveAttribute('data-theme', 'dark')
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+
+      fireEvent.click(toggle)
+      expect(toggle).toHaveAttribute('data-theme', 'light')
+      expect(document.documentElement.classList.contains('dark')).toBe(false)
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('light')
+
+      fireEvent.click(toggle)
+      expect(toggle).toHaveAttribute('data-theme', 'dark')
+      expect(document.documentElement.classList.contains('dark')).toBe(true)
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark')
+    })
+
+    it('renders PublicShell without wallet CTA and PortalShell with ThemeToggle', () => {
+      const { rerender } = render(
+        <PublicShell networkLabel="Anvil · 31337">
+          <p>Isi verifikasi</p>
+        </PublicShell>,
+      )
+
+      expect(screen.getByTestId('theme-toggle')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /wallet/i })).not.toBeInTheDocument()
+
+      rerender(
+        <PortalShell>
+          <p>Isi portal</p>
+        </PortalShell>,
+      )
+
+      expect(screen.getByTestId('theme-toggle')).toBeInTheDocument()
+      expect(screen.getByTestId('wallet-connect-button')).toBeInTheDocument()
     })
   })
 })

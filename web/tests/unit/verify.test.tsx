@@ -485,7 +485,7 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
       vi.spyOn(publicGatewayModule, 'getPublicGateway').mockReturnValue(gateway)
 
       const queryClient = createTestQueryClient()
-      vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
+      const scrollSpy = vi.spyOn(window, 'scrollTo').mockImplementation(() => {})
       const history = createMemoryHistory({ initialEntries: ['/?id=abc'] })
       const router = createRouter({
         routeTree,
@@ -506,10 +506,12 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
       expect(screen.getAllByText('Anvil · 31337').length).toBeGreaterThan(0)
       expect(gateway.verifyById).not.toHaveBeenCalled()
 
+      scrollSpy.mockClear()
       activateTab(screen.getByRole('tab', { name: /file sertifikat/i }))
       await waitFor(() => {
         expect(router.state.location.search).toEqual({ id: 'abc', tab: 'file' })
       })
+      expect(scrollSpy).not.toHaveBeenCalled()
     })
 
     it('covers 4 UI phases (hashing-local, rpc-loading, error, success) and all 4 statuses on PublicVerifyPage', async () => {
@@ -604,6 +606,21 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
           'NOT_FOUND',
         )
       })
+    })
+
+    it('renders Claude Editorial bands, anchor links, and ThemeToggle on PublicVerifyPage', () => {
+      renderWithQueryClient(
+        <PublicVerifyPage search={{}} gateway={createMockGateway()} config={TEST_CONFIG} />,
+      )
+
+      expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
+        /buktikan keaslian sertifikat secara instan/i,
+      )
+      expect(document.getElementById('workbench')).toBeInTheDocument()
+      expect(document.getElementById('cara-kerja')).toBeInTheDocument()
+      expect(document.getElementById('arsitektur')).toBeInTheDocument()
+      expect(screen.getByTestId('theme-toggle')).toBeInTheDocument()
+      expect(screen.queryByRole('button', { name: /wallet/i })).not.toBeInTheDocument()
     })
   })
 })
