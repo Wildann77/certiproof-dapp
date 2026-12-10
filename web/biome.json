@@ -1,0 +1,321 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "vcs": {
+    "enabled": true,
+    "clientKind": "git",
+    "useIgnoreFile": false
+  },
+  "files": {
+    "includes": [
+      "**",
+      "!!**/dist",
+      "!!**/dist-ssr",
+      "!!**/.tanstack",
+      "!!**/.output",
+      "!!**/node_modules",
+      "!!**/playwright-report",
+      "!!**/test-results",
+      "!src/routeTree.gen.ts",
+      "!src/lib/gateway/abi"
+    ]
+  },
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 100
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "single",
+      "semicolons": "asNeeded",
+      "trailingCommas": "all"
+    }
+  },
+  "css": {
+    "parser": {
+      "tailwindDirectives": true
+    }
+  },
+  "assist": {
+    "actions": {
+      "source": {
+        "organizeImports": "on"
+      }
+    }
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended",
+      "style": {
+        "noRestrictedImports": {
+          "level": "error",
+          "options": {
+            "paths": {
+              "@tanstack/react-start": {
+                "importNames": ["createServerFn", "createServerOnlyFn"],
+                "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "overrides": [
+    {
+      "includes": ["src/routes/**", "src/components/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-start": {
+                    "importNames": ["createServerFn", "createServerOnlyFn"],
+                    "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
+                  },
+                  "viem": {
+                    "message": "UI and routes must access blockchain via @/lib/gateway/ instead of raw viem (ARCHITECTURE.md §3.2)."
+                  },
+                  "wagmi": {
+                    "message": "UI and routes must access wallet state via @/lib/gateway/ instead of raw wagmi (ARCHITECTURE.md §3.2)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["viem/*", "wagmi/*", "@wagmi/*"],
+                    "message": "UI and routes must access blockchain/wallet via @/lib/gateway/ (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/lib/gateway/abi",
+                      "@/lib/gateway/abi/*",
+                      "**/lib/gateway/abi",
+                      "**/lib/gateway/abi/**"
+                    ],
+                    "message": "UI and routes must not import raw contract ABIs directly; use @/lib/gateway/ ports (ARCHITECTURE.md §3.2)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/verify/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-start": {
+                    "importNames": ["createServerFn", "createServerOnlyFn"],
+                    "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
+                  },
+                  "viem": {
+                    "message": "Features must access blockchain via @/lib/gateway/ instead of raw viem (ARCHITECTURE.md §3.2)."
+                  },
+                  "wagmi": {
+                    "message": "Features must access wallet state via @/lib/gateway/ instead of raw wagmi (ARCHITECTURE.md §3.2)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["viem/*", "wagmi/*", "@wagmi/*"],
+                    "message": "Features must access blockchain/wallet via @/lib/gateway/ (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/lib/gateway/abi",
+                      "@/lib/gateway/abi/*",
+                      "**/lib/gateway/abi",
+                      "**/lib/gateway/abi/**"
+                    ],
+                    "message": "Features must not import raw contract ABIs directly; use @/lib/gateway/ ports (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/features/issuer",
+                      "@/features/issuer/**",
+                      "@/features/admin",
+                      "@/features/admin/**",
+                      "../issuer",
+                      "../issuer/**",
+                      "../admin",
+                      "../admin/**"
+                    ],
+                    "message": "Cross-feature imports are forbidden; move shared UI to @/components/ (ARCHITECTURE.md §3.2)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/issuer/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-start": {
+                    "importNames": ["createServerFn", "createServerOnlyFn"],
+                    "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
+                  },
+                  "viem": {
+                    "message": "Features must access blockchain via @/lib/gateway/ instead of raw viem (ARCHITECTURE.md §3.2)."
+                  },
+                  "wagmi": {
+                    "message": "Features must access wallet state via @/lib/gateway/ instead of raw wagmi (ARCHITECTURE.md §3.2)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["viem/*", "wagmi/*", "@wagmi/*"],
+                    "message": "Features must access blockchain/wallet via @/lib/gateway/ (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/lib/gateway/abi",
+                      "@/lib/gateway/abi/*",
+                      "**/lib/gateway/abi",
+                      "**/lib/gateway/abi/**"
+                    ],
+                    "message": "Features must not import raw contract ABIs directly; use @/lib/gateway/ ports (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/features/verify",
+                      "@/features/verify/**",
+                      "@/features/admin",
+                      "@/features/admin/**",
+                      "../verify",
+                      "../verify/**",
+                      "../admin",
+                      "../admin/**"
+                    ],
+                    "message": "Cross-feature imports are forbidden; move shared UI to @/components/ (ARCHITECTURE.md §3.2)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/features/admin/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@tanstack/react-start": {
+                    "importNames": ["createServerFn", "createServerOnlyFn"],
+                    "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
+                  },
+                  "viem": {
+                    "message": "Features must access blockchain via @/lib/gateway/ instead of raw viem (ARCHITECTURE.md §3.2)."
+                  },
+                  "wagmi": {
+                    "message": "Features must access wallet state via @/lib/gateway/ instead of raw wagmi (ARCHITECTURE.md §3.2)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["viem/*", "wagmi/*", "@wagmi/*"],
+                    "message": "Features must access blockchain/wallet via @/lib/gateway/ (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/lib/gateway/abi",
+                      "@/lib/gateway/abi/*",
+                      "**/lib/gateway/abi",
+                      "**/lib/gateway/abi/**"
+                    ],
+                    "message": "Features must not import raw contract ABIs directly; use @/lib/gateway/ ports (ARCHITECTURE.md §3.2)."
+                  },
+                  {
+                    "group": [
+                      "@/features/verify",
+                      "@/features/verify/**",
+                      "@/features/issuer",
+                      "@/features/issuer/**",
+                      "../verify",
+                      "../verify/**",
+                      "../issuer",
+                      "../issuer/**"
+                    ],
+                    "message": "Cross-feature imports are forbidden; move shared UI to @/components/ (ARCHITECTURE.md §3.2)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/lib/hasher/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "message": "Document hasher must stay pure Browser API without React (ARCHITECTURE.md §3.2)."
+                  },
+                  "react-dom": {
+                    "message": "Document hasher must stay pure Browser API without React DOM (ARCHITECTURE.md §3.2)."
+                  },
+                  "viem": {
+                    "message": "Document hasher must stay pure Browser API without viem (ARCHITECTURE.md §3.2)."
+                  },
+                  "wagmi": {
+                    "message": "Document hasher must stay pure Browser API without wagmi (ARCHITECTURE.md §3.2)."
+                  },
+                  "@tanstack/react-start": {
+                    "message": "Document hasher must stay pure Browser API without TanStack Start (ARCHITECTURE.md §3.2)."
+                  },
+                  "@tanstack/react-router": {
+                    "message": "Document hasher must stay pure Browser API without TanStack Router (ARCHITECTURE.md §3.2)."
+                  },
+                  "@tanstack/react-query": {
+                    "message": "Document hasher must stay pure Browser API without TanStack Query (ARCHITECTURE.md §3.2)."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": [
+                      "react/*",
+                      "react-dom/*",
+                      "viem/*",
+                      "wagmi/*",
+                      "@wagmi/*",
+                      "@tanstack/*"
+                    ],
+                    "message": "Document hasher must stay pure Browser API (ARCHITECTURE.md §3.2)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}
