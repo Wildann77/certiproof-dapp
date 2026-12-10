@@ -114,6 +114,15 @@
               "level": "error",
               "options": {
                 "paths": {
+                  "@/lib/gateway": {
+                    "message": "Public verify must import @/lib/gateway/public to stay zero-wallet (ARCHITECTURE.md §4.2)."
+                  },
+                  "@/lib/gateway/wallet": {
+                    "message": "Public verify must not import wallet gateway (ARCHITECTURE.md §4.2)."
+                  },
+                  "@/lib/gateway/provider": {
+                    "message": "Public verify must not import Wagmi provider (ARCHITECTURE.md §4.2)."
+                  },
                   "@tanstack/react-start": {
                     "importNames": ["createServerFn", "createServerOnlyFn"],
                     "message": "CertiProof is a pure client SPA; server functions are forbidden (ARCHITECTURE.md §3.2)."
