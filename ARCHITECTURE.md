@@ -39,6 +39,9 @@ certiproof-dapp/
 │   ├── tsconfig.json                 # Konfigurasi TypeScript strict, verbatimModuleSyntax: false, path alias @/*
 │   ├── components.json               # Konfigurasi shadcn/ui (style new-york, unified radix-ui, Tailwind v4)
 │   ├── package.json                  # Dependensi web & skrip build/lint/test/e2e/sync:abi
+│   ├── biome.json                    # Aturan lint/format Biome & boundary imports (§3.2)
+│   ├── vitest.config.ts              # Konfigurasi unit/integration test Vitest (jsdom)
+│   ├── playwright.config.ts          # Konfigurasi E2E Playwright (Vite port 5173)
 │   ├── scripts/                      # Utilitas build lokal (sync-abi.ts dari Foundry contracts/out/)
 │   ├── src/
 │   │   ├── routes/                   # File-based routes TanStack Router (__root.tsx, index, verify, *.lazy.tsx)
@@ -51,7 +54,7 @@ certiproof-dapp/
 │   │   │   ├── hasher/               # Modul Client-Side Document Hasher (Web Crypto SHA-256 + validasi file)
 │   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (index.ts, ports.ts, queryKeys.ts, errors.ts, config.ts, client.ts, logs.ts, abi/)
 │   │   ├── components/               # Komponen UI reusable (shadcn/ui primitives, QR viewer, status badge, wallet bar)
-│   │   └── styles.css                # Entry point Tailwind CSS v4 (@import "tailwindcss";)
+│   │   └── styles.css                # Entry point Tailwind CSS v4 (@theme tokens & @fontsource)
 │   └── tests/                        # Unit/integration tests (Vitest) & E2E tests (Playwright + Anvil)
 ├── .gitmodules                       # Konfigurasi Git submodule Foundry di contracts/lib/
 ├── .env.example                      # Template nama environment variables (tanpa nilai rahasia)

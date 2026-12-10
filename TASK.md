@@ -57,15 +57,15 @@
 ## Phase 4: Design System & Dual-Shell UI Foundation
 > Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#2-color-palette--roles), [DESIGN.md](./DESIGN.md#3-typography-rules), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
-- [ ] T019 Petakan token YAML `DESIGN.md` ke Tailwind CSS v4, muat bundel `@fontsource` & pasang primitif shadcn/ui (`radix-ui`) di `web/src/styles.css`, `web/src/components/ui/` — Verify: `bun run --cwd web build && cd web && bunx biome check src/styles.css src/components/ui`
-  - Scope: Perluas stub `web/src/styles.css` dengan pemetaan token warna, tipografi (`tabular-nums`), dan radius dari YAML `DESIGN.md` ke `@theme` CSS, muat bundel font `@fontsource/{inter,newsreader,jetbrains-mono}`, dan pasang primitif `shadcn/ui` (Button, Card, Tabs, Dialog, Input, Checkbox, Badge, Sheet).
-- [ ] T020 [P] Bangun komponen inti domain reusable di `web/src/components/` — Verify: `cd web && bunx vitest run tests/unit/components.test.tsx && bunx tsc --noEmit`
+- [x] T019 Petakan token YAML `DESIGN.md` ke Tailwind CSS v4, muat bundel `@fontsource` & pasang primitif shadcn/ui (`radix-ui`) di `web/src/styles.css`, `web/src/components/ui/` — Verify: `bun run --cwd web build && cd web && bunx biome check src/styles.css src/components/ui`
+  - Scope: Perluas stub `web/src/styles.css` dengan pemetaan token warna, tipografi (`tabular-nums`), dan radius dari YAML `DESIGN.md` ke `@theme` CSS, muat bundel font `@fontsource/{inter,newsreader,jetbrains-mono}`, dan pasang primitif `shadcn/ui` (Button, Card, Tabs, Dialog, Input, Checkbox, Badge, Sheet, Label).
+- [x] T020 [P] Bangun komponen inti domain reusable di `web/src/components/` — Verify: `cd web && bunx vitest run tests/unit/components.test.tsx && bunx tsc --noEmit`
   - Scope: Buat komponen bersama berikut sesuai unit test 4-state UI dan standar target sentuh `DESIGN.md §8`:
-  - [ ] `StatusBadge.tsx` (ikon `lucide-react` + label literal untuk `VALID`, `REVOKED`, `EXPIRED`, `NOT_FOUND`).
-  - [ ] `FileDropzone.tsx` (drag-and-drop + keyboard native, badge jaminan proses lokal sesuai `DESIGN.md §4`).
-  - [ ] `ProofInspector.tsx` (surface gelap Proof Inspector `DESIGN.md §4`, hash `SHA-256`, tombol salin, tautan Block Explorer).
-  - [ ] `QrCodeViewer.tsx` (`React.lazy` `qrcode.react`, quiet zone sesuai `DESIGN.md §4`, unduh SVG/PNG & salin tautan).
-  - [ ] `TxStepper.tsx` & `ErrorBanner.tsx` (4 fase transaksi & aksi pemulihan non-destruktif).
+  - [x] `StatusBadge.tsx` (ikon `lucide-react` + label literal untuk `VALID`, `REVOKED`, `EXPIRED`, `NOT_FOUND`).
+  - [x] `FileDropzone.tsx` (drag-and-drop + keyboard native, badge jaminan proses lokal sesuai `DESIGN.md §4`).
+  - [x] `ProofInspector.tsx` (surface gelap Proof Inspector `DESIGN.md §4`, hash `SHA-256`, tombol salin, tautan Block Explorer).
+  - [x] `QrCodeViewer.tsx` (`React.lazy` `qrcode.react`, quiet zone sesuai `DESIGN.md §4`, unduh SVG/PNG & salin tautan).
+  - [x] `TxStepper.tsx` & `ErrorBanner.tsx` (4 fase transaksi & aksi pemulihan non-destruktif).
 - [ ] T021 Bangun Dual-Shell layout, TanStack Router root & provider boundary di `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/components/layout/PublicShell.tsx`, `web/src/components/layout/PortalShell.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
   - Scope: Kembangkan stub T002 (`router.tsx`, `routes/__root.tsx`) dengan `QueryClientProvider` (tiered `staleTime`, `refetchOnWindowFocus: false`), `WagmiProvider`, `useQueryErrorResetBoundary`, Public Header tanpa tombol Connect Wallet, serta Portal Sidebar/Topbar (Network Pill, Role Badge, Wallet Pill EIP-6963, Mobile Sheet).
 - [ ] T022 Phase 4 Gate: Verifikasi fondasi UI, routing & boundary check — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
