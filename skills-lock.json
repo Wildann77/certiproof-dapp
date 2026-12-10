@@ -1,0 +1,82 @@
+{
+  "skills": {
+    "clean-code-principles": {
+      "commit": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
+      "computedHash": "87cd96cf3a1e5bdc8e34df085538c83d53fcd6248c525ac6e71468e1af9a9b66",
+      "skillPath": "skills/clean-code-principles/SKILL.md",
+      "source": "asyrafhussin/agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "1d800c81c5af4eec2e8ed4a2bfb8adda4e76ceac",
+      "computedHash": "aa6cc0f7ee2ff58421b636219c31d0dd812e05644e582f4c14912a615057ad6a",
+      "skillPath": "frontend-design/SKILL.md",
+      "source": "PracticalSwan/agent-skills",
+      "sourceType": "github"
+    },
+    "frontend-engineering": {
+      "commit": "6b169e1500457cb6f4828ec4cd98bb5205db3ca0",
+      "computedHash": "0d7a68e427de4634c2e96cc25248ec508316197d7d2e061ce25f05c06958cc6f",
+      "skillPath": "frontend-engineering/SKILL.md",
+      "source": "magnus919/agent-skills",
+      "sourceType": "github"
+    },
+    "react-vite-best-practices": {
+      "commit": "6c9bfb8899adc4c00dd9fc37fcd7952079a944ee",
+      "computedHash": "c452fd7498ded38341d415abc984982d554a6202650f53107361e6ab8451f233",
+      "skillPath": "skills/react-vite-best-practices/SKILL.md",
+      "source": "asyrafhussin/agent-skills",
+      "sourceType": "github"
+    },
+    "solidity-checklist": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "dda314bcced0e173d46cbc8bb7d44fba583cb4d7515820c5833ebcf4d4b81995",
+      "skillPath": "skills/solidity-checklist/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "solidity-coding": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "5a38af56e8347111a27c76bfecd264d4844b7d450b6c8f32419357d3ef4d58ec",
+      "skillPath": "skills/solidity-coding/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "solidity-debug": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "c742d930a0517ef24c9dcf147e7e057be4dc774521b3cb2940f9e86983d2eb6f",
+      "skillPath": "skills/solidity-debug/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "solidity-deploy": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "0285226669fa951bf7089fc13d0fb000d98b5bfe37aa3909d3e814e57f291d57",
+      "skillPath": "skills/solidity-deploy/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "solidity-security": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "2af7cc642d02beef8ce1f442a2e68ec65d0668312076571e40b3ded3365e9ccd",
+      "skillPath": "skills/solidity-security/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "solidity-testing": {
+      "commit": "b28759b071cdcb33c202b4a4776452cc8e0061f4",
+      "computedHash": "cc2a60c163bf882793b8af92c1a7cfd9cdb89974614c8439e46d2e7f69c04e8d",
+      "skillPath": "skills/solidity-testing/SKILL.md",
+      "source": "0xlayerghost/solidity-agent-kit",
+      "sourceType": "github"
+    },
+    "tanstack-query-best-practices": {
+      "commit": "b2fc14c974b2ca09b38de09c28237f240175205b",
+      "computedHash": "7e22c25af6f7dd31ab76fb5b1415afe9f49caf613581c04ed04e0e8591ea704a",
+      "skillPath": "skills/tanstack-query/SKILL.md",
+      "source": "deckardger/tanstack-agent-skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}
