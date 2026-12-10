@@ -31,6 +31,7 @@ Sebelum dan saat mengerjakan task, WAJIB membaca dan menerapkan pedoman dari `.a
 - Frontend & UI (React, Vite, TanStack, Tailwind):
   - `.agents/skills/frontend-engineering/SKILL.md` — arsitektur komponen, integrasi gateway/state, dan pola testing frontend.
   - `.agents/skills/frontend-design/SKILL.md` — arah visual, kontras aksesibilitas WCAG, responsivitas, dan verifikasi UI lintas state.
+  - `.agents/skills/shadcn-ui/SKILL.md` — integrasi, varian `cva`, dan kustomisasi komponen `shadcn/ui` berbasis Tailwind v4 + Radix UI.
   - `.agents/skills/react-vite-best-practices/SKILL.md` — optimasi Vite 8 (Rolldown/Oxc), React 19, code-splitting, dan performa bundle.
   - `.agents/skills/tanstack-query-best-practices/SKILL.md` — pola `queryOptions`, hierarki Query Key, caching, dan invalidasi mutasi.
 Aturan: Jika scope pekerjaan menyentuh domain skill di atas, wajib load `SKILL.md` terkait sebelum implementasi.

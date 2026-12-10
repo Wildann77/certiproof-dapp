@@ -39,6 +39,7 @@ Baca skill terkait di `.agents/skills/` sebelum implementasi atau review:
 - **Frontend & UI (React, Vite, TanStack, Tailwind):**
   - `frontend-engineering` — arsitektur komponen, integrasi state/gateway, dan pola testing frontend.
   - `frontend-design` — arah visual, kontras aksesibilitas, responsivitas, dan verifikasi UI lintas state.
+  - `shadcn-ui` — integrasi, varian `cva`, dan kustomisasi primitif komponen `shadcn/ui` (Tailwind v4 + Radix).
   - `react-vite-best-practices` — optimasi Vite 8 (Rolldown/Oxc), React 19, code-splitting, dan performa bundle.
   - `tanstack-query-best-practices` — pola `queryOptions`, hierarki Query Key, caching, dan invalidasi mutasi.
 
