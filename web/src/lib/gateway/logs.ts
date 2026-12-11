@@ -172,7 +172,7 @@ export async function fetchContractEventsChunked<TEventName extends RegistryEven
 
   let latestBlock: bigint
   try {
-    latestBlock = toBlock ?? (await publicClient.getBlockNumber())
+    latestBlock = toBlock ?? (await publicClient.getBlockNumber({ cacheTime: 0 }))
   } catch (error) {
     throw normalizeGatewayError(error)
   }
