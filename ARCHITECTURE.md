@@ -89,9 +89,9 @@ certiproof-dapp/
 
 - **Anchor Symbols & Entry Points:**
   - Kontrak & ABI inti: `ICertificateRegistry`, `CertificateRegistryBase`, `CertificateRegistry`, `CertificateRegistryV2`, `contracts/foundry.toml`, `Deploy.s.sol`, `Upgrade.s.sol`
-  - Web Entry & Routing: `web/vite.config.ts`, `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/styles.css`
-  - Domain & Boundary Core: `web/src/lib/{hasher,format}/`, `web/src/lib/gateway/{ports,queryKeys,errors,public,wallet,useRoleStatus}`, `WalletGuard`, `CertificateHistoryView`, `RevokeCertificateDialog`
-  - Domain Features: `web/src/features/verify/` (`VerificationWorkbench`), `web/src/features/issuer/` (`IssueCertificateForm`, `IssuerHistoryTable`), `web/src/features/admin/` (`AdminWorkspace`, `ManageIssuersPanel`, `OwnershipTransferPanel`, `AdminAuditTable`)
+  - Web Entry & Routing: `web/vite.config.ts`, `web/src/router.tsx`, `web/src/styles.css`, `web/src/routes/{__root,index,verify,issuer,issuer.lazy,admin,admin.lazy}.tsx`
+  - Domain & Boundary Core: `web/src/lib/{hasher/,format.ts,portalSearch.ts}`, `web/src/lib/gateway/{ports,queryKeys,errors,public,wallet,useRoleStatus}`, `PortalRoutePending`, `PortalWorkspaceFrame`, `WalletGuard`, `CertificateHistoryView`, `RevokeCertificateDialog`
+  - Domain Features: `web/src/features/verify/` (`VerificationWorkbench`), `web/src/features/issuer/` (`IssuerWorkspace`, `IssueCertificateForm`, `IssuerHistoryTable`), `web/src/features/admin/` (`AdminWorkspace`, `ManageIssuersPanel`, `OwnershipTransferPanel`, `AdminAuditTable`)
 
 ## 4. Module Boundaries & Dependency Invariants
 *(@matklad)*
@@ -106,7 +106,7 @@ certiproof-dapp/
 | **Verification & Issuer Portal UI** | `web/src/routes/`, `web/src/features/`, `web/src/components/` | Route entry & code-splitting (`routes/`), orkestrasi fitur per domain (`features/{verify,issuer,admin}/`), komponen UI reusable (`components/`), generasi QR Code lokal (`qrcode.react`). |
 
 - **Allowed Dependency Direction:**
-  `routes/` → `features/{verify,issuer,admin}/` → `components/` & `lib/{gateway,hasher,format}/` *(asiklik, tanpa impor melompat atau membalik arah ke UI)*.
+  `routes/` → `features/{verify,issuer,admin}/` → `components/` & `lib/{gateway,hasher,format.ts,portalSearch.ts}` *(asiklik, tanpa impor melompat atau membalik arah ke UI)*.
 
 - **Forbidden Imports & Anti-Patterns ("Never X; Use Y"):**
   1. **UI & Features (`web/src/routes/`, `web/src/features/`, `web/src/components/`)** dilarang mengimpor `viem`/`wagmi` mentah, ABI mentah (`lib/gateway/abi/`), atau JSON-RPC langsung — gunakan port/hooks `@/lib/gateway/`.
@@ -145,7 +145,7 @@ certiproof-dapp/
      - Status terkini banyak `certificateId` di-batch via **Viem `multicall` (`Multicall3`) di Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` di Anvil (`31337`)**, memakai **`AbortSignal`** untuk pembatalan saat navigasi.
   4. **Route Code Splitting & Vite 8 Performance Boundary:**
      - Urutan plugin `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` → `viteReact()` → `tailwindcss()`, disertai `resolve: { tsconfigPaths: true }`.
-     - Rute `/`, `/verify` hanya memuat `@/lib/gateway/public`; `/issuer` & `/admin` dipisah lewat `createLazyFileRoute` (`.lazy.tsx`, `__root.tsx` tidak di-split) dan dibungkus `GatewayWalletProvider`; komponen berat (`qrcode.react`, panel wallet) dimuat via `React.lazy()` + `Suspense`.
+     - Rute `/`, `/verify` hanya memuat `@/lib/gateway/public`; `/issuer` & `/admin` memakai pasangan kritis `createFileRoute` (`issuer.tsx`/`admin.tsx` untuk `validateSearch` + `pendingComponent: PortalRoutePending`) + `createLazyFileRoute` (`issuer.lazy.tsx`/`admin.lazy.tsx` berisi `GatewayWalletProvider`, `PortalWorkspaceFrame`, `IssuerWorkspace`/`AdminWorkspace`; `__root.tsx` tidak di-split); komponen berat (`qrcode.react`, panel wallet) dimuat via `React.lazy()` + `Suspense`.
      - `build.rolldownOptions.output.codeSplitting.groups` memisahkan chunk `react-vendor` & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`.
 
 - **State, Cache & Persistence Boundaries:**
@@ -169,7 +169,7 @@ certiproof-dapp/
 ## 6. Deployment View & Environment Policy
 *(arc42 §7)*
 
-- **Runtime Topology:** Bundel SPA statis (`web/dist/` dengan SPA shell `/_shell.html` dan content-hashed assets) berjalan sepenuhnya di browser klien, berkomunikasi langsung via JSON-RPC ke node EVM target (`Anvil` lokal atau RPC publik Sepolia yang dibatasi domain). Kontrak dideploy ke EVM sebagai `ERC1967Proxy` + kontrak implementasi.
+- **Runtime Topology:** Bundel SPA statis (`web/dist/client/` dengan SPA shell `/_shell.html` dan content-hashed `assets/`) berjalan sepenuhnya di browser klien, berkomunikasi langsung via JSON-RPC ke node EVM target (`Anvil` lokal atau RPC publik Sepolia yang dibatasi domain). Kontrak dideploy ke EVM sebagai `ERC1967Proxy` + kontrak implementasi.
 - **Environment Parity:**
 
 | Lingkungan | Target Chain (`chainId`) | Kontrak Target | Signing Method CLI | Konfigurasi Web (`VITE_*`) |
