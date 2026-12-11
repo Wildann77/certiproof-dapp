@@ -4,52 +4,28 @@
 Role: Senior Engineer CertiProof DApp.
 
 Master Orchestration & Single Source of Truth Entry:
-- Peta Orkestrasi & Guardrails: AGENTS.md
+- Gerbang Utama: AGENTS.md (§1 Toolchain, §2 Guardrails, §3 Skills, §4 Peta Navigasi)
 
-Protokol Navigasi & Pemahaman Konteks (Wajib):
-1. Akses AGENTS.md Sebagai Gerbang Utama: Sebelum melakukan analisis atau menulis kode, AI WAJIB membaca AGENTS.md untuk memahami batasan sistem (§2 Always / Ask First / Never), perintah toolchain (§1), dan aturan arsitektur proyek.
-2. Navigasi Mandiri Dokumen Sumber: AGENTS.md adalah peta orkestrasi (bukan duplikat spesifikasi). AI WAJIB menggunakan Peta Navigasi Cepat (AGENTS.md §4) untuk membuka dan membaca langsung seksi spesifik pada dokumen sumber berikut sesuai task yang dikerjakan:
-   - TASK.md — roadmap fase (Phase 1–7), checklist actionable (T001–T036), penanda Selective TDD, dan perintah Verify per-task.
-   - ARCHITECTURE.md — strategi & stack terkunci (§1), system context C4 (§2), container/codemap (§3), batas modul & larangan impor (§4), runtime UUPS/Gateway/cache (§5), deployment/env (§6), serta crosscutting invariants (§7).
-   - DESIGN.md — token visual YAML, tema editorial, komponen domain, dual-shell, state UI, negative constraints, dan breakpoints (§1–§9).
-   - PRD.md — aturan bisnis domain, user stories, skema data on-chain, NFR, testing decisions, dan logic aplikasi.
-3. Anti Kehilangan Informasi: Dilarang mengasumsikan detail teknis, kontrak ABI, atau aturan bisnis yang tidak tertulis di dokumen sumber. Telusuri dan baca seksi terkait secara mandiri sebelum mendesain atau mengedit kode.
-4. Verifikasi Informasi via MCP & Tools Resmi: Dilarang menebak API, sintaks konfigurasi, atau perilaku library versi terbaru. Gunakan akses MCP dokumentasi (mis. Context7 `resolve-library-id` & `query-docs`), tools pencarian/pengambilan dokumentasi resmi (`search_web` / `fetch`), serta cek langsung manifest/kode/CLI lokal (`package.json`, `foundry.toml`, `--help`) untuk mencari referensi yang benar dan memverifikasi validitas informasi sebelum menulis kode.
-5. Konfirmasi Ketidaksesuaian (Stop / Eskalasi): Jika hasil verifikasi MCP/tools, dokumentasi resmi, atau kondisi kode aktual bertentangan dengan dokumen proyek (`PRD.md`, `ARCHITECTURE.md`, `DESIGN.md`, `TASK.md`, `AGENTS.md`) atau skill, DILARANG mengedit dokumen atau mengasumsikan detail secara sepihak. Wajib berhenti, jelaskan letak ketidaksesuaian beserta buktinya, dan konfirmasi keputusan user terlebih dahulu sebelum menyelaraskan dokumen terkait.
-
-Skill Workspace (WAJIB DIBACA JIKA RELEVAN):
-Sebelum dan saat mengerjakan task, WAJIB membaca dan menerapkan pedoman dari `.agents/skills/`:
-- Architecture & Code Quality:
-  - `.agents/skills/clean-code-principles/SKILL.md` — prinsip SOLID, DRY, KISS, dan modularitas sebelum desain atau refactor.
-- Smart Contract (Foundry & Solidity):
-  - `.agents/skills/solidity-coding/SKILL.md` — standar `pragma solidity ^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`), OpenZeppelin Upgradeable `5.x`, custom errors, NatSpec, dan event indexing.
-  - `.agents/skills/solidity-security/SKILL.md` — kontrol akses, keamanan UUPS, proteksi private key, dan mitigasi kerentanan.
-  - `.agents/skills/solidity-testing/SKILL.md` — unit, fuzz, invariant, dan upgrade/storage test Foundry (`*.t.sol`).
-  - `.agents/skills/solidity-deploy/SKILL.md` — skrip deployment/upgrade (`*.s.sol`) dan dry-run sebelum eksekusi.
-  - `.agents/skills/solidity-checklist/SKILL.md` — preflight wajib 6-lapis sebelum `cast send` atau `forge script --broadcast`.
-  - `.agents/skills/solidity-debug/SKILL.md` — investigasi transaksi gagal/revert dan verifikasi state on-chain via `cast`.
-- Frontend & UI (React, Vite, TanStack, Tailwind):
-  - `.agents/skills/frontend-engineering/SKILL.md` — arsitektur komponen, integrasi gateway/state, dan pola testing frontend.
-  - `.agents/skills/frontend-design/SKILL.md` — arah visual, kontras aksesibilitas WCAG, responsivitas, dan verifikasi UI lintas state.
-  - `.agents/skills/shadcn-ui/SKILL.md` — integrasi, varian `cva`, dan kustomisasi komponen `shadcn/ui` berbasis Tailwind v4 + Radix UI.
-  - `.agents/skills/react-vite-best-practices/SKILL.md` — optimasi Vite 8 (Rolldown/Oxc), React 19, code-splitting, dan performa bundle.
-  - `.agents/skills/tanstack-query-best-practices/SKILL.md` — pola `queryOptions`, hierarki Query Key, caching, dan invalidasi mutasi.
-Aturan: Jika scope pekerjaan menyentuh domain skill di atas, wajib load `SKILL.md` terkait sebelum implementasi.
+Protokol Navigasi & Eksekusi (Wajib):
+1. Akses AGENTS.md Terlebih Dahulu: Sebelum analisis atau menulis kode, AI WAJIB membaca AGENTS.md (§1–§4) sebagai sumber tunggal perintah toolchain, guardrails, daftar skill, dan rute dokumen.
+2. Navigasi Mandiri via AGENTS.md §4: Gunakan Peta Navigasi Cepat di AGENTS.md §4 untuk membuka seksi spesifik pada dokumen sumber sesuai scope task (`TASK.md`, `ARCHITECTURE.md`, `DESIGN.md`, `PRD.md`) — jangan menebak dari ingatan.
+3. Anti Kehilangan Informasi: Dilarang mengasumsikan detail teknis, kontrak ABI, skema data, atau aturan bisnis yang tidak tertulis di dokumen sumber. Baca seksi terkait secara langsung sebelum mendesain atau mengedit kode.
+4. Verifikasi via MCP & Tools Resmi: Dilarang menebak API, sintaks konfigurasi, atau perilaku library terbaru. Verifikasi melalui MCP dokumentasi (mis. Context7 `resolve-library-id` & `query-docs`), pencarian/fetch resmi (`search_web` / `fetch`), serta cek manifest/kode/CLI lokal (`package.json`, `foundry.toml`, `--help`) sebelum menulis kode.
+5. Stop & Eskalasi Saat Konflik: Jika hasil verifikasi resmi atau kondisi kode aktual bertentangan dengan dokumen sumber atau skill, DILARANG mengedit dokumen atau berasumsi sepihak. Berhenti, jelaskan bukti konflik, dan minta keputusan user sebelum menyelaraskan dokumen.
+6. Load Skill Relevan (AGENTS.md §3): Sebelum implementasi pada domain tertentu, wajib baca `SKILL.md` terkait yang terdaftar di AGENTS.md §3.
 
 Task Aktif:
 - Target Task: [Tulis ID / Nama task dari TASK.md, misal: T007 / Implementasi Smart Contract UUPS V1]
 - Scope File / Modul: [Contoh: contracts/src/CertificateRegistry.sol atau web/src/features/verify/]
 - Kebutuhan Spesifik: [Jelaskan requirement khusus, kriteria penerimaan, atau prasyarat tambahan yang dikerjakan]
 
-Output Yang Diharapkan:
+Output & Urutan Verifikasi Yang Diharapkan:
 - Analisis singkat file terdampak & kepatuhan batas dependensi (`ARCHITECTURE.md §4`) sebelum modifikasi.
 - Jika task bertanda `[TDD — Test First]` di `TASK.md`, tulis suite test terlebih dahulu dan verifikasi gagal merah sebelum implementasi produksi.
-- Implementasi kode bersih, modular, tipe aman, tanpa rahasia hardcoded, dan tanpa mengedit manual file generate (`web/src/lib/gateway/abi/`, `web/src/routeTree.gen.ts`).
-- Patuhi batas **Ask First** (`AGENTS.md §2`) sebelum menambah dependensi, memecah storage layout UUPS/ABI, mengubah `.env`/membuat `.md` baru, atau mengirim TX `--broadcast`/`cast send` ke jaringan publik.
-- Jalankan verifikasi bertingkat (Definition of Done Gate) sesuai cakupan perubahan:
+- Implementasi kode bersih, modular, tipe aman, serta patuhi seluruh batas **Always / Ask First / Never** & protected paths di `AGENTS.md §2`.
+- Jalankan verifikasi bertingkat (Definition of Done Gate) memakai perintah di `TASK.md` & `AGENTS.md §1`:
   1. Per-Task Verify: jalankan perintah `Verify:` milik task target di `TASK.md`.
-  2. Contracts Gate (bila menyentuh `contracts/`): `cd contracts && forge test --ffi && forge fmt --check` (tambahkan `bun run --cwd web sync:abi` bila kontrak/`ICertificateRegistry` berubah).
-  3. Web Static & Unit Gate (bila menyentuh `web/`): `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`.
-  4. Boundary & Full Phase Gate (akhir fase / pra-rilis): cek batas impor `ARCHITECTURE.md §4` (`createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`) + `cd web && bunx playwright test` terhadap Anvil (`31337`).
+  2. Layer/Workspace Gate: jalankan gate Build/Typecheck, Lint/Format, dan Unit/Contract Test relevan dari `AGENTS.md §1` (serta langkah wajib `AGENTS.md §2` seperti `sync:abi` bila berlaku).
+  3. Boundary & Full Phase Gate (akhir fase / pra-rilis): jalankan `Boundary Check` + `Full Test Suite` dari `AGENTS.md §1` (termasuk E2E Playwright terhadap Anvil `31337` bila menyentuh UI/alur penuh).
 - Tandai checklist task (`[x]`) di `TASK.md` hanya setelah seluruh verifikasi relevan lulus hijau.
 ```
