@@ -209,18 +209,25 @@ function PortalSidebarNav({ activeNav, flags, onNavigate, onItemSelected }: Port
                       : 'text-muted-ink hover:bg-surface/70',
                 )}
               >
-                <span className="flex min-w-0 items-center gap-2.5">
+                <span className="flex min-w-0 flex-1 items-start gap-2.5">
                   <Icon
-                    className={cn('size-4 shrink-0', isActive ? 'text-primary' : 'text-muted-ink')}
+                    className={cn(
+                      'mt-0.5 size-4 shrink-0',
+                      isActive ? 'text-primary' : 'text-muted-ink',
+                    )}
                     aria-hidden="true"
                   />
-                  <span className="truncate">{item.label}</span>
+                  <span className="min-w-0 flex-1">
+                    <span className="block leading-snug">{item.label}</span>
+                    {!unlocked && (
+                      <span className="mt-0.5 block text-[11px] font-normal text-muted-ink">
+                        {flags.isConnected ? item.requirementHint : 'Terkunci'}
+                      </span>
+                    )}
+                  </span>
                 </span>
                 {!unlocked && (
-                  <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-border bg-canvas px-2 py-0.5 text-[11px] font-medium text-muted-ink">
-                    <Lock className="size-3" aria-hidden="true" />
-                    <span>{flags.isConnected ? item.requirementHint : 'Terkunci'}</span>
-                  </span>
+                  <Lock className="mt-0.5 size-3.5 shrink-0 text-muted-ink" aria-hidden="true" />
                 )}
               </a>
             </li>
@@ -285,8 +292,8 @@ function NetworkPill({
 }
 
 /**
- * Authenticated workspace shell for Issuer & Super Admin with 256px sidebar, mobile Sheet drawer,
- * Network Pill, Role Badge, and EIP-6963 Wallet Pill.
+ * Authenticated workspace shell for Issuer & Super Admin with left-anchored 288px sidebar,
+ * mobile Sheet drawer, Network Pill, Role Badge, and EIP-6963 Wallet Pill.
  */
 export function PortalShell({
   children,
@@ -333,9 +340,9 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="h-16 border-b border-border bg-canvas text-ink">
-        <div className="mx-auto flex h-full max-w-[1280px] items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2">
+      <header className="sticky top-0 z-40 h-16 border-b border-border bg-canvas text-ink">
+        <div className="flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6">
+          <div className="flex items-center gap-2 lg:w-[264px] lg:shrink-0">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -442,16 +449,16 @@ export function PortalShell({
         </div>
       </header>
 
-      <div className="mx-auto flex w-full max-w-[1280px] flex-1">
+      <div className="flex w-full flex-1">
         <aside
           aria-label="Sidebar portal"
-          className="hidden w-64 shrink-0 flex-col border-r border-border bg-surface-soft p-5 lg:flex"
+          className="hidden w-72 shrink-0 flex-col border-r border-border bg-surface-soft p-5 lg:flex"
         >
           <PortalSidebarNav activeNav={activeNav} flags={flags} onNavigate={onNavigate} />
         </aside>
 
-        <main className={cn('min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8', className)}>
-          {children}
+        <main className={cn('min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', className)}>
+          <div className="mx-auto w-full max-w-[1120px]">{children}</div>
         </main>
       </div>
 
