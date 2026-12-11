@@ -105,9 +105,9 @@
   - Scope: Baca riwayat `CertificateIssued`/`CertificateRevoked` via chunked `getLogs` (`staleTime` ~2 menit) + batch status terkini, tampilan tabel desktop / stacked cards mobile, dan dialog konfirmasi destruktif `revokeCertificate` (alasan wajib + invalidasi cache).
 - [x] T030 [P] [US1-6,20] Implementasi logic & UI Super Admin (Kelola Issuer, Transfer Ownership 2-Tahap & Audit Semua Sertifikat) di `web/src/features/admin/` — Verify: `cd web && bunx vitest run tests/unit/admin.test.tsx && bunx biome check src/features/admin`
   - Scope: Bangun modul terisolasi (tanpa impor silang ke `features/issuer`) untuk `grantIssuer`/`revokeIssuer` + daftar & riwayat log Issuer, `transferOwnership`/`acceptOwnership` dua tahap, serta tabel audit semua sertifikat dengan hak cabut lintas Issuer.
-- [ ] T031 [US1-20] Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
-  - Scope: Terapkan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, bungkus dengan `GatewayWalletProvider` + `PortalShell` + `WalletGuard`, dan pastikan navigasi peran sesuai `DESIGN.md §4`.
-- [ ] T032 Phase 6 Gate: Verifikasi penuh portal Issuer & Admin serta isolasi antar-fitur — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
+- [x] T031 [US1-20] Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/{issuer,admin}.tsx`, `web/src/routes/{issuer,admin}.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
+  - Scope: Pasangkan `createFileRoute` (`validateSearch` via `portalSearch.ts` + `PortalRoutePending`) dengan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, bungkus dengan `GatewayWalletProvider` + `PortalWorkspaceFrame` (`PortalShell` + `WalletGuardView`), tambah `IssuerWorkspace`, dan uji lewat `web/tests/unit/portal-routes.test.tsx`.
+- [x] T032 Phase 6 Gate: Verifikasi penuh portal Issuer & Admin serta isolasi antar-fitur — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh tes unit/integrasi portal lulus dan tidak ada impor silang antar `features/{verify,issuer,admin}` atau penggunaan `createServerFn`.
 - Checkpoint: Issuer dan Super Admin dapat mengelola peran, menerbitkan/mencabut sertifikat, dan memantau riwayat secara independen melalui `/issuer` & `/admin` tanpa membebani bundle rute publik.
 
