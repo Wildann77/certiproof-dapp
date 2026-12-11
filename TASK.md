@@ -5,19 +5,20 @@
 > Strategi Verifikasi: **Strict Gate per Task + Full Gate di Akhir Fase**, dengan **Selective TDD (Test-First)** pada modul berisiko tinggi (aturan Smart Contract/UUPS, Document Hasher, dan Gateway pure logic).
 
 ## Phase 1: Setup & Environment
-> Ref: [ARCHITECTURE.md](./ARCHITECTURE.md#1-locked-tech-stack), [ARCHITECTURE.md](./ARCHITECTURE.md#2-repository-map-birds-eye-view), [ARCHITECTURE.md](./ARCHITECTURE.md#5-key-invariants--environment-separation)
+> Ref: [ARCHITECTURE.md](./ARCHITECTURE.md#1-solution-strategy--locked-tech-stack), [ARCHITECTURE.md](./ARCHITECTURE.md#3-building-block-view--repository-codemap), [ARCHITECTURE.md](./ARCHITECTURE.md#6-deployment-view--environment-policy), [ARCHITECTURE.md](./ARCHITECTURE.md#7-crosscutting-concepts)
 
 - [x] T001 Inisialisasi workspace Foundry & konfigurasi OpenZeppelin Upgradeable di `contracts/foundry.toml` — Verify: `cd contracts && forge build && forge fmt --check`
   - Scope: Scaffold `contracts/` (`--empty`, root `.git` + `.gitmodules`), pasang `forge-std` (`v1.17.0`), `openzeppelin-contracts-upgradeable` (`v5.7.0`) & `openzeppelin-foundry-upgrades` (`v0.4.4`), serta aktifkan `solc = "0.8.28"`, `evm_version = "cancun"`, `optimizer = true` (`200`), `ffi`, `ast`, `build_info`, `extra_output = ["storageLayout"]`, dan `remappings` di `contracts/foundry.toml`.
 - [x] T002 [P] Inisialisasi workspace web Bun + TanStack Start SPA + Vite 8 + Tailwind v4 + shadcn/ui di `web/package.json`, `web/vite.config.ts`, `web/tsconfig.json`, `web/components.json` — Verify: `bun install --cwd web && cd web && bunx tsc --noEmit && bun run build`
   - Scope: Pasang dependensi terkunci (`@tanstack/react-start`, Vite 8 port `5173`, React 19, TypeScript `^7.0.2`, Tailwind v4, `shadcn/ui` `new-york` + unified `radix-ui`, `@fontsource/{inter,newsreader,jetbrains-mono}`, Viem/Wagmi v2, TanStack Query, `qrcode.react`, `lucide-react`), siapkan `web/src/lib/utils.ts` dan stub minimal SPA shell (`router.tsx`, `routes/__root.tsx`, `routes/index.tsx`, `styles.css`), serta atur urutan plugin Vite (`tanstackStart` SPA → `viteReact` → `tailwindcss`) dan `rolldownOptions` chunking.
 - [x] T003 [P] Konfigurasi environment template, kontrak tipe env, linter, formatter, boundary check & test runner di `.env.example`, `.gitignore`, `web/src/vite-env.d.ts`, `web/biome.json`, `web/vitest.config.ts`, `web/playwright.config.ts` — Verify: `cd web && bunx biome check . && bunx tsc --noEmit`
-  - Scope: Tetapkan placeholder variabel `VITE_*` & deployment tanpa rahasia, deklarasi `ImportMetaEnv`, aturan lint/format Biome termasuk larangan impor `ARCHITECTURE.md §3.2`, serta harness Vitest + Playwright (mengarah ke Vite port `5173`).
+  - Scope: Tetapkan placeholder variabel `VITE_*` & deployment tanpa rahasia, deklarasi `ImportMetaEnv`, aturan lint/format Biome termasuk larangan impor `ARCHITECTURE.md §4`, serta harness Vitest + Playwright (mengarah ke Vite port `5173`).
 - [x] T004 Phase 1 Gate: Verifikasi awal toolchain kontrak & web — Verify: `cd contracts && forge build && forge fmt --check && cd ../web && bun run build && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan kedua workspace (`contracts/` dan `web/`) terkompilasi bersih tanpa warning konfigurasi sebelum masuk tahap implementasi inti.
 
-## Phase 2: Smart Contract UUPS Core & Tests *(Selective TDD)*
-> Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces)
+## Phase 2: Smart Contract UUPS Core & Tests *(Blocking Prerequisite, Selective TDD)*
+> Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership)
+> Gate: Seluruh task dan verifikasi Phase 2 wajib lulus hijau sebelum memulai User Story Phase 3+.
 
 - [x] T005 Definisikan interface ABI publik, struct, enum status, custom errors & events di `contracts/src/interfaces/ICertificateRegistry.sol` — Verify: `cd contracts && forge build && forge fmt --check`
   - Scope: Kunci kontrak antarmuka `ICertificateRegistry` (administrasi peran, ownership 2-tahap, siklus hidup sertifikat, event terindeks, dan batas input) sebagai *single source of truth* ABI.
@@ -37,7 +38,7 @@
   - Scope: Pastikan seluruh unit, fuzz, invariant, dan UUPS upgrade test hijau serta bebas pelanggaran format/keamanan dasar.
 
 ## Phase 3: ABI Sync & Client Core — Hasher & Gateway *(Selective TDD)*
-> Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#3-module-boundaries--dependency-rules), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces)
+> Ref: [PRD.md](./PRD.md#implementation-decisions), [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#4-module-boundaries--dependency-invariants), [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership)
 
 - [x] T012 Bangun pipeline sinkronisasi ABI otomatis dari artefak Foundry di `web/scripts/sync-abi.ts`, `web/src/lib/gateway/abi/` — Verify: `bun run --cwd web sync:abi && cd web && bunx tsc --noEmit`
   - Scope: Baca `contracts/out/CertificateRegistry.sol/CertificateRegistry.json` dan hasilkan modul konstanta TypeScript `as const` otomatis (tanpa edit manual).
@@ -52,7 +53,7 @@
 - [x] T017 Implementasi Wagmi/Viem Public Read Client, Wallet Write Client & Chunked Event Reader di `web/src/lib/gateway/config.ts`, `web/src/lib/gateway/client.ts`, `web/src/lib/gateway/logs.ts`, `web/src/lib/gateway/index.ts` — Verify: `cd web && bunx vitest run tests/unit/gateway.test.ts && bunx tsc --noEmit`
   - Scope: Isolasi Public Read Client (zero-wallet) vs Wallet Write Client (EIP-6963, validasi `chainId` `31337`/`11155111`), chunked `getLogs` dari `VITE_DEPLOY_BLOCK`, batching status (`Multicall3` Sepolia + fallback Anvil), dukungan `AbortSignal`, dan barrel `index.ts` tanpa ekspos ABI mentah.
 - [x] T018 Phase 3 Gate: Verifikasi penuh modul inti klien & batas dependensi — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
-  - Scope: Pastikan seluruh unit test `hasher/` & `gateway/` hijau serta tidak ada pelanggaran batas impor `ARCHITECTURE.md §3.2`.
+  - Scope: Pastikan seluruh unit test `hasher/` & `gateway/` hijau serta tidak ada pelanggaran batas impor `ARCHITECTURE.md §4`.
 
 ## Phase 4: Design System & Dual-Shell UI Foundation
 > Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#2-color-palette--roles), [DESIGN.md](./DESIGN.md#3-typography-rules), [DESIGN.md](./DESIGN.md#4-component-stylings)
@@ -72,7 +73,7 @@
   - Scope: Pastikan kompilasi `routeTree.gen.ts`, komponen bersama, dan Dual-Shell bersih tanpa impor terlarang.
 
 ## Phase 5: Public Verification Portal (`/`, `/verify`)
-> Ref: [PRD.md](./PRD.md#user-stories) (US 21–31), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces), [DESIGN.md](./DESIGN.md#4-component-stylings)
+> Ref: [PRD.md](./PRD.md#user-stories) (US 21–31), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
 - [x] T023 Implementasi domain hooks & query options verifikasi publik di `web/src/features/verify/useVerifyCertificate.ts` — Verify: `cd web && bunx vitest run tests/unit/verify.test.tsx && bunx tsc --noEmit`
   - Scope: Hubungkan `hasher/` + Gateway Public Read Client (`verifyByHash`, `verifyById`) via `queryOptions` (`staleTime` ~30 detik) tanpa dependensi Wallet serta pemisahan state `hashing-local` vs `rpc-loading`.
@@ -84,39 +85,40 @@
   - Scope: Pastikan seluruh alur verifikasi tanpa Wallet (file, ID, QR, error jaringan) lulus tes dan tidak mengimpor modul portal.
 
 ## Phase 5.5: Claude Editorial UI, Dark/Light Theme & Context Alignment
-> Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#4-component-stylings), [DESIGN.md](./DESIGN.md#5-layout-principles), [ARCHITECTURE.md](./ARCHITECTURE.md#43-state-ownership-query-key--cache-boundary)
+> Ref: [DESIGN.md](./DESIGN.md#1-visual-theme--atmosphere), [DESIGN.md](./DESIGN.md#4-component-stylings), [DESIGN.md](./DESIGN.md#5-layout-principles), [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership)
 
 - [x] T026a Sinkronisasi dokumen konteks (`DESIGN.md`, `ARCHITECTURE.md`, `AGENTS.md`, `PROMPT.md`, `TASK.md`) tanpa overlap — Verify: cek validitas tautan markdown dan batas tanggung jawab dokumen
-  - Scope: Perbarui `DESIGN.md` (Claude Editorial `1200px`, Dark default `#181715` + toggle Light `#faf9f5`, Newsreader `64/48/36/28px`, Motion Language CSS + `tw-animate-css`), catat preferensi tema di `ARCHITECTURE.md §4.3`, dan daftarkan `shadcn-ui` di `AGENTS.md` + `PROMPT.md`.
+  - Scope: Perbarui `DESIGN.md` (Claude Editorial `1200px`, Dark default `#181715` + toggle Light `#faf9f5`, Newsreader `64/48/36/28px`, Motion Language CSS + `tw-animate-css`), catat preferensi tema di `ARCHITECTURE.md §5`, dan daftarkan `shadcn-ui` di `AGENTS.md` + `PROMPT.md`.
 - [x] T026b Upgrade fondasi theme Dark/Light, motion CSS & komponen bersama di `web/src/styles.css`, `web/src/routes/__root.tsx`, `web/src/components/` — Verify: `cd web && bunx vitest run tests/unit/components.test.tsx && bunx tsc --noEmit && bunx biome check .`
   - Scope: Petakan variabel `:root`/`.dark` + `@theme inline` + global `prefers-reduced-motion` di `styles.css`, tambah anti-FOUC bootstrap di `__root.tsx`, tambah `ThemeToggle` + `Skeleton`, rapikan `ui/{button,tabs,card}`, `FileDropzone` (full-area clickable + hover/drag halus), `ProofInspector`, `QrCodeViewer` (invariant `#ffffff`), `PublicShell` (`1200px`), dan `PortalShell` (`1280px` + `ThemeToggle`).
 - [x] T026c Redesign halaman verifikasi publik (`/`, `/verify`) & perbarui unit tests di `web/src/features/verify/`, `web/tests/unit/` — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check . && bun run build`
   - Scope: Terapkan alur 6-band Claude Editorial (`Hero 6/6` → `#workbench` bersih tanpa kotak bertumpuk → `3-up Feature Cards` → `Dark Showcase` → `Coral Callout` → `Dark Footer`), kunci `resetScroll: false` pada navigasi search `/` & `/verify`, hapus banner `border-l-4` bertumpuk di `CertificateResultCard`/`ErrorBanner`, hapus `ResultPanelSlot` double-animation, sinkronkan panel tab + skeleton loading (`CLS = 0`), dan tambah tes `ThemeToggle` + layout baru.
 
 ## Phase 6: Issuer & Super Admin Portals (`/issuer`, `/admin`)
-> Ref: [PRD.md](./PRD.md#user-stories) (US 1–20, 30), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces), [DESIGN.md](./DESIGN.md#4-component-stylings)
+> Ref: [PRD.md](./PRD.md#user-stories) (US 1–20, 30), [PRD.md](./PRD.md#logic-aplikasi), [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership), [DESIGN.md](./DESIGN.md#4-component-stylings)
 
-- [ ] T027 Implementasi hooks otorisasi peran, koneksi Wallet & network guard di `web/src/components/wallet/WalletGuard.tsx`, `web/src/lib/gateway/useRoleStatus.ts` — Verify: `cd web && bunx vitest run tests/unit/portal-guards.test.tsx && bunx tsc --noEmit`
+- [x] T027 [US7-9,30] Implementasi hooks otorisasi peran, koneksi Wallet & network guard di `web/src/components/wallet/WalletGuard.tsx`, `web/src/lib/gateway/useRoleStatus.ts` — Verify: `cd web && bunx vitest run tests/unit/portal-guards.test.tsx && bunx tsc --noEmit`
   - Scope: Deteksi `chainId` (`31337`/`11155111`) + tombol `Pindah Jaringan`, baca status `owner` & `isIssuer` (`staleTime` ~60 detik, terikat `connectedAddress`), dan tampilkan status peran akurat (`Owner`, `Authorized Issuer`, `Tidak Terotorisasi`).
-- [ ] T028 Implementasi logic & UI penerbitan sertifikat di `web/src/features/issuer/useIssueCertificate.ts`, `web/src/features/issuer/IssueCertificateForm.tsx` — Verify: `cd web && bunx vitest run tests/unit/issuer.test.tsx && bunx tsc --noEmit`
+- [x] T028 [US10-16] Implementasi logic & UI penerbitan sertifikat di `web/src/features/issuer/useIssueCertificate.ts`, `web/src/features/issuer/IssueCertificateForm.tsx` — Verify: `cd web && bunx vitest run tests/unit/issuer.test.tsx && bunx tsc --noEmit`
   - Scope: Alur pilih file → pratinjau SHA-256 → form metadata (`recipientName`, `courseTitle`, `issuerName`, `expiresAt` opsional) → Privacy Notice + checkbox wajib → pra-cek `verifyByHash` → TX `issueCertificate` + `TxStepper` → output ID, QR Code, tautan verifikasi & Explorer + invalidasi cache.
-- [ ] T029 [P] Implementasi riwayat & pencabutan sertifikat Issuer di `web/src/features/issuer/useIssuerHistory.ts`, `web/src/features/issuer/IssuerHistoryTable.tsx`, `web/src/features/issuer/RevokeCertificateDialog.tsx` — Verify: `cd web && bunx vitest run tests/unit/issuer.test.tsx && bunx biome check src/features/issuer`
+- [x] T029 [P] [US17-19] Implementasi riwayat & pencabutan sertifikat Issuer di `web/src/features/issuer/useIssuerHistory.ts`, `web/src/features/issuer/IssuerHistoryTable.tsx`, `web/src/features/issuer/RevokeCertificateDialog.tsx` — Verify: `cd web && bunx vitest run tests/unit/issuer.test.tsx && bunx biome check src/features/issuer`
   - Scope: Baca riwayat `CertificateIssued`/`CertificateRevoked` via chunked `getLogs` (`staleTime` ~2 menit) + batch status terkini, tampilan tabel desktop / stacked cards mobile, dan dialog konfirmasi destruktif `revokeCertificate` (alasan wajib + invalidasi cache).
-- [ ] T030 [P] Implementasi logic & UI Super Admin (Kelola Issuer, Transfer Ownership 2-Tahap & Audit Semua Sertifikat) di `web/src/features/admin/` — Verify: `cd web && bunx vitest run tests/unit/admin.test.tsx && bunx biome check src/features/admin`
+- [x] T030 [P] [US1-6,20] Implementasi logic & UI Super Admin (Kelola Issuer, Transfer Ownership 2-Tahap & Audit Semua Sertifikat) di `web/src/features/admin/` — Verify: `cd web && bunx vitest run tests/unit/admin.test.tsx && bunx biome check src/features/admin`
   - Scope: Bangun modul terisolasi (tanpa impor silang ke `features/issuer`) untuk `grantIssuer`/`revokeIssuer` + daftar & riwayat log Issuer, `transferOwnership`/`acceptOwnership` dua tahap, serta tabel audit semua sertifikat dengan hak cabut lintas Issuer.
-- [ ] T031 Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
+- [ ] T031 [US1-20] Hubungkan lazy routes portal `/issuer` & `/admin` di `web/src/routes/issuer.lazy.tsx`, `web/src/routes/admin.lazy.tsx` — Verify: `bun run --cwd web build && cd web && bunx tsc --noEmit`
   - Scope: Terapkan `createLazyFileRoute` agar bundle Wallet/Admin terpisah dari rute publik, bungkus dengan `GatewayWalletProvider` + `PortalShell` + `WalletGuard`, dan pastikan navigasi peran sesuai `DESIGN.md §4`.
 - [ ] T032 Phase 6 Gate: Verifikasi penuh portal Issuer & Admin serta isolasi antar-fitur — Verify: `cd web && bunx vitest run && bunx tsc --noEmit && bunx biome check .`
   - Scope: Pastikan seluruh tes unit/integrasi portal lulus dan tidak ada impor silang antar `features/{verify,issuer,admin}` atau penggunaan `createServerFn`.
+- Checkpoint: Issuer dan Super Admin dapat mengelola peran, menerbitkan/mencabut sertifikat, dan memantau riwayat secara independen melalui `/issuer` & `/admin` tanpa membebani bundle rute publik.
 
 ## Phase 7: E2E Verification, Responsive/A11y Polish & Sepolia Staging
-> Ref: [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#5-key-invariants--environment-separation), [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints), [DESIGN.md](./DESIGN.md#9-agent-prompt-guide)
+> Ref: [PRD.md](./PRD.md#testing-decisions), [ARCHITECTURE.md](./ARCHITECTURE.md#6-deployment-view--environment-policy), [ARCHITECTURE.md](./ARCHITECTURE.md#7-crosscutting-concepts), [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints), [DESIGN.md](./DESIGN.md#9-agent-prompt-guide)
 
 - [ ] T033 Jalankan full static quality gate, boundary audit & produksi bundle check di `web/` dan `contracts/` — Verify: `cd contracts && forge test --ffi && forge fmt --check && cd ../web && bun run sync:abi && bun run build && bunx tsc --noEmit && bunx biome check .`
-  - Scope: Verifikasi tidak ada impor terlarang (`grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components`), pastikan vendor chunks (`react-vendor`, `web3-vendor`) terpisah dan ukuran chunk `<= 500 kB`.
+  - Scope: Verifikasi tidak ada impor terlarang (`grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components`, sesuai `ARCHITECTURE.md §4`), pastikan vendor chunks (`react-vendor`, `web3-vendor`) terpisah dan ukuran chunk `<= 500 kB`.
 - [ ] T034 Bangun & jalankan full E2E Playwright suite terhadap Anvil lokal (`31337`) di `web/tests/e2e/certiproof.spec.ts` — Verify: `cd web && bunx playwright test`
   - Scope: Uji alur end-to-end penuh: akses publik tanpa Wallet, otorisasi Issuer, penerbitan sertifikat, verifikasi via ID/QR & file asli (`VALID`), file dimodifikasi (`NOT_FOUND`), skenario `EXPIRED`, pencabutan (`REVOKED` + alasan), pencabutan Issuer (sertifikat lama tetap valid), Wallet tidak terotorisasi, salah jaringan, penolakan TX, dan error RPC.
 - [ ] T035 Audit responsivitas, aksesibilitas (WCAG 2.2 AA) & performa SPA di `web/tests/e2e/a11y-responsive.spec.ts` — Verify: `cd web && bunx playwright test tests/e2e/a11y-responsive.spec.ts`
-  - Scope: Validasi rute `/verify`, `/issuer`, `/admin` pada seluruh breakpoint & aturan aksesibilitas [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints)–[§9](./DESIGN.md#9-agent-prompt-guide) (zoom, navigasi keyboard penuh, `prefers-reduced-motion`, quiet zone QR) serta target CWV pada [ARCHITECTURE.md](./ARCHITECTURE.md#4-core-data-flow--macro-interfaces).
+  - Scope: Validasi rute `/verify`, `/issuer`, `/admin` pada seluruh breakpoint & aturan aksesibilitas [DESIGN.md](./DESIGN.md#8-responsive-behavior--breakpoints)–[§9](./DESIGN.md#9-agent-prompt-guide) (zoom, navigasi keyboard penuh, `prefers-reduced-motion`, quiet zone QR) serta target CWV pada [ARCHITECTURE.md](./ARCHITECTURE.md#5-runtime-view-core-data-flows--state-ownership).
 - [ ] T036 Deploy staging Ethereum Sepolia (`11155111`) & post-deploy smoke test *(Ask First sebelum `--broadcast`)* — Verify: `cd contracts && forge script script/Deploy.s.sol --rpc-url $RPC_URL --account $KEYSTORE_NAME --ffi` *(dry-run terlebih dahulu, lalu `--broadcast` setelah konfirmasi)*
   - Scope: Jalankan 6-lapis preflight `solidity-checklist`, deploy `ERC1967Proxy` + V1 dengan Foundry Keystore `--account` (tanpa private key mentah), catat `VITE_CONTRACT_ADDRESS` & `VITE_DEPLOY_BLOCK` staging, dan verifikasi smoke test read/write + tautan Block Explorer Sepolia.
