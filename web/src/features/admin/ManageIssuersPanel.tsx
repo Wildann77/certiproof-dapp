@@ -141,23 +141,23 @@ export function ManageIssuersPanel({
         </div>
       )}
 
-      {/* Grant Issuer Card */}
-      <div className="rounded-xl border border-border bg-surface/65 p-6 sm:p-8">
-        <div className="flex flex-col gap-1.5 border-b border-border/80 pb-5">
-          <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
-            Kelola Authorized Issuer
-          </h2>
-          <p className="text-sm leading-relaxed text-body">
-            Daftarkan alamat wallet lembaga agar dapat menerbitkan sertifikat on-chain. Pencabutan
-            status Issuer menghentikan penerbitan baru tanpa membatalkan sertifikat sah yang sudah
-            terbit sebelumnya.
-          </p>
-        </div>
+      {/* Page Header & Grant Issuer Form */}
+      <div className="flex flex-col gap-1.5 border-b border-border/80 pb-5">
+        <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
+          Kelola Authorized Issuer
+        </h2>
+        <p className="max-w-2xl text-sm leading-relaxed text-body">
+          Daftarkan alamat wallet lembaga agar dapat menerbitkan sertifikat on-chain. Pencabutan
+          status Issuer menghentikan penerbitan baru tanpa membatalkan sertifikat sah yang sudah
+          terbit sebelumnya.
+        </p>
+      </div>
 
+      <div className="rounded-xl border border-border bg-surface/55 p-6 sm:p-8">
         <form
           onSubmit={(e) => void handleGrantSubmit(e)}
           noValidate
-          className="mt-6 flex flex-col gap-4"
+          className="flex flex-col gap-4"
         >
           <div className="flex flex-col gap-2">
             <Label htmlFor={inputId}>Alamat Wallet Lembaga (Ethereum Address)</Label>
@@ -271,8 +271,8 @@ export function ManageIssuersPanel({
       </div>
 
       {/* Active Issuers & Role History */}
-      <div className="rounded-xl border border-border bg-surface/65 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+      <div className="border-t border-border/80 pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Users className="size-5 text-primary" aria-hidden="true" />
             <div>
@@ -360,7 +360,7 @@ export function ManageIssuersPanel({
                   <li
                     key={entry.address.toLowerCase()}
                     data-testid={`active-issuer-${entry.address.toLowerCase()}`}
-                    className="flex flex-col gap-3 rounded-xl border border-border bg-canvas p-4 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-3 rounded-xl border border-border bg-surface/45 p-4 sm:flex-row sm:items-center sm:justify-between"
                   >
                     <div className="min-w-0 space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
