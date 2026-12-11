@@ -26,6 +26,7 @@ import type {
   CertificateStatus,
   GatewayConfig,
   IssueCertificateInput,
+  IssueCertificateOptions,
   IssueCertificateResult,
   LogRangeParams,
   PublicGatewayPort,
@@ -386,6 +387,7 @@ export function createWalletGateway({
       | 'acceptOwnership',
     args: readonly unknown[],
     prevalidatedWallet?: WalletClient,
+    onSubmitted?: () => void,
   ) => {
     const walletClient = prevalidatedWallet ?? (await requireWalletClient())
 
@@ -399,6 +401,7 @@ export function createWalletGateway({
       })
 
       const txHash = await walletClient.writeContract(request)
+      onSubmitted?.()
       const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash })
       return { txHash, receipt }
     } catch (error) {
@@ -407,9 +410,13 @@ export function createWalletGateway({
   }
 
   return {
-    async issueCertificate(input: IssueCertificateInput): Promise<IssueCertificateResult> {
+    async issueCertificate(
+      input: IssueCertificateInput,
+      options?: IssueCertificateOptions,
+    ): Promise<IssueCertificateResult> {
       // Fail-fast on duplicate hash before prompting wallet signature.
       const walletClient = await requireWalletClient()
+      options?.onProgress?.('precheck')
       const existing = await publicGateway.verifyByHash(input.documentHash)
       if (existing.status !== 'NOT_FOUND' && existing.certificate) {
         throw new GatewayError(
@@ -423,6 +430,7 @@ export function createWalletGateway({
         )
       }
 
+      options?.onProgress?.('wallet')
       const { txHash, receipt } = await executeWrite(
         'issueCertificate',
         [
@@ -433,6 +441,7 @@ export function createWalletGateway({
           BigInt(input.expiresAt),
         ],
         walletClient,
+        () => options?.onProgress?.('confirm'),
       )
 
       const issuedLogs = parseEventLogs({

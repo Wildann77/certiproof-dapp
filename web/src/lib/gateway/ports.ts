@@ -145,9 +145,19 @@ export interface PublicGatewayPort {
   getUpgradedLogs(params?: LogRangeParams): Promise<readonly ContractUpgradedEvent[]>
 }
 
+/** Stage reported during `issueCertificate` execution for live stepper feedback. */
+export type IssueCertificateStage = 'precheck' | 'wallet' | 'confirm'
+
+export interface IssueCertificateOptions {
+  readonly onProgress?: (stage: IssueCertificateStage) => void
+}
+
 /** Wallet-backed write gateway for authenticated on-chain transactions. */
 export interface WalletGatewayPort {
-  issueCertificate(input: IssueCertificateInput): Promise<IssueCertificateResult>
+  issueCertificate(
+    input: IssueCertificateInput,
+    options?: IssueCertificateOptions,
+  ): Promise<IssueCertificateResult>
   revokeCertificate(certificateId: bigint, reason: string): Promise<TxExecutionResult>
   grantIssuer(issuer: Address): Promise<TxExecutionResult>
   revokeIssuer(issuer: Address): Promise<TxExecutionResult>
