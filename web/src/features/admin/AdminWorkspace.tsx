@@ -16,6 +16,7 @@ export interface AdminWorkspaceProps {
   readonly publicGateway?: PublicGatewayPort
   readonly walletGateway?: WalletGatewayPort
   readonly config?: AdminGatewayConfig
+  readonly hideDesktopTabs?: boolean
   readonly className?: string
 }
 
@@ -30,6 +31,7 @@ export function AdminWorkspace({
   publicGateway,
   walletGateway,
   config,
+  hideDesktopTabs = false,
   className,
 }: AdminWorkspaceProps) {
   const defaultTab: AdminTabId =
@@ -50,7 +52,7 @@ export function AdminWorkspace({
       onValueChange={(value) => handleTabChange(value as AdminTabId)}
       className={className}
     >
-      <TabsList aria-label="Menu Super Admin">
+      <TabsList aria-label="Menu Super Admin" className={hideDesktopTabs ? 'lg:hidden' : undefined}>
         <TabsTrigger value="issuers">
           <Users className="size-4" aria-hidden="true" />
           <span>Kelola Issuer</span>
@@ -65,7 +67,7 @@ export function AdminWorkspace({
         </TabsTrigger>
       </TabsList>
 
-      <TabsContent value="issuers" className="mt-6">
+      <TabsContent value="issuers" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
         <ManageIssuersPanel
           roleStatus={roleStatus}
           publicGateway={publicGateway}
@@ -75,7 +77,7 @@ export function AdminWorkspace({
         />
       </TabsContent>
 
-      <TabsContent value="ownership" className="mt-6">
+      <TabsContent value="ownership" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
         <OwnershipTransferPanel
           roleStatus={roleStatus}
           publicGateway={publicGateway}
@@ -84,7 +86,7 @@ export function AdminWorkspace({
         />
       </TabsContent>
 
-      <TabsContent value="audit" className="mt-6">
+      <TabsContent value="audit" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
         <AdminAuditTable
           roleStatus={roleStatus}
           publicGateway={publicGateway}
