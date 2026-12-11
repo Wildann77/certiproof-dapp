@@ -117,7 +117,7 @@ export function PublicVerifyPage({
       {/* 1. Hero 6/6 Editorial Band */}
       <section className="mx-auto max-w-[1200px] px-4 py-14 sm:px-6 lg:py-24">
         <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col gap-6 lg:col-span-6">
+          <div className="flex min-w-0 flex-col gap-6 lg:col-span-6">
             <div className="flex flex-wrap items-center gap-2.5">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-surface px-3 py-1 text-xs font-medium tracking-[0.06em] text-muted-ink uppercase">
                 <span className="size-1.5 rounded-full bg-primary" aria-hidden="true" />
@@ -153,7 +153,7 @@ export function PublicVerifyPage({
             </div>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="rounded-2xl border border-border bg-surface-dark p-6 text-on-dark sm:p-8">
               <div className="flex items-center justify-between gap-3 border-b border-surface-dark-elevated pb-4">
                 <div className="flex items-center gap-2">
@@ -162,7 +162,7 @@ export function PublicVerifyPage({
                     Cryptographic Proof Flow
                   </span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 text-xs text-accent-teal">
+                <span className="inline-flex items-center gap-1.5 text-xs text-dark-accent-teal">
                   <span className="size-2 rounded-full bg-dark-success" aria-hidden="true" />
                   Client-Side SHA-256
                 </span>
@@ -187,13 +187,15 @@ export function PublicVerifyPage({
                     <p className="text-[11px] font-medium tracking-[0.08em] text-on-dark-soft uppercase">
                       CALL TARGET
                     </p>
-                    <p className="mt-1 font-mono text-xs text-on-dark">ERC1967Proxy.verifyByHash</p>
+                    <p className="mt-1 break-all font-mono text-xs text-on-dark">
+                      ERC1967Proxy.verifyByHash
+                    </p>
                   </div>
                   <div className="rounded-lg border border-surface-dark-elevated bg-surface-dark-soft p-3.5">
                     <p className="text-[11px] font-medium tracking-[0.08em] text-on-dark-soft uppercase">
                       PRIVASI FILE
                     </p>
-                    <p className="mt-1 text-xs font-medium text-accent-teal">
+                    <p className="mt-1 text-xs font-medium text-dark-accent-teal">
                       0 Byte Diunggah ke Server
                     </p>
                   </div>
@@ -281,7 +283,7 @@ export function PublicVerifyPage({
         className="scroll-mt-20 border-y border-border bg-surface-dark py-16 text-on-dark lg:py-24"
       >
         <div className="mx-auto grid max-w-[1200px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-12">
-          <div className="flex flex-col gap-5 lg:col-span-6">
+          <div className="flex min-w-0 flex-col gap-5 lg:col-span-6">
             <p className="text-xs font-medium tracking-[0.08em] text-coral uppercase">
               ARSITEKTUR ON-CHAIN
             </p>
@@ -306,13 +308,13 @@ export function PublicVerifyPage({
             </ul>
           </div>
 
-          <div className="lg:col-span-6">
+          <div className="min-w-0 lg:col-span-6">
             <div className="rounded-xl border border-surface-dark-elevated bg-surface-dark-soft p-6">
               <div className="mb-3 flex items-center justify-between border-b border-surface-dark-elevated pb-3 text-xs text-on-dark-soft">
                 <span className="font-mono">ICertificateRegistry.sol</span>
-                <span className="text-accent-teal">Solidity ^0.8.28</span>
+                <span className="text-dark-accent-teal">Solidity ^0.8.28</span>
               </div>
-              <pre className="overflow-x-auto font-mono text-[13px] leading-[1.6] text-on-dark sm:text-sm">
+              <pre className="whitespace-pre-wrap break-words font-mono text-[13px] leading-[1.6] text-on-dark sm:text-sm">
                 <code>{REGISTRY_SPECIMEN}</code>
               </pre>
             </div>
