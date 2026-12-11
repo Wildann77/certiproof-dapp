@@ -7,7 +7,7 @@
 - **Dev:** `anvil` *(terminal lokal)* | `bun run --cwd web dev`
 - **Build / Typecheck:** `cd contracts && forge build` | `bun run --cwd web sync:abi && bun run --cwd web build && cd web && bunx tsc --noEmit`
 - **Lint / Format:** `cd contracts && forge fmt --check` | `cd web && bunx biome check .`
-- **Boundary Check:** Cek batas impor `ARCHITECTURE.md §4` via Biome `noRestrictedImports` & `grep -rnE` (larangan `createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
+- **Boundary Check:** `(cd web && bunx biome check .) && grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components` *(detail: `ARCHITECTURE.md §4`)* | `cd contracts && slither .` *(opsional)*
 - **Targeted Test:** `cd contracts && forge test --match-path <path> --ffi` | `cd web && bunx vitest run <path>`
 - **Full Test Suite:** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
 
@@ -15,7 +15,7 @@
 - **Always:**
   - Baca dokumen sumber melalui `§4` sebelum merancang atau menulis kode.
   - Jalankan `bun run --cwd web sync:abi` setiap kali kontrak atau `ICertificateRegistry` berubah.
-  - Jalankan verifikasi Definition of Done (`forge test --ffi`, `forge fmt --check`, `tsc --noEmit`, `biome check .`, Vitest/Playwright sesuai cakupan perubahan) setelah edit.
+  - Jalankan verifikasi Definition of Done yang relevan dari `§1` sesuai cakupan perubahan setelah edit.
 - **Ask First:**
   - Menambah dependensi baru di `contracts/` atau `web/`.
   - Perubahan memecah (*breaking change*) pada storage layout UUPS atau ABI publik `ICertificateRegistry`.
@@ -24,10 +24,10 @@
 - **Never:**
   - Menulis private key, seed phrase, atau kredensial sensitif secara hardcoded di kode atau `.env.example`.
   - Mengedit manual file hasil generate atau lockfile/artefak terproteksi (`web/src/lib/gateway/abi/`, `web/src/routeTree.gen.ts`, `contracts/foundry.lock`, `web/bun.lock`, `contracts/out/`, `web/dist/`).
-  - Melanggar batas arsitektur `ARCHITECTURE.md §4` (memakai `createServerFn`/backend DB, mengimpor `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`, atau mengunggah file dokumen ke server eksternal).
+  - Melanggar batas arsitektur `ARCHITECTURE.md §4` atau mengunggah file dokumen ke server eksternal.
 
 ## §3 Workspace & Companion Skills
-Baca skill terkait di `.agents/skills/` sebelum implementasi atau review:
+Baca `SKILL.md` terkait di `.agents/skills/<nama>/SKILL.md` sebelum implementasi atau review:
 - **Architecture & Code Quality:**
   - `clean-code-principles` — prinsip SOLID, DRY, KISS, dan struktur modular sebelum desain atau refactor.
 - **Smart Contract (Foundry & Solidity):**
