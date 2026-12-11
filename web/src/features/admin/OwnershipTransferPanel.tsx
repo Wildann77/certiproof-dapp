@@ -103,53 +103,51 @@ export function OwnershipTransferPanel({
   return (
     <section data-testid="admin-ownership-panel" className={cn('flex flex-col gap-6', className)}>
       {/* Current Owner & Pending Owner Overview */}
-      <div className="rounded-xl border border-border bg-surface/65 p-6 sm:p-8">
-        <div className="flex flex-col gap-1.5 border-b border-border/80 pb-5">
-          <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
-            Kepemilikan Kontrak &amp; UUPS (2-Tahap)
-          </h2>
-          <p className="text-sm leading-relaxed text-body">
-            Perpindahan kepemilikan menggunakan pola <code className="font-mono">Ownable2Step</code>
-            : Owner saat ini mengusulkan alamat baru, lalu wallet calon Owner wajib memanggil{' '}
-            <code className="font-mono">acceptOwnership()</code> agar perpindahan efektif.
-          </p>
+      <div className="flex flex-col gap-1.5 border-b border-border/80 pb-5">
+        <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
+          Kepemilikan Kontrak &amp; UUPS (2-Tahap)
+        </h2>
+        <p className="max-w-2xl text-sm leading-relaxed text-body">
+          Perpindahan kepemilikan menggunakan pola <code className="font-mono">Ownable2Step</code>:
+          Owner saat ini mengusulkan alamat baru, lalu wallet calon Owner wajib memanggil{' '}
+          <code className="font-mono">acceptOwnership()</code> agar perpindahan efektif.
+        </p>
+      </div>
+
+      <dl className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="rounded-xl border border-border bg-surface/55 p-5">
+          <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-ink">
+            <span>OWNER AKTIF SAAT INI</span>
+            <Badge variant="valid">Owner</Badge>
+          </dt>
+          <dd className="mt-2 break-all font-mono text-xs font-medium text-ink sm:text-sm">
+            {roleStatus.owner}
+          </dd>
+          {buildExplorerAddressUrl(resolvedConfig?.explorerUrl, roleStatus.owner) && (
+            <a
+              href={buildExplorerAddressUrl(resolvedConfig?.explorerUrl, roleStatus.owner) ?? '#'}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent underline-offset-4 hover:underline"
+            >
+              <span>Lihat di Explorer</span>
+              <ExternalLink className="size-3.5" aria-hidden="true" />
+            </a>
+          )}
         </div>
 
-        <dl className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
-          <div className="rounded-xl border border-border bg-canvas p-4">
-            <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-ink">
-              <span>OWNER AKTIF SAAT INI</span>
-              <Badge variant="valid">Owner</Badge>
-            </dt>
-            <dd className="mt-2 break-all font-mono text-xs font-medium text-ink sm:text-sm">
-              {roleStatus.owner}
-            </dd>
-            {buildExplorerAddressUrl(resolvedConfig?.explorerUrl, roleStatus.owner) && (
-              <a
-                href={buildExplorerAddressUrl(resolvedConfig?.explorerUrl, roleStatus.owner) ?? '#'}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-2 inline-flex items-center gap-1 text-xs font-medium text-accent underline-offset-4 hover:underline"
-              >
-                <span>Lihat di Explorer</span>
-                <ExternalLink className="size-3.5" aria-hidden="true" />
-              </a>
-            )}
-          </div>
-
-          <div className="rounded-xl border border-border bg-canvas p-4">
-            <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-ink">
-              <span>CALON OWNER (PENDING OWNER)</span>
-              <Badge variant={roleStatus.pendingOwner ? 'expired' : 'notFound'}>
-                {roleStatus.pendingOwner ? 'Menunggu Konfirmasi' : 'Tidak Ada'}
-              </Badge>
-            </dt>
-            <dd className="mt-2 break-all font-mono text-xs font-medium text-ink sm:text-sm">
-              {roleStatus.pendingOwner ?? 'Belum ada transfer kepemilikan yang tertunda.'}
-            </dd>
-          </div>
-        </dl>
-      </div>
+        <div className="rounded-xl border border-border bg-surface/55 p-5">
+          <dt className="flex items-center justify-between gap-2 text-xs font-medium text-muted-ink">
+            <span>CALON OWNER (PENDING OWNER)</span>
+            <Badge variant={roleStatus.pendingOwner ? 'expired' : 'notFound'}>
+              {roleStatus.pendingOwner ? 'Menunggu Konfirmasi' : 'Tidak Ada'}
+            </Badge>
+          </dt>
+          <dd className="mt-2 break-all font-mono text-xs font-medium text-ink sm:text-sm">
+            {roleStatus.pendingOwner ?? 'Belum ada transfer kepemilikan yang tertunda.'}
+          </dd>
+        </div>
+      </dl>
 
       {/* Step 2: Accept Ownership Card for Pending Owner */}
       {roleStatus.isPendingOwner && (
@@ -419,11 +417,8 @@ export function OwnershipTransferPanel({
       )}
 
       {/* UUPS Contract Upgrade Audit History */}
-      <div
-        data-testid="uups-upgrade-history"
-        className="rounded-xl border border-border bg-surface/65 p-6 sm:p-8"
-      >
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border/80 pb-4">
+      <div data-testid="uups-upgrade-history" className="border-t border-border/80 pt-8">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <History className="size-5 text-primary" aria-hidden="true" />
             <div>
