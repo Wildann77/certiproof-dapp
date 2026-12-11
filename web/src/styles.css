@@ -28,6 +28,7 @@
   --accent: #a9583e;
   --coral: #cc785c;
   --accent-teal: #2d7d6e;
+  --dark-accent-teal: #5db8a6;
   --accent-amber: #8a6200;
 
   --ink: #141413;
@@ -46,6 +47,7 @@
   --warning-soft: #fdf6e7;
   --error: #b33636;
   --error-soft: #fbeeee;
+  --destructive-foreground: #ffffff;
 }
 
 /* Dark Mode (Default) — Claude Warm Charcoal (#181715) */
@@ -66,6 +68,7 @@
   --accent: #cc785c;
   --coral: #cc785c;
   --accent-teal: #5db8a6;
+  --dark-accent-teal: #5db8a6;
   --accent-amber: #e8a55a;
 
   --ink: #faf9f5;
@@ -84,6 +87,7 @@
   --warning-soft: #2d2414;
   --error: #e06c6c;
   --error-soft: #311b1b;
+  --destructive-foreground: #141413;
 }
 
 @theme inline {
@@ -102,6 +106,7 @@
   --color-accent: var(--accent);
   --color-coral: var(--coral);
   --color-accent-teal: var(--accent-teal);
+  --color-dark-accent-teal: var(--dark-accent-teal);
   --color-accent-amber: var(--accent-amber);
 
   --color-ink: var(--ink);
@@ -135,7 +140,7 @@
   --color-muted-foreground: var(--muted-ink);
   --color-accent-foreground: var(--ink);
   --color-destructive: var(--error);
-  --color-destructive-foreground: #ffffff;
+  --color-destructive-foreground: var(--destructive-foreground);
   --color-input: var(--border);
   --color-ring: var(--primary);
 
