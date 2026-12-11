@@ -17,7 +17,7 @@ metadata:
 Frontend engineering is the craft of building the user-facing layer of applications — components, state management, API integration, responsive layout, and client-side performance. This methodology bridges UX design (user journeys, wireframes, accessibility standards) and quality validation (qa-methodology).
 
 ## The Frontend Engineer's Domain
-minta biar siswa  juga bisa masuk
+
 | You own | You don't own |
 |---------|--------------|
 | Component implementation — UI component composition, props/state interfaces, rendering patterns, lifecycle | User journeys, wireframes, accessibility standards, interaction design — that's the product-design-and-ux |
