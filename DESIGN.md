@@ -194,13 +194,15 @@ components:
     backgroundColor: "{colors.surface-soft}"
     textColor: "{colors.text}"
     borderRight: "1px solid {colors.border}"
-    width: "256px"
+    width: "288px"
   portal-topbar:
     backgroundColor: "{colors.bg}"
     textColor: "{colors.text}"
     borderBottom: "1px solid {colors.border}"
     height: "64px"
-    maxWidth: "1280px"
+    width: "100%"
+  portal-main-content:
+    maxWidth: "1120px"
   button-primary:
     backgroundColor: "{colors.primary}"
     textColor: "{colors.on-primary}"
@@ -373,7 +375,7 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
      - Tengah (desktop): tautan jangkar ringan `Verifikasi` (`#workbench`), `Cara Kerja` (`#cara-kerja`), `Arsitektur` (`#arsitektur`).
      - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal Issuer / Admin** (`/issuer`). **Dilarang** menampilkan tombol *Connect Wallet* di halaman publik.
 2. **Portal Workspace Shell (`/issuer`, `/admin`):**
-   - Sidebar kiri (`256px`, `{colors.surface-soft}`) dengan navigasi peran + lock hint informatif, topbar `max-w-[1280px]` (`64px`) berisi **Network Pill**, **Role Badge**, **ThemeToggle**, dan **Wallet Pill** EIP-6963.
+   - Full-width app shell dengan topbar sticky `64px` (`100%` lebar) berisi `BrandMark` sejajar sidebar, **Network Pill**, **Role Badge**, **ThemeToggle**, dan **Wallet Pill** EIP-6963; sidebar kiri menempel penuh di tepi kiri (`288px`, `{colors.surface-soft}`) dengan label penuh + sub-baris lock hint (`Khusus Owner`/`Perlu Issuer`) + ikon `Lock` di kanan agar tidak terpotong; area kerja `<main>` terpusat `max-w-[1120px]`. Di desktop (`>= 1024px`), tab switcher duplikat di `<main>` disembunyikan (`lg:hidden`) karena navigasi ditangani sidebar.
 
 ### Wireframe Halaman Publik (`/`, `/verify`)
 
@@ -427,7 +429,7 @@ Setiap alur asinkron wajib menampilkan 4 state eksplisit:
 
 ## 5. Layout Principles
 
-- **Skala Lebar Kontainer:** Area publik `max-w-[1200px]` terpusat; Portal Workspace `max-w-[1280px]` (`256px` sidebar + area kerja fleksibel).
+- **Skala Lebar Kontainer:** Area publik `max-w-[1200px]` terpusat; Portal Workspace memakai app-shell penuh (sidebar `288px` menempel kiri + konten `<main>` terpusat `max-w-[1120px]`).
 - **Ritme Vertikal Editorial:** Jarak antar band publik `py-16 lg:py-24` (`64px–96px`), memberi napas seimbang ala Claude Editorial. Jarak internal di dalam workbench & form portal tetap terstruktur `24px–32px`.
 - **Tanpa Kotak Berlapis (*No Nested Card-in-Card*):** Hindari menaruh kartu berborder di dalam kartu berborder lain dengan warna bolak-balik. Pisahkan sub-bagian memakai garis tipis `border-border/70` atau variasi transparansi (`bg-surface/50` vs `bg-surface-soft`).
 - **Deep-Link QR (`?id=`) & Scroll Stability:** Saat halaman dimuat awal dengan query `?id=`, sistem otomatis memilih tab `Certificate ID / QR` dan menggulir halus ke `#workbench` sekali saja. Seluruh perubahan URL search saat pindah tab/submit/reset (`navigate({ search, replace: true, resetScroll: false })`) wajib mempertahankan posisi scroll pengguna agar tidak melompat kembali ke Hero.
@@ -462,8 +464,8 @@ Mengikuti prinsip **Color-Block First, Layered Transparency, Shadow Minimal**:
 | :--- | :--- | :--- |
 | **Mobile** | `< 768px` | Header ringkas (sembunyikan anchor link tengah, tampilkan `BrandMark` + `ThemeToggle` + CTA/Sheet); Hero `6/6` bertumpuk 1 kolom (`36px` display); hasil verifikasi + `ProofInspector` bertumpuk; tombol aksi lebar `100%`; minimal sentuh `44 × 44px`. |
 | **Tablet** | `768px – 1023px` | Hero & Workbench 1–2 kolom adaptif; 3-up feature cards menjadi 2 kolom; sidebar portal via `Sheet` drawer. |
-| **Desktop** | `1024px – 1439px` | Hero `6/6`, Workbench `1200px`, hasil `7/5` lega, 3-up feature cards `3` kolom, sidebar portal tetap `256px`. |
-| **Wide** | `>= 1440px` | Kontainer tetap terkunci (`1200px` publik, `1280px` portal) dengan ruang napas simetris. |
+| **Desktop** | `1024px – 1439px` | Hero `6/6`, Workbench `1200px`, hasil `7/5` lega, 3-up feature cards `3` kolom, sidebar portal tetap `288px` menempel kiri + tab duplikat tersembunyi (`lg:hidden`). |
+| **Wide** | `>= 1440px` | Publik tetap terkunci `1200px`; Portal mempertahankan sidebar kiri `288px` dan konten `<main>` terpusat `1120px` tanpa mengambang di tengah. |
 
 ## 9. Agent Prompt Guide
 
