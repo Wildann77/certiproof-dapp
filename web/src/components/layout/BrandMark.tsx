@@ -72,14 +72,13 @@ export function BrandMark({ href = '/', subtitle, tone = 'default', className }:
   return (
     <a
       href={href}
-      aria-label="CertiProof Beranda"
       className={cn(
         'inline-flex min-h-11 items-center gap-3 rounded-md px-1 py-1 transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30',
         isOnDark ? 'text-on-dark hover:text-coral' : 'text-ink hover:text-accent',
         className,
       )}
     >
-      {content}
+      {content} <span className="sr-only">Beranda</span>
     </a>
   )
 }

@@ -133,7 +133,7 @@ export function ProofInspector({
           <Shield className="size-4 text-coral" aria-hidden="true" />
           <h3 className="text-sm font-medium tracking-wide text-on-dark">{title}</h3>
         </div>
-        <span className="inline-flex items-center gap-1.5 text-xs text-accent-teal">
+        <span className="inline-flex items-center gap-1.5 text-xs text-dark-accent-teal">
           <span className="size-2 rounded-full bg-dark-success" aria-hidden="true" />
           Verifikasi Kriptografis
         </span>
