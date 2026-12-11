@@ -166,9 +166,9 @@ export function OwnershipTransferPanel({
                 </h3>
                 <p className="text-sm leading-relaxed text-body">
                   Alamat Wallet Anda (
-                  <code className="font-mono text-xs">{roleStatus.address}</code>) telah ditunjuk
-                  sebagai calon Owner baru. Klik tombol di bawah untuk menyelesaikan perpindahan
-                  kepemilikan secara permanen.
+                  <code className="break-all font-mono text-xs">{roleStatus.address}</code>) telah
+                  ditunjuk sebagai calon Owner baru. Klik tombol di bawah untuk menyelesaikan
+                  perpindahan kepemilikan secara permanen.
                 </p>
               </div>
             </div>
@@ -369,7 +369,9 @@ export function OwnershipTransferPanel({
                       Usulan transfer kepemilikan tercatat pada blok #
                       {transferState.result.blockNumber.toString()}.
                     </p>
-                    <p className="font-mono text-xs text-body">{transferState.targetAddress}</p>
+                    <p className="break-all font-mono text-xs text-body">
+                      {transferState.targetAddress}
+                    </p>
                   </div>
                 </div>
                 {buildExplorerTxUrl(resolvedConfig?.explorerUrl, transferState.result.txHash) && (

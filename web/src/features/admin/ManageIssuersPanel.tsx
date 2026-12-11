@@ -245,7 +245,9 @@ export function ManageIssuersPanel({
                     Authorized Issuer aktif pada blok #
                     {activeGrantState.result.blockNumber.toString()}.
                   </p>
-                  <p className="font-mono text-xs text-body">{activeGrantState.targetAddress}</p>
+                  <p className="break-all font-mono text-xs text-body">
+                    {activeGrantState.targetAddress}
+                  </p>
                 </div>
               </div>
               {buildExplorerTxUrl(resolvedConfig?.explorerUrl, activeGrantState.result.txHash) && (
@@ -305,8 +307,10 @@ export function ManageIssuersPanel({
               <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-success" aria-hidden="true" />
               <p>
                 Akses Issuer{' '}
-                <code className="font-mono text-xs">{activeRevokeState.targetAddress}</code> telah
-                dicabut. Sertifikat lama tetap valid.
+                <code className="break-all font-mono text-xs">
+                  {activeRevokeState.targetAddress}
+                </code>{' '}
+                telah dicabut. Sertifikat lama tetap valid.
               </p>
             </div>
             {buildExplorerTxUrl(resolvedConfig?.explorerUrl, activeRevokeState.result.txHash) && (
@@ -426,7 +430,7 @@ export function ManageIssuersPanel({
                       <Badge variant={ev.type === 'granted' ? 'valid' : 'revoked'}>
                         {ev.type === 'granted' ? 'IssuerGranted' : 'IssuerRevoked'}
                       </Badge>
-                      <code className="font-mono text-ink">{ev.issuer}</code>
+                      <code className="break-all font-mono text-ink">{ev.issuer}</code>
                       <span className="font-mono text-muted-ink tabular-nums">
                         Blok #{ev.blockNumber.toString()}
                       </span>

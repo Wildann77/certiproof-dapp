@@ -320,21 +320,24 @@ export function WalletGuardView({
             <p className="text-sm leading-relaxed text-body sm:text-base">
               {isOwnerWithoutIssuer ? (
                 <>
-                  Alamat <code className="font-mono text-xs text-ink">{session.address}</code>{' '}
+                  Alamat{' '}
+                  <code className="break-all font-mono text-xs text-ink">{session.address}</code>{' '}
                   adalah <strong>Owner</strong> kontrak, tetapi hak menerbitkan sertifikat tidak
                   otomatis aktif untuk Owner. Daftarkan alamat ini sebagai Authorized Issuer di
                   halaman Super Admin terlebih dahulu.
                 </>
               ) : requiredRole === 'issuer' ? (
                 <>
-                  Alamat <code className="font-mono text-xs text-ink">{session.address}</code> tidak
-                  terdaftar sebagai <strong>Authorized Issuer</strong> aktif pada kontrak Proxy.
-                  Hubungi Super Admin (Owner) untuk mendapatkan otorisasi penerbitan.
+                  Alamat{' '}
+                  <code className="break-all font-mono text-xs text-ink">{session.address}</code>{' '}
+                  tidak terdaftar sebagai <strong>Authorized Issuer</strong> aktif pada kontrak
+                  Proxy. Hubungi Super Admin (Owner) untuk mendapatkan otorisasi penerbitan.
                 </>
               ) : (
                 <>
-                  Alamat <code className="font-mono text-xs text-ink">{session.address}</code> bukan{' '}
-                  <strong>Owner</strong> maupun <strong>Calon Owner</strong> kontrak saat ini.
+                  Alamat{' '}
+                  <code className="break-all font-mono text-xs text-ink">{session.address}</code>{' '}
+                  bukan <strong>Owner</strong> maupun <strong>Calon Owner</strong> kontrak saat ini.
                 </>
               )}
             </p>
