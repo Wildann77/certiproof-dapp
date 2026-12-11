@@ -296,7 +296,17 @@ export function IssueCertificateForm({
       data-testid="issue-certificate-form"
       className={cn('flex flex-col gap-6', className)}
     >
-      <div className="rounded-xl border border-border bg-surface/65 p-6 sm:p-8">
+      <div className="max-w-2xl space-y-1.5 border-b border-border/80 pb-5">
+        <h2 className="font-display text-2xl font-normal tracking-tight text-ink sm:text-3xl">
+          Terbitkan Sertifikat
+        </h2>
+        <p className="text-sm leading-relaxed text-body">
+          Hitung hash SHA-256 dokumen secara lokal di browser, lalu catat metadata publiknya ke
+          kontrak Proxy.
+        </p>
+      </div>
+
+      <div className="rounded-xl border border-border bg-surface/55 p-6 sm:p-8">
         <div className="flex flex-col gap-6">
           <FileDropzone
             label="1. File Sertifikat Asli (PDF, PNG, atau JPG — Maks 10 MB)"
