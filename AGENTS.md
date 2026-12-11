@@ -8,8 +8,8 @@
 - **Build / Typecheck:** `cd contracts && forge build` | `bun run --cwd web sync:abi && bun run --cwd web build && cd web && bunx tsc --noEmit`
 - **Lint / Format:** `cd contracts && forge fmt --check` | `cd web && bunx biome check .`
 - **Boundary Check:** `(cd web && bunx biome check .) && grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components` *(detail: `ARCHITECTURE.md §4`)* | `cd contracts && slither .` *(opsional)*
-- **Targeted Test:** `cd contracts && forge test --match-path <path> --ffi` | `cd web && bunx vitest run <path>`
-- **Full Test Suite:** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
+- **Targeted Test:** `cd contracts && forge test --match-path <path> --ffi` | `cd web && bunx vitest run <path>` | `cd web && bunx playwright test <path>`
+- **Full Test Suite:** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test` *(auto-spawn Anvil lokal)*
 
 ## §2 Guardrails (Always / Ask First / Never)
 - **Always:**

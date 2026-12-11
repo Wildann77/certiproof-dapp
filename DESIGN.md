@@ -65,6 +65,7 @@ colors:
     on-dark: "#faf9f5"
     on-dark-soft: "#a09d96"
     dark-success: "#5db872"
+    dark-accent-teal: "#5db8a6"
     qr-quiet-bg: "#ffffff"
 typography:
   sans: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
@@ -231,7 +232,7 @@ components:
     padding: "10px 20px"
   button-destructive:
     backgroundColor: "{colors.error}"
-    textColor: "#ffffff"
+    textColor: "#ffffff (Light) / #141413 (Dark)"
     rounded: "{radius.md}"
     minHeight: "44px"
     padding: "10px 20px"
@@ -373,7 +374,7 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
    - Header `64px` terpusat `max-w-[1200px]`:
      - Kiri: `BrandMark` (radial seal + wordmark `Newsreader`).
      - Tengah (desktop): tautan jangkar ringan `Verifikasi` (`#workbench`), `Cara Kerja` (`#cara-kerja`), `Arsitektur` (`#arsitektur`).
-     - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal Issuer / Admin** (`/issuer`). **Dilarang** menampilkan tombol *Connect Wallet* di halaman publik.
+     - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal Issuer / Admin** (`/issuer`, disingkat `Portal` di bawah `1024px` agar tidak overflow di `375px`/`768px`). **Dilarang** menampilkan tombol *Connect Wallet* di halaman publik.
 2. **Portal Workspace Shell (`/issuer`, `/admin`):**
    - Full-width app shell dengan topbar sticky `64px` (`100%` lebar) berisi `BrandMark` sejajar sidebar, **Network Pill**, **Role Badge**, **ThemeToggle**, dan **Wallet Pill** EIP-6963; sidebar kiri menempel penuh di tepi kiri (`288px`, `{colors.surface-soft}`) dengan label penuh + sub-baris lock hint (`Khusus Owner`/`Perlu Issuer`) + ikon `Lock` di kanan agar tidak terpotong; area kerja `<main>` terpusat `max-w-[1120px]`. Di desktop (`>= 1024px`), tab switcher duplikat di `<main>` disembunyikan (`lg:hidden`) karena navigasi ditangani sidebar.
 
@@ -462,7 +463,7 @@ Mengikuti prinsip **Color-Block First, Layered Transparency, Shadow Minimal**:
 
 | Breakpoint | Rentang Lebar | Adaptasi Tata Letak |
 | :--- | :--- | :--- |
-| **Mobile** | `< 768px` | Header ringkas (sembunyikan anchor link tengah, tampilkan `BrandMark` + `ThemeToggle` + CTA/Sheet); Hero `6/6` bertumpuk 1 kolom (`36px` display); hasil verifikasi + `ProofInspector` bertumpuk; tombol aksi lebar `100%`; minimal sentuh `44 × 44px`. |
+| **Mobile** | `< 768px` | Header ringkas adaptif (sembunyikan anchor link tengah, tampilkan `BrandMark` + `ThemeToggle` + CTA/Sheet; portal header `flex-wrap` + tombol putus wallet ikon `< sm` & `TabsList` `overflow-x-auto` agar bebas overflow); Hero `6/6` bertumpuk 1 kolom (`36px` display); hasil verifikasi + `ProofInspector` bertumpuk; tombol aksi lebar `100%`; minimal sentuh `44 × 44px`. |
 | **Tablet** | `768px – 1023px` | Hero & Workbench 1–2 kolom adaptif; 3-up feature cards menjadi 2 kolom; sidebar portal via `Sheet` drawer. |
 | **Desktop** | `1024px – 1439px` | Hero `6/6`, Workbench `1200px`, hasil `7/5` lega, 3-up feature cards `3` kolom, sidebar portal tetap `288px` menempel kiri + tab duplikat tersembunyi (`lg:hidden`). |
 | **Wide** | `>= 1440px` | Publik tetap terkunci `1200px`; Portal mempertahankan sidebar kiri `288px` dan konten `<main>` terpusat `1120px` tanpa mengambang di tengah. |

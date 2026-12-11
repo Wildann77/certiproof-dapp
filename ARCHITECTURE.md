@@ -26,7 +26,7 @@
 | **Web3 Gateway & State** | `viem` `^2.58.10`, `wagmi` `^2.19.5` (`ssr: false`, EIP-6963), `@tanstack/react-query` `^5.108.7` | Pemisahan Public Read vs Wallet Write client, deteksi multi-wallet EIP-6963, dan cache state on-chain terstruktur. |
 | **Smart Contract Toolchain** | Foundry (`forge`, `anvil`, `cast`), Solidity `^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`, optimizer `200`) | Kompilasi, simulasi Anvil lokal, serta unit/fuzz/invariant/upgrade testing (`--ffi`). |
 | **Contract Libraries** | `openzeppelin-contracts-upgradeable` `v5.7.0`, `openzeppelin-foundry-upgrades` `v0.4.4`, `forge-std` `v1.17.0` | Standar UUPS (`Initializable`, `Ownable2StepUpgradeable`, `UUPSUpgradeable`), `ERC1967Proxy`, dan validasi storage layout. |
-| **Quality & Testing** | Biome `^2.6.10`, Vitest `^5.1.2` + `@testing-library/react` `^16.3.3`, Playwright `^1.65.2`, Slither *(opsional)* | Static boundary lint, unit/component test (`jsdom`), dan E2E browser + Anvil. |
+| **Quality & Testing** | Biome `^2.6.10`, Vitest `^5.1.2` + `@testing-library/react` `^16.3.3`, Playwright `^1.65.2` + `@axe-core/playwright` `^4.14.1`, Slither *(opsional)* | Static boundary lint, unit/component test (`jsdom`), audit WCAG 2.2 AA/CWV, dan E2E browser + Anvil. |
 
 ## 2. System Context & External Boundaries
 *(arc42 §3 / C4 Level 1)*
@@ -76,21 +76,36 @@ C4Container
 ### 3.2 Physical Repository Map (@matklad)
 ```text
 certiproof-dapp/
-├── .agents/          # Workspace AI skills (clean-code, solidity-*, frontend-*, shadcn-ui, react-vite, tanstack-query)
-├── contracts/        # Workspace Foundry: src/ (kontrak UUPS), script/ (Deploy/Upgrade), test/ (*.t.sol), lib/ (submodules)
-├── web/              # Workspace TanStack Start SPA: src/ (routes, features, components, lib/{hasher,gateway}), scripts/, tests/
-├── PRD.md            # Single Source of Truth aturan bisnis, user stories, skema on-chain, NFR & state machine
-├── ARCHITECTURE.md   # Dokumen arsitektur teknis makro ini (§1–§7)
-├── DESIGN.md         # Sistem desain YAML tokens, tema editorial, komponen & wireframe (§1–§9)
-├── TASK.md           # Checklist eksekusi bertahap (Phase 1–7, T001–T036)
-├── AGENTS.md         # Gerbang orkestrasi agen (§1–§4) & PROMPT.md sebagai wrapper eksekusi
-└── .env.example      # Template nama environment variables (tanpa rahasia)
+├── .agents/skills/           # Workspace AI skills (clean-code, solidity-*, frontend-*, shadcn-ui, react-vite, tanstack-query)
+├── contracts/                # Workspace Foundry (foundry.toml, foundry.lock)
+│   ├── src/                  # Kontrak UUPS (interfaces/, abstract/, V1 & V2)
+│   ├── script/               # Skrip deployment & upgrade UUPS Proxy
+│   ├── test/                 # Suite unit, fuzz, invariant & upgrade test (*.t.sol)
+│   ├── lib/                  # Submodule dependensi (forge-std, OpenZeppelin Upgradeable/Upgrades)
+│   └── out/                  # Artefak kompilasi & ABI/storageLayout (generated)
+├── web/                      # Workspace TanStack Start SPA (package.json, vite.config.ts, biome.json)
+│   ├── scripts/              # Otomasi sync-abi dari artefak Foundry ke gateway
+│   ├── src/
+│   │   ├── routes/           # File-based routes & split kritis/lazy (routeTree.gen.ts generated)
+│   │   ├── features/         # Domain terisolasi: verify/, issuer/, admin/ (tanpa impor silang)
+│   │   ├── components/       # UI primitives (ui/), dual-shell (layout/), guard (wallet/) & domain UI
+│   │   └── lib/              # hasher/ (Web Crypto), gateway/ (+ abi/ generated), format, portalSearch, utils
+│   ├── tests/                # unit/ (Vitest + RTL) & e2e/ (Playwright + @axe-core/playwright)
+│   └── dist/                 # Bundel produksi SPA client/ & server/ (generated)
+├── PRD.md                    # Single Source of Truth aturan bisnis, user stories, skema on-chain & NFR
+├── ARCHITECTURE.md           # Dokumen arsitektur teknis makro ini (§1–§7)
+├── DESIGN.md                 # Sistem desain YAML tokens, tema editorial, komponen & wireframe (§1–§9)
+├── TASK.md                   # Checklist eksekusi bertahap (Phase 1–7, T001–T036)
+├── AGENTS.md                 # Gerbang orkestrasi agen (§1–§4: toolchain, guardrails, skills, nav map)
+├── PROMPT.md                 # Wrapper prompt eksekusi tugas (merujuk AGENTS.md §1–§4)
+├── skills-lock.json          # Lockfile versi workspace skills
+└── .env.example              # Template env tanpa rahasia (.env lokal diabaikan via .gitignore/.gitmodules)
 ```
 
 - **Anchor Symbols & Entry Points:**
   - Kontrak & ABI inti: `ICertificateRegistry`, `CertificateRegistryBase`, `CertificateRegistry`, `CertificateRegistryV2`, `contracts/foundry.toml`, `Deploy.s.sol`, `Upgrade.s.sol`
   - Web Entry & Routing: `web/vite.config.ts`, `web/src/router.tsx`, `web/src/styles.css`, `web/src/routes/{__root,index,verify,issuer,issuer.lazy,admin,admin.lazy}.tsx`
-  - Domain & Boundary Core: `web/src/lib/{hasher/,format.ts,portalSearch.ts}`, `web/src/lib/gateway/{ports,queryKeys,errors,public,wallet,useRoleStatus}`, `PortalRoutePending`, `PortalWorkspaceFrame`, `WalletGuard`, `CertificateHistoryView`, `RevokeCertificateDialog`
+  - Domain & Boundary Core: `web/src/lib/{hasher/,format.ts,portalSearch.ts}`, `web/src/lib/gateway/{ports,queryKeys,errors,config,client,logs,public,wallet,useRoleStatus}`, `PortalRoutePending`, `PortalWorkspaceFrame`, `WalletGuard`, `CertificateHistoryView`, `RevokeCertificateDialog`
   - Domain Features: `web/src/features/verify/` (`VerificationWorkbench`), `web/src/features/issuer/` (`IssuerWorkspace`, `IssueCertificateForm`, `IssuerHistoryTable`), `web/src/features/admin/` (`AdminWorkspace`, `ManageIssuersPanel`, `OwnershipTransferPanel`, `AdminAuditTable`)
 
 ## 4. Module Boundaries & Dependency Invariants
@@ -141,7 +156,7 @@ certiproof-dapp/
      - `UI` koneksi EIP-6963 (`wagmi`) → `Gateway` validasi `chainId` (`31337`/`11155111`) & status peran (`isIssuer`/`owner`) → pra-cek `verifyByHash` sebelum tanda tangan penerbitan → kirim write TX (`issueCertificate`, `revokeCertificate`, `grantIssuer`, `revokeIssuer`, `transferOwnership`, `acceptOwnership`) via `Wallet Write Client` ke `ERC1967Proxy`.
   3. **Riwayat Issuer & Audit (Chunked Event Log & Batching):**
      - Tanpa indexer server dan tanpa polling berkala: `getLogs` hanya dipanggil saat halaman riwayat/audit dibuka atau refresh manual.
-     - Filter alamat `ERC1967Proxy` + event terindeks dari `VITE_DEPLOY_BLOCK` hingga `latest` dalam **batch 5.000–10.000 blok** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
+     - Filter alamat `ERC1967Proxy` + event terindeks dari `VITE_DEPLOY_BLOCK` hingga `latest` (`getBlockNumber({ cacheTime: 0 })`) dalam **batch 5.000–10.000 blok** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
      - Status terkini banyak `certificateId` di-batch via **Viem `multicall` (`Multicall3`) di Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` di Anvil (`31337`)**, memakai **`AbortSignal`** untuk pembatalan saat navigasi.
   4. **Route Code Splitting & Vite 8 Performance Boundary:**
      - Urutan plugin `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` → `viteReact()` → `tailwindcss()`, disertai `resolve: { tsconfigPaths: true }`.
@@ -203,4 +218,4 @@ certiproof-dapp/
 | :--- | :--- | :--- |
 | **Smart Contract & UUPS** | Foundry (`forge test --ffi`) | Hak akses (`Owner`/`Issuer`), lifecycle sertifikat, fuzz/invariant, Init Lock (`_disableInitializers()`), Storage Layout & state preservation V1 → V2. |
 | **Client Modules & UI Unit** | Vitest + `@testing-library/react` | `hasher/` (SHA-256 deterministik, validasi PDF/PNG/JPG `<= 10 MB`), `gateway/` (`queryKeys`, error mapper, mock/Anvil read/write & chunked `getLogs`), unit state komponen. |
-| **End-to-End Integration** | Playwright + Anvil (`31337`) | Alur penuh tanpa Wallet (verifikasi file/ID/QR), portal Issuer/Admin (issue, revoke, role guard), error jaringan & penolakan transaksi. |
+| **End-to-End Integration** | Playwright + `@axe-core/playwright` + Anvil (`31337`) | Alur penuh tanpa Wallet (verifikasi file/ID/QR), portal Issuer/Admin (issue, revoke, role guard), error jaringan & penolakan transaksi, audit WCAG 2.2 AA, responsivitas, keyboard/zoom/reduced-motion & CWV. |
