@@ -33,6 +33,7 @@ colors:
     warning-soft: "#2d2414"
     error: "#e06c6c"
     error-soft: "#311b1b"
+    info: "#5db8a6"
   light:
     bg: "#faf9f5"
     surface-soft: "#f5f0e8"
@@ -59,6 +60,7 @@ colors:
     warning-soft: "#fdf6e7"
     error: "#b33636"
     error-soft: "#fbeeee"
+    info: "#2d7d6e"
   invariant:
     on-dark: "#faf9f5"
     on-dark-soft: "#a09d96"
@@ -345,6 +347,7 @@ Aturan keras: status tidak boleh dikomunikasikan melalui warna saja — setiap b
 | **REVOKED / Error** | `ShieldAlert` / `XCircle` | `#e06c6c` / `#311b1b` | `#b33636` / `#fbeeee` |
 | **EXPIRED / Warning** | `ClockAlert` | `#e8a55a` / `#2d2414` | `#8a6200` / `#fdf6e7` |
 | **NOT_FOUND / Neutral** | `FileQuestion` | `#a09d96` / `#252320` | `#5c5a54` / `#efe9de` |
+| **Info / Crypto Signal** (`info`) | `Info` / `Shield` | `#5db8a6` *(alias `accent-teal`)* | `#2d7d6e` *(alias `accent-teal`)* |
 
 ## 3. Typography Rules
 

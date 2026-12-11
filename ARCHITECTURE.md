@@ -1,79 +1,102 @@
 # ARCHITECTURE.md
 
-> Kebutuhan fungsional, user stories, aturan bisnis, dan logika domain didefinisikan di
-> [PRD.md](./PRD.md). Dokumen ini hanya mendefinisikan struktur teknis makro, batas modul, alur data, dan invariants sistem.
+> Kebutuhan fungsional, user stories, aturan bisnis, dan raw NFR didefinisikan di
+> [PRD.md](./PRD.md). Perintah CLI eksekusi dan guardrails agen didefinisikan di
+> [AGENTS.md](./AGENTS.md).
 
-## 1. Locked Tech Stack
+## 1. Solution Strategy & Locked Tech Stack
+*(arc42 §2, §4)*
 
-- **Package Manager & Runtime (Web):** Bun (`bun install`, `bun run`, `bunx`)
-- **Frontend Framework & Bundler:** TanStack Start (`@tanstack/react-start` v1.169+, `@tanstack/react-router`) dalam SPA Mode (`spa: { enabled: true }`) + Vite `^8.0.0` (Rolldown bundler + Oxc compiler, pure Oxc tanpa Babel/React Compiler, dev port `5173`) + `@vitejs/plugin-react` `6.x` + React 19 + TypeScript `^7.0.2` (`strict`, `verbatimModuleSyntax: false`)
-- **UI Styling & Komponen:** Tailwind CSS `>= v4.2.2` (`tailwindcss` + `@tailwindcss/vite`), `shadcn/ui` (`new-york`, unified `radix-ui`), `lucide-react`, `@fontsource/{inter,newsreader,jetbrains-mono}`
-- **Client Hashing & QR Generation:** Web Crypto API native (`crypto.subtle.digest('SHA-256', ...)`), `qrcode.react` (SVG/Canvas QR lokal)
-- **Web3 Gateway & State:** `viem` v2, `wagmi` v2 (`ssr: false`, EIP-6963 `multiInjectedProviderDiscovery: true`), `@tanstack/react-query`
-- **Smart Contract Toolchain:** Foundry (`forge`, `anvil`, `cast`), Solidity `^0.8.28` (pinned `solc = "0.8.28"`, `evm_version = "cancun"`), optimizer enabled (`200` runs)
-- **Smart Contract Libraries & Upgradeability:** OpenZeppelin Contracts Upgradeable `5.x` (`v5.7.0`: `Initializable`, `Ownable2StepUpgradeable`, `UUPSUpgradeable`, `ERC1967Proxy`), OpenZeppelin Foundry Upgrades (`openzeppelin-foundry-upgrades` `v0.4.4`), `forge-std` (`v1.17.0`)
-- **Target Jaringan EVM:** Local Anvil (`chainId: 31337`) & Staging Ethereum Sepolia (`chainId: 11155111`)
-- **Testing & Quality Gate:** Foundry (`forge test --ffi`, `forge fmt --check`), Slither (opsional), Vitest (`vitest` + `@testing-library/react`), Playwright (`@playwright/test`), Biome (`@biomejs/biome`), TypeScript (`tsc --noEmit`)
+- **Architectural Style:** Component-Based Architecture (React 19 Feature-Sliced SPA + Ports & Adapters Gateway + On-Chain UUPS Proxy Smart Contract).
+- **Technical Constraints:** Nol backend server, nol database off-chain, dan nol unggah file dokumen ke server eksternal; seluruh hashing dilakukan lokal di browser (`Web Crypto SHA-256`) dan seluruh mutasi tulis wajib ditandatangani Wallet/Keystore.
+- **NFR Tactics Map:**
+  - *Zero File Upload / Data Privacy* → Komputasi `crypto.subtle.digest('SHA-256', ...)` lokal di `web/src/lib/hasher/` + validasi ukuran `<= 10 MB` sebelum baca penuh.
+  - *Zero-Wallet Public Verify* → Pemisahan `web/src/lib/gateway/public.ts` dari `wallet.ts` + lazy route splitting `/issuer` & `/admin`.
+  - *RPC Quota & Latency Efficiency* → Verifikasi awal 1-RPC (`verifyByHash`/`verifyById`), chunked `getLogs` (5.000–10.000 blok + *adaptive half-split*), `Multicall3` (Sepolia) / `Promise.all` (Anvil), `AbortSignal`, dan tiered `staleTime` tanpa polling otomatis.
+  - *Contract Upgradeability & Security* → Proxy dua lapis `ERC1967Proxy` + `UUPSUpgradeable` + `Ownable2StepUpgradeable` + ERC-7201 namespaced storage + `_disableInitializers()`.
+  - *SPA Core Web Vitals* → Vite 8 Rolldown chunk grouping (`react-vendor`, `web3-vendor`), `React.lazy()` untuk komponen berat, target `LCP <= 2.5s`, `INP <= 100ms`, `CLS <= 0.1`.
 
-## 2. Repository Map (Bird's-Eye View)
+| Layer | Technology & Locked Version | Role / Rationale |
+| :--- | :--- | :--- |
+| **Package Manager & Web Runtime** | Bun (`bun install`, `bun run`, `bunx`) | Package manager cepat dan script runner lokal (`sync:abi`, dev, test). |
+| **Frontend Framework & Router** | `@tanstack/react-start` `^1.170.1`, `@tanstack/react-router` `^1.171.0`, React `^19.3.1`, TypeScript `^7.0.2` (`strict`) | SPA mode (`spa: { enabled: true }`) dengan file-based routing, `validateSearch`, dan `.lazy.tsx` code-splitting. |
+| **Bundler & Build Toolchain** | Vite `^8.0.0` (Rolldown + Oxc), `@vitejs/plugin-react` `^6.3.1` | Bundling SPA cepat tanpa Babel/React Compiler, chunk isolation, dev server port `5173`. |
+| **UI Styling & Primitives** | Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), `tw-animate-css` `^1.4.0`, `shadcn/ui` (`new-york`, unified `radix-ui` `^1.8.4`), `lucide-react` `^1.89.0`, `@fontsource/{inter,newsreader,jetbrains-mono}` `^5.3.1` | Token desain editorial terisolasi lokal (tanpa CDN font eksternal) dan aksesibilitas WCAG 2.2 AA. |
+| **Client Hashing & QR** | Web Crypto API (`crypto.subtle`), `qrcode.react` `^4.2.0` | Hashing SHA-256 deterministik di browser dan generasi QR SVG/Canvas lokal. |
+| **Web3 Gateway & State** | `viem` `^2.58.10`, `wagmi` `^2.19.5` (`ssr: false`, EIP-6963), `@tanstack/react-query` `^5.108.7` | Pemisahan Public Read vs Wallet Write client, deteksi multi-wallet EIP-6963, dan cache state on-chain terstruktur. |
+| **Smart Contract Toolchain** | Foundry (`forge`, `anvil`, `cast`), Solidity `^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`, optimizer `200`) | Kompilasi, simulasi Anvil lokal, serta unit/fuzz/invariant/upgrade testing (`--ffi`). |
+| **Contract Libraries** | `openzeppelin-contracts-upgradeable` `v5.7.0`, `openzeppelin-foundry-upgrades` `v0.4.4`, `forge-std` `v1.17.0` | Standar UUPS (`Initializable`, `Ownable2StepUpgradeable`, `UUPSUpgradeable`), `ERC1967Proxy`, dan validasi storage layout. |
+| **Quality & Testing** | Biome `^2.6.10`, Vitest `^5.1.2` + `@testing-library/react` `^16.3.3`, Playwright `^1.65.2`, Slither *(opsional)* | Static boundary lint, unit/component test (`jsdom`), dan E2E browser + Anvil. |
 
-```text
-certiproof-dapp/
-├── .agents/                          # Workspace AI skills (solidity-*, frontend-*, shadcn-ui, clean-code)
-├── contracts/                        # Foundry workspace untuk Smart Contract & skrip deployment
-│   ├── foundry.toml                  # Konfigurasi solc = "0.8.28", evm_version = "cancun", optimizer 200, remappings, ffi/ast/build_info/storageLayout
-│   ├── foundry.lock                  # Pin versi & commit submodule Foundry
-│   ├── .gitignore                    # Mengabaikan out/, cache/, broadcast/ lokal Foundry
-│   ├── lib/                          # Git submodules (forge-std v1.17.0, openzeppelin-contracts-upgradeable v5.7.0, openzeppelin-foundry-upgrades v0.4.4)
-│   ├── src/
-│   │   ├── interfaces/               # Interface ABI publik kontrak (ICertificateRegistry.sol)
-│   │   ├── abstract/                 # Shared stateful base contract & ERC-7201 storage (CertificateRegistryBase.sol)
-│   │   ├── CertificateRegistry.sol   # Implementasi UUPS V1 (mewarisi CertificateRegistryBase)
-│   │   └── CertificateRegistryV2.sol # Kandidat upgrade UUPS V2 (@custom:oz-upgrades-from CertificateRegistry)
-│   ├── script/
-│   │   ├── Deploy.s.sol              # Deploy ERC1967Proxy + V1 + initialize() via Upgrades.deployUUPSProxy
-│   │   └── Upgrade.s.sol             # Validasi storage layout & upgrade Proxy ke V2 via Upgrades.upgradeProxy
-│   └── test/                         # Unit, fuzz, invariant, dan UUPS upgrade/storage tests (*.t.sol)
-├── web/                              # TanStack Start SPA workspace (client-only, tanpa server backend)
-│   ├── vite.config.ts                # Plugin tanstackStart({ spa: { enabled: true } }) -> viteReact() -> tailwindcss(), envDir '..', tsconfigPaths & rolldownOptions
-│   ├── tsconfig.json                 # Konfigurasi TypeScript strict, verbatimModuleSyntax: false, path alias @/*
-│   ├── components.json               # Konfigurasi shadcn/ui (style new-york, unified radix-ui, Tailwind v4)
-│   ├── package.json                  # Dependensi web & skrip build/lint/test/e2e/sync:abi
-│   ├── biome.json                    # Aturan lint/format Biome & boundary imports (§3.2)
-│   ├── vitest.config.ts              # Konfigurasi unit/integration test Vitest (jsdom)
-│   ├── playwright.config.ts          # Konfigurasi E2E Playwright (Vite port 5173)
-│   ├── scripts/                      # Utilitas build lokal (sync-abi.ts dari Foundry contracts/out/)
-│   ├── src/
-│   │   ├── routes/                   # File-based routes TanStack Router (__root.tsx, index, verify, *.lazy.tsx)
-│   │   ├── features/                 # Domain feature modules (verify/, issuer/, admin/) — hooks & logic per fitur
-│   │   ├── router.tsx                # Konfigurasi TanStack Router
-│   │   ├── routeTree.gen.ts          # Auto-generated route tree oleh TanStack Router
-│   │   ├── vite-env.d.ts             # Kontrak tipe ImportMetaEnv untuk variabel VITE_*
-│   │   ├── lib/
-│   │   │   ├── utils.ts              # Helper className shadcn/ui (cn: clsx + tailwind-merge)
-│   │   │   ├── hasher/               # Modul Client-Side Document Hasher (Web Crypto SHA-256 + validasi file)
-│   │   │   └── gateway/              # Modul Blockchain Gateway Adapter (index.ts, public.ts, wallet.ts, ports.ts, queryKeys.ts, errors.ts, config.ts, client.ts, logs.ts, provider.tsx, abi/)
-│   │   ├── components/               # Komponen UI reusable (ui/, layout/, status/dropzone/proof/QR/TX/error, wallet guard)
-│   │   └── styles.css                # Entry point Tailwind CSS v4 (@theme tokens & @fontsource)
-│   └── tests/                        # Unit/integration tests (Vitest) & E2E tests (Playwright + Anvil)
-├── .gitmodules                       # Konfigurasi Git submodule Foundry di contracts/lib/
-├── .env.example                      # Template nama environment variables (tanpa nilai rahasia)
-├── .gitignore                        # Mengabaikan .env, out/, cache/, dist/, coverage/, broadcast/ sensitif
-├── PRD.md                            # Single Source of Truth kebutuhan domain & aturan bisnis
-└── ARCHITECTURE.md                   # Dokumen arsitektur teknis makro ini
+## 2. System Context & External Boundaries
+*(arc42 §3 / C4 Level 1)*
+
+Seluruh aktor berinteraksi langsung dengan SPA di browser pengguna. Verifikator publik tidak memerlukan Wallet, sedangkan Issuer/Admin menandatangani transaksi via Wallet EIP-6963 menuju jaringan EVM (Anvil lokal `31337` atau Ethereum Sepolia `11155111`) tanpa server perantara.
+
+```mermaid
+C4Context
+    title System Context - CertiProof DApp
+    Person(verifier, "Verifikator Publik", "Memeriksa keabsahan sertifikat via file/ID/QR tanpa Wallet")
+    Person(issuer, "Authorized Issuer", "Menerbitkan dan mencabut sertifikat miliknya")
+    Person(admin, "Super Admin (Owner)", "Mengelola Issuer, transfer ownership 2-tahap, upgrade UUPS")
+    System(certiproof, "CertiProof DApp", "SPA client-side hashing + Gateway + UUPS Registry")
+    System_Ext(wallet, "Browser Wallet (EIP-6963)", "Menandatangani transaksi tulis on-chain")
+    System_Ext(rpc, "EVM JSON-RPC Node", "Anvil (31337) / Ethereum Sepolia (11155111)")
+    System_Ext(explorer, "Block Explorer", "Verifikasi independen transaksi on-chain")
+
+    Rel(verifier, certiproof, "Unggah file / scan QR", "HTTPS / Local Browser")
+    Rel(issuer, certiproof, "Kelola sertifikat", "HTTPS")
+    Rel(admin, certiproof, "Kelola peran & audit", "HTTPS")
+    Rel(certiproof, wallet, "Minta tanda tangan TX", "EIP-6963 / EIP-1193")
+    Rel(certiproof, rpc, "Baca state/logs & kirim TX", "JSON-RPC / HTTPS")
+    Rel(verifier, explorer, "Inspeksi bukti TX", "HTTPS")
 ```
 
-**Anchor Entry Points:**
-- Kontrak & ABI inti: `contracts/src/interfaces/ICertificateRegistry.sol`, `contracts/src/CertificateRegistry.sol`, `contracts/foundry.toml`
-- Deployment UUPS: `contracts/script/Deploy.s.sol`, `contracts/script/Upgrade.s.sol`
-- Aplikasi Web & Routing: `web/vite.config.ts`, `web/src/router.tsx`, `web/src/routes/__root.tsx`
-- Fitur & Domain: `web/src/features/verify/`, `web/src/features/issuer/`, `web/src/features/admin/`
-- Adapter & Hasher: `web/src/lib/gateway/ports.ts`, `web/src/lib/gateway/queryKeys.ts`, `web/src/lib/gateway/errors.ts`, `web/src/lib/hasher/`
+## 3. Building Block View & Repository Codemap
+*(arc42 §5 / C4 Level 2 + @matklad)*
 
-## 3. Module Boundaries & Dependency Rules
+### 3.1 Runtime Containers
+```mermaid
+C4Container
+    title Container Diagram - CertiProof DApp
+    Person(user, "Pengguna / Verifikator / Issuer", "Akses via browser")
+    Container(spa, "CertiProof Web SPA", "TanStack Start + React 19 + Vite 8", "UI Dual-Shell, validasi search, QR lokal, state query")
+    Container(hasher, "Document Hasher Module", "Web Crypto API", "Validasi PDF/PNG/JPG <= 10 MB & digest SHA-256 lokal")
+    Container(gateway, "Blockchain Gateway Adapter", "Viem v2 + Wagmi v2", "Public Read Client, Wallet Write Client, chunked getLogs, error mapper")
+    Container(proxy, "ERC1967Proxy", "Solidity / OpenZeppelin 5.7", "Alamat permanen & storage ERC-7201")
+    Container(impl, "CertificateRegistry V1/V2", "Solidity 0.8.28 UUPS", "Logika bisnis, RBAC Owner/Issuer, status state machine")
 
-### 3.1 PRD-to-Module Map
-Pemetaan 4 modul utama dari [PRD.md](./PRD.md#arsitektur-modul-utama-deep-modules) ke direktori dan batas tanggung jawab:
+    Rel(user, spa, "Interaksi UI", "Browser DOM")
+    Rel(spa, hasher, "Hitung hash file", "In-memory File API")
+    Rel(spa, gateway, "Panggil port & queryOptions", "TypeScript API")
+    Rel(gateway, proxy, "Call / Send TX (ABI ICertificateRegistry)", "JSON-RPC")
+    Rel(proxy, impl, "Mendelegasikan eksekusi", "delegatecall")
+```
+
+### 3.2 Physical Repository Map (@matklad)
+```text
+certiproof-dapp/
+├── .agents/          # Workspace AI skills (clean-code, solidity-*, frontend-*, shadcn-ui, react-vite, tanstack-query)
+├── contracts/        # Workspace Foundry: src/ (kontrak UUPS), script/ (Deploy/Upgrade), test/ (*.t.sol), lib/ (submodules)
+├── web/              # Workspace TanStack Start SPA: src/ (routes, features, components, lib/{hasher,gateway}), scripts/, tests/
+├── PRD.md            # Single Source of Truth aturan bisnis, user stories, skema on-chain, NFR & state machine
+├── ARCHITECTURE.md   # Dokumen arsitektur teknis makro ini (§1–§7)
+├── DESIGN.md         # Sistem desain YAML tokens, tema editorial, komponen & wireframe (§1–§9)
+├── TASK.md           # Checklist eksekusi bertahap (Phase 1–7, T001–T036)
+├── AGENTS.md         # Gerbang orkestrasi agen (§1–§4) & PROMPT.md sebagai wrapper eksekusi
+└── .env.example      # Template nama environment variables (tanpa rahasia)
+```
+
+- **Anchor Symbols & Entry Points:**
+  - Kontrak & ABI inti: `ICertificateRegistry`, `CertificateRegistryBase`, `CertificateRegistry`, `CertificateRegistryV2`, `contracts/foundry.toml`, `Deploy.s.sol`, `Upgrade.s.sol`
+  - Web Entry & Routing: `web/vite.config.ts`, `web/src/router.tsx`, `web/src/routes/__root.tsx`, `web/src/styles.css`
+  - Domain & Boundary Core: `web/src/lib/{hasher,format}/`, `web/src/lib/gateway/{ports,queryKeys,errors,public,wallet,useRoleStatus}`, `WalletGuard`, `CertificateHistoryView`, `RevokeCertificateDialog`
+  - Domain Features: `web/src/features/verify/` (`VerificationWorkbench`), `web/src/features/issuer/` (`IssueCertificateForm`, `IssuerHistoryTable`), `web/src/features/admin/` (`AdminWorkspace`, `ManageIssuersPanel`, `OwnershipTransferPanel`, `AdminAuditTable`)
+
+## 4. Module Boundaries & Dependency Invariants
+*(@matklad)*
+
+- **PRD-to-Module Map:** Pemetaan 4 modul utama [PRD.md](./PRD.md#arsitektur-modul-utama-deep-modules) ke modul kode:
 
 | Modul PRD | Lokasi Paket / Direktori | Tanggung Jawab Batas |
 | :--- | :--- | :--- |
@@ -82,19 +105,24 @@ Pemetaan 4 modul utama dari [PRD.md](./PRD.md#arsitektur-modul-utama-deep-module
 | **Blockchain Gateway Adapter** | `web/src/lib/gateway/` | Port/DTO domain (`ports.ts`), Query Key factory (`queryKeys.ts`), isolasi Wagmi/Viem, pemisahan Public Read Client vs Wallet Write Client, deteksi/pindah chain (`31337`/`11155111`), chunked `getLogs`, ABI Proxy, pemetaan error TX/RPC. |
 | **Verification & Issuer Portal UI** | `web/src/routes/`, `web/src/features/`, `web/src/components/` | Route entry & code-splitting (`routes/`), orkestrasi fitur per domain (`features/{verify,issuer,admin}/`), komponen UI reusable (`components/`), generasi QR Code lokal (`qrcode.react`). |
 
-### 3.2 Dependency Direction & Forbidden Imports
-Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang antar-fitur):
-`routes/` → `features/{verify,issuer,admin}/` → `components/` & `lib/{gateway,hasher}/`
+- **Allowed Dependency Direction:**
+  `routes/` → `features/{verify,issuer,admin}/` → `components/` & `lib/{gateway,hasher,format}/` *(asiklik, tanpa impor melompat atau membalik arah ke UI)*.
 
-1. **UI & Features (`web/src/routes/`, `web/src/features/`, `web/src/components/`)** DILARANG mengimpor `viem`/`wagmi` mentah, ABI mentah, atau memanggil JSON-RPC langsung — seluruh interaksi on-chain WAJIB melewati port/hooks `web/src/lib/gateway/` (*Dependency Inversion*). Seluruh error transport/revert/wallet (mis. user rejection `4001`, wrong chain, insufficient gas) wajib dinormalisasi di `web/src/lib/gateway/errors.ts` menjadi **typed domain error** sebelum mencapai `features/`.
-2. **Isolasi Antar-Fitur (`web/src/features/*`)** DILARANG saling mengimpor langsung antar folder fitur (`verify`, `issuer`, `admin`); komponen bersama wajib ditempatkan di `web/src/components/`.
-3. **Client-Side Document Hasher (`web/src/lib/hasher/`)** DILARANG mengimpor `react`, `wagmi`, `viem`, atau melakukan panggilan jaringan/upload eksternal — modul harus murni berbasis Web Browser API (`File`, `ArrayBuffer`, `crypto.subtle`).
-4. **TanStack Start Server Boundary (`web/src/`)** DILARANG menggunakan `createServerFn`, `createServerOnlyFn`, API routes, atau penyimpanan database/backend terpusat — seluruh logika web berjalan di client SPA (`spa: { enabled: true }`).
-5. **Kontrak (`contracts/src/`)** DILARANG memiliki dependensi off-chain atau pola konstruksi proxy manual di luar OpenZeppelin Contracts Upgradeable `5.x` (`Initializable`, `Ownable2StepUpgradeable`, `UUPSUpgradeable`).
+- **Forbidden Imports & Anti-Patterns ("Never X; Use Y"):**
+  1. **UI & Features (`web/src/routes/`, `web/src/features/`, `web/src/components/`)** dilarang mengimpor `viem`/`wagmi` mentah, ABI mentah (`lib/gateway/abi/`), atau JSON-RPC langsung — gunakan port/hooks `@/lib/gateway/`.
+  2. **Public Verify (`web/src/features/verify/`, `/`, `/verify`)** dilarang mengimpor `@/lib/gateway`, `@/lib/gateway/wallet`, atau `GatewayWalletProvider` — wajib memakai `@/lib/gateway/public` agar tetap *zero-wallet*.
+  3. **Isolasi Antar-Fitur (`web/src/features/*`)** dilarang saling mengimpor antar folder (`verify`, `issuer`, `admin`); komponen bersama wajib ditempatkan di `web/src/components/`.
+  4. **Client-Side Hasher (`web/src/lib/hasher/`)** dilarang mengimpor `react`, `wagmi`, `viem`, `@tanstack/*`, atau melakukan panggilan jaringan/upload — wajib murni Web Browser API (`File`, `ArrayBuffer`, `crypto.subtle`).
+  5. **TanStack Start Server Boundary (`web/src/`)** dilarang memakai `createServerFn`, `createServerOnlyFn`, API routes, atau database server; **Kontrak (`contracts/src/`)** dilarang memakai pola proxy manual di luar OpenZeppelin Upgradeable `5.x`.
 
-## 4. Core Data Flow & Macro Interfaces
+- **Mechanical Enforcement:**
+  - `web/biome.json` (`linter.rules.style.noRestrictedImports` + `overrides` per `routes/**`, `components/**`, `features/verify/**`, `features/issuer/**`, `features/admin/**`, `lib/hasher/**`).
+  - Gate grep statis di DoD: `grep -rnE "createServerFn|from ['\"](viem|wagmi)|lib/gateway/abi" web/src/routes web/src/features web/src/components`.
 
-### 4.1 Topologi UUPS Proxy & ABI Boundary
+## 5. Runtime View: Core Data Flows & State Ownership
+*(arc42 §6)*
+
+- **Topologi UUPS Proxy & ABI Sync Boundary:**
 ```text
 [Web Gateway Adapter] ──(calls ABI ICertificateRegistry)──▶ [ERC1967Proxy (Alamat Permanen & Storage)]
                                                                         │
@@ -102,29 +130,26 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
                                                                         ▼
                                                      [CertificateRegistry Implementation (V1 / V2)]
 ```
-- Seluruh interaksi `web/src/lib/gateway/` selalu menargetkan **alamat `ERC1967Proxy`** (`VITE_CONTRACT_ADDRESS`), bukan alamat kontrak implementasi.
-- **ABI Sync Pipeline (Single Source of Truth):** Kompilasi Foundry (`forge build` → `contracts/out/CertificateRegistry.sol/CertificateRegistry.json`) disinkronkan ke `web/src/lib/gateway/abi/` melalui skrip ringan `bun run sync:abi` sebagai konstanta TypeScript `as const` (dilarang menyalin atau mengedit ABI secara manual), mencakup interface administrasi (`initialize`, `grantIssuer`, `revokeIssuer`, `isIssuer`, `transferOwnership`, `acceptOwnership`, `upgradeToAndCall`) dan siklus hidup sertifikat (`issueCertificate`, `revokeCertificate`, `verifyByHash`, `verifyById`, `totalCertificates`).
+  Seluruh interaksi `web/src/lib/gateway/` menargetkan alamat `ERC1967Proxy` (`VITE_CONTRACT_ADDRESS`). Artefak kompilasi `contracts/out/CertificateRegistry.sol/CertificateRegistry.json` disinkronkan ke `web/src/lib/gateway/abi/` via `bun run --cwd web sync:abi` sebagai konstanta TypeScript `as const` (dilarang edit manual).
 
-### 4.2 Primary Read, Write & Event Flows
-1. **Verifikasi Publik (Public Read Flow — Zero Wallet):**
-   - *Via File:* `UI` → `Hasher` (validasi format/ukuran → `crypto.subtle.digest('SHA-256')` → `bytes32`) → `Gateway Public Read Client` (`viem` HTTP RPC) → `verifyByHash(hash)` pada `ERC1967Proxy` → `UI` tampilkan status (`VALID | REVOKED | EXPIRED | NOT_FOUND`) + kecocokan hash.
-   - *Via ID / QR Code:* Kamera ponsel memindai QR → membuka URL `/verify?id=<certificateId>` (divalidasi runtime via `validateSearch` TanStack Router) → `Gateway Public Read Client` memanggil `verifyById(id)` → `UI` tampilkan status & metadata on-chain (menegaskan verifikasi ID ≠ verifikasi integritas file biner).
-   - *Efisiensi 1-RPC + TX Proof On-Demand:* Verifikasi awal cukup 1 panggilan kontrak; pemindaian chunked `getLogs` (`CertificateIssued`/`CertificateRevoked`) hanya dijalankan jika pengguna memicu `Cari Bukti TX`.
-2. **Penerbitan & Pencabutan (Wallet Write Flow):**
-   - `UI` memicu koneksi Wallet EIP-6963 (`wagmi`) → `Gateway` memvalidasi `chainId` (`31337` atau `11155111`) + status peran (`isIssuer` / `owner`).
-   - Sebelum menandatangani penerbitan, `Gateway` menjalankan pra-cek `verifyByHash` untuk mencegah TX duplikat, lalu mengirim write TX (`issueCertificate` / `revokeCertificate` / `grantIssuer` / `revokeIssuer` / `transferOwnership` / `acceptOwnership`) melalui `Wallet Write Client` menuju `ERC1967Proxy`.
-3. **Riwayat Issuer & Sertifikat (Chunked Event Log & Batching Strategy):**
-   - Tanpa server indexer dan tanpa polling berkala: `Gateway` hanya memanggil `getLogs` saat halaman riwayat/audit dibuka atau user memicu refresh.
-   - Kueri `getLogs` memfilter alamat `ERC1967Proxy` + event terindeks (`IssuerGranted`, `IssuerRevoked`, `CertificateIssued`, `CertificateRevoked`, `Upgraded`) dimulai dari `VITE_DEPLOY_BLOCK` hingga `latest` dalam **batch rentang blok tetap (5.000–10.000 blok per request)** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
-   - Pembacaan status terkini untuk banyak `certificateId` hasil log di-batch untuk mencegah N+1 RPC waterfall: memakai **Viem `multicall` (`Multicall3`) pada Ethereum Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` pada Anvil lokal (`31337`)**, dengan **`AbortSignal` (`signal`)** untuk pembatalan query saat navigasi/refetch.
-4. **Route-Based Code Splitting, Vite 8 Chunking & Performance Boundary:**
-   - Plugin order `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` wajib didaftarkan sebelum `viteReact()` (`@vitejs/plugin-react`), disertai `tailwindcss()` dan `resolve: { tsconfigPaths: true }`.
-   - Rute publik (`/`, `/verify`) hanya mengimpor `@/lib/gateway/public` (zero Wallet/`wagmi`/Admin dependencies); rute `/issuer` & `/admin` (dibungkus `GatewayWalletProvider`) dipisah lewat TanStack Router lazy routes (`createLazyFileRoute` / `.lazy.tsx`; `__root.tsx` tidak di-split), sedangkan komponen berat (`qrcode.react`, panel wallet) dimuat lewat `React.lazy()` + `Suspense` boundary.
-   - Vite 8 Rolldown output grouping (`build.rolldownOptions.output.codeSplitting.groups`): isolasi vendor chunk `react-vendor` & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`, dan content-hashed assets di atas SPA shell `/_shell.html`.
-   - Target Core Web Vitals SPA: `LCP <= 2.5s`, `INP <= 100ms`, `CLS <= 0.1`.
+- **Critical Flows (Read / Write / Event / Chunking):**
+  1. **Verifikasi Publik (Public Read Flow — Zero Wallet):**
+     - *Via File:* `UI` → `Hasher` (`crypto.subtle.digest('SHA-256')` → `bytes32`) → `Gateway Public Read Client` → `verifyByHash(hash)` pada `ERC1967Proxy` → `UI` tampilkan status (`VALID | REVOKED | EXPIRED | NOT_FOUND`) + kecocokan hash.
+     - *Via ID / QR:* Scan QR → `/verify?id=<certificateId>` (divalidasi runtime `validateSearch`) → `verifyById(id)` tanpa Wallet → `UI` tegaskan verifikasi ID ≠ verifikasi integritas file biner.
+     - *Efisiensi 1-RPC + TX Proof On-Demand:* Verifikasi awal hanya 1 panggilan kontrak; scan chunked `getLogs` (`CertificateIssued`/`CertificateRevoked`) hanya jalan jika user klik `Cari Bukti TX`.
+  2. **Penerbitan & Pencabutan (Wallet Write Flow):**
+     - `UI` koneksi EIP-6963 (`wagmi`) → `Gateway` validasi `chainId` (`31337`/`11155111`) & status peran (`isIssuer`/`owner`) → pra-cek `verifyByHash` sebelum tanda tangan penerbitan → kirim write TX (`issueCertificate`, `revokeCertificate`, `grantIssuer`, `revokeIssuer`, `transferOwnership`, `acceptOwnership`) via `Wallet Write Client` ke `ERC1967Proxy`.
+  3. **Riwayat Issuer & Audit (Chunked Event Log & Batching):**
+     - Tanpa indexer server dan tanpa polling berkala: `getLogs` hanya dipanggil saat halaman riwayat/audit dibuka atau refresh manual.
+     - Filter alamat `ERC1967Proxy` + event terindeks dari `VITE_DEPLOY_BLOCK` hingga `latest` dalam **batch 5.000–10.000 blok** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
+     - Status terkini banyak `certificateId` di-batch via **Viem `multicall` (`Multicall3`) di Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` di Anvil (`31337`)**, memakai **`AbortSignal`** untuk pembatalan saat navigasi.
+  4. **Route Code Splitting & Vite 8 Performance Boundary:**
+     - Urutan plugin `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` → `viteReact()` → `tailwindcss()`, disertai `resolve: { tsconfigPaths: true }`.
+     - Rute `/`, `/verify` hanya memuat `@/lib/gateway/public`; `/issuer` & `/admin` dipisah lewat `createLazyFileRoute` (`.lazy.tsx`, `__root.tsx` tidak di-split) dan dibungkus `GatewayWalletProvider`; komponen berat (`qrcode.react`, panel wallet) dimuat via `React.lazy()` + `Suspense`.
+     - `build.rolldownOptions.output.codeSplitting.groups` memisahkan chunk `react-vendor` & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`.
 
-### 4.3 State Ownership, Query Key & Cache Boundary
-- **Klasifikasi Kepemilikan State (4-Layer):**
+- **State, Cache & Persistence Boundaries:**
+  - **Authoritative Store & 4-Layer State Ownership:**
 
 | Jenis State | Pemilik / Mekanisme | Ruang Lingkup |
 | :--- | :--- | :--- |
@@ -133,47 +158,46 @@ Arah dependensi wajib satu arah (tanpa *circular import* dan tanpa import silang
 | **Shared Connection State** | Wagmi Provider (`useAccount`, `useChainId`) | Wallet address terhubung & network aktif |
 | **Local / Form UI State** | Lokal komponen (`useState`) & `localStorage` | File terpilih, progress hashing lokal, form metadata, konfirmasi privasi, preferensi tema (`dark`/`light`) |
 
-- **Query Key Factory (`web/src/lib/gateway/queryKeys.ts`):**
-  Seluruh key tersentralisasi dengan hierarki `['certiproof', chainId, proxyAddress, connectedAddress?, entity, ...params]`. Nilai `BigInt` (`certificateId`, `blockNumber`) WAJIB dikonversi ke `string` agar JSON-serializable, dan pergantian wallet atau chain otomatis mengisolasi cache tanpa kebocoran data lintas akun/jaringan.
-- **Cache Volatility Tiers, Retry & Error Boundary Policy:**
-  - *Tiered `staleTime`* (`gcTime` default `5 menit`, `refetchOnWindowFocus: false`, `refetchInterval: false`):
-    - `verify` (`verifyById` / `verifyByHash`): `staleTime` ~30 detik.
-    - `role` (`owner` / `isIssuer`, terikat `connectedAddress`): `staleTime` ~60 detik.
-    - `logs` (riwayat `getLogs` & batch status): `staleTime` ~2 menit, diperbarui lewat `invalidateQueries` saat mutasi selesai.
-  - Retry selektif: non-retry untuk penolakan tanda tangan Wallet atau contract revert; retry terbatas hanya untuk gangguan RPC sementara.
-  - Mutasi tulis sukses (`issueCertificate`, `revokeCertificate`, `grantIssuer`, `revokeIssuer`, `acceptOwnership`) WAJIB memicu `invalidateQueries` terarah setelah receipt on-chain terkonfirmasi.
-  - Error koneksi/query ditangani di boundary route dengan `useQueryErrorResetBoundary`.
+  - **Cache / Derived State (`web/src/lib/gateway/queryKeys.ts`):**
+    - Hierarki key: `['certiproof', chainId, proxyAddress, connectedAddress?, entity, ...params]` (nilai `BigInt` wajib dikonversi ke `string` agar JSON-serializable, mencegah kebocoran cache lintas akun/chain).
+    - Tiered `staleTime` (`gcTime` default `5 menit`, `refetchOnWindowFocus: false`, `refetchInterval: false`): `verify` (~30 detik), `role` (~60 detik, terikat `connectedAddress`), `logs` (~2 menit).
+    - Mutasi tulis sukses wajib memicu `invalidateQueries` terarah setelah receipt on-chain terkonfirmasi.
+  - **Failure & Retry Boundary:**
+    - Non-retry untuk penolakan tanda tangan Wallet (`4001`) atau contract revert; retry terbatas hanya untuk gangguan RPC sementara.
+    - Error query di-reset melalui `useQueryErrorResetBoundary` di level boundary route.
 
-## 5. Key Invariants & Environment Separation
+## 6. Deployment View & Environment Policy
+*(arc42 §7)*
 
-### 5.1 Security, Access & Storage Invariants
-- **Zero Server & Zero File Upload:** File dokumen asli tidak pernah meninggalkan browser pengguna; tidak ada server backend, database off-chain, atau layanan storage eksternal.
-- **Zero Client Secrets:** Tidak ada private key, seed phrase, atau signer admin di kode sumber, repositori, atau variabel `VITE_*`. Seluruh transaksi tulis ditandatangani eksplisit oleh Wallet pengguna (web) atau Foundry Keystore `--account` (skrip CLI deployment/upgrade).
-- **On-Chain Enforcement:** Penyembunyian menu UI hanyalah kenyamanan UX; seluruh kontrol akses (`onlyOwner`, `onlyAuthorizedIssuer`, pemisahan `Owner` vs `Issuer`, kepemilikan sertifikat saat pencabutan) wajib ditegakkan di Smart Contract.
-- **UUPS Safety Invariants:**
-  - Constructor kontrak implementasi WAJIB memanggil `_disableInitializers()`.
-  - `initialize(address initialOwner)` memakai modifier `initializer` dan hanya dijalankan atomik saat deployment Proxy via `Upgrades.deployUUPSProxy(...)`.
-  - `_authorizeUpgrade(address newImplementation)` wajib memakai `onlyOwner`, dan `renounceOwnership()` dinonaktifkan (`OwnershipRenunciationDisabled`).
-  - State V1 memakai ERC-7201 namespaced storage (`erc7201:certiproof.storage.CertificateRegistry`); seluruh upgrade ke V2 wajib mempertahankannya dan melewati validasi storage layout (`@custom:oz-upgrades-from` + `Upgrades.upgradeProxy` dengan `--ffi`).
-- **Fail-Fast & 4-State UI Contract:**
-  - Validasi env `VITE_*` (lazy fail-fast saat akses pertama `getGatewayConfig()` / `getWagmiConfig()`, agar build/prerender rute publik tanpa env wallet tetap aman), kecocokan `chainId`, validasi file di `hasher/`, serta pra-cek `verifyByHash` gagal cepat di boundary awal sebelum operasi mahal atau penandatanganan TX.
-  - Setiap alur data antarmuka memodelkan 4 state eksplisit (`loading`, `empty`, `error`, `success`) dengan pemisahan tegas antara proses *hashing lokal*, *RPC read*, dan *wallet TX confirmation*.
-- **Boundary Input & Status Delegation:**
-  - Seluruh aturan batas panjang metadata on-chain, batas tipe/ukuran file klien, privasi data publik, serta prioritas evaluasi status kontrak mengikuti satu sumber kebenaran di [PRD.md](./PRD.md#skema-data-on-chain--kontrak-interaksi) dan [PRD.md](./PRD.md#2-logika-state-machine--evaluasi-status-verifikasi).
-
-### 5.2 Environment Separation & Config Policy
+- **Runtime Topology:** Bundel SPA statis (`web/dist/` dengan SPA shell `/_shell.html` dan content-hashed assets) berjalan sepenuhnya di browser klien, berkomunikasi langsung via JSON-RPC ke node EVM target (`Anvil` lokal atau RPC publik Sepolia yang dibatasi domain). Kontrak dideploy ke EVM sebagai `ERC1967Proxy` + kontrak implementasi.
+- **Environment Parity:**
 
 | Lingkungan | Target Chain (`chainId`) | Kontrak Target | Signing Method CLI | Konfigurasi Web (`VITE_*`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Local Simulation** | Anvil (`31337`) | Local `ERC1967Proxy` | Anvil local test account / Keystore | `VITE_CHAIN_ID=31337`, `VITE_RPC_URL=http://127.0.0.1:8545`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK` |
 | **Staging / Demo** | Ethereum Sepolia (`11155111`) | Sepolia `ERC1967Proxy` | Foundry Keystore (`--account`) | `VITE_CHAIN_ID=11155111`, `VITE_RPC_URL` (domain-restricted public RPC), `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL` |
 
-- **Environment Variable Policy:**
-  - `web/` hanya membaca variabel berawalan `VITE_` (`VITE_CHAIN_ID`, `VITE_RPC_URL`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL`, `VITE_LOG_CHUNK_SIZE`) via `import.meta.env` dengan kontrak tipe di `web/src/vite-env.d.ts` (`ImportMetaEnv`). Variabel sensitif tanpa `VITE_` tidak boleh diakses maupun dibundel di browser.
-  - `contracts/` menggunakan variabel deployment lokal (`RPC_URL`, `PROXY_ADDRESS`, serta opsional `INITIAL_OWNER` dan `ETHERSCAN_API_KEY` untuk verifikasi terpisah, plus `--account <KEYSTORE_NAME>`) yang tidak pernah dikomit ke Git.
-  - `.env` wajib terdaftar di `.gitignore`; `.env.example` di root hanya memuat placeholder nama variabel tanpa nilai sensitif.
+- **Configuration & Secrets Policy:**
+  - `web/` melakukan validasi env `VITE_*` secara *lazy fail-fast* saat akses pertama `getGatewayConfig()` / `getWagmiConfig()` (agar prerender/rute publik tanpa env wallet tetap aman), dengan tipe `ImportMetaEnv` di `web/src/vite-env.d.ts` (`VITE_CHAIN_ID`, `VITE_RPC_URL`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL`, `VITE_LOG_CHUNK_SIZE`).
+  - `contracts/` memakai `RPC_URL`, `PROXY_ADDRESS`, serta opsional `INITIAL_OWNER` dan `ETHERSCAN_API_KEY`, plus `--account <KEYSTORE_NAME>` untuk signing.
+  - `.env` wajib berada di `.gitignore`; `.env.example` hanya memuat nama variabel tanpa nilai rahasia atau private key.
 
-### 5.3 Testing Layer Map (Macro Boundary)
+## 7. Crosscutting Concepts
+*(arc42 §8 / @matklad)*
+
+- **Auth & Trust Boundaries:**
+  - Nol rahasia klien (tidak ada private key/seed phrase di kode maupun `VITE_*`) dan nol unggah file dokumen.
+  - Kontrol akses di UI hanyalah UX guard; otorisasi sebenarnya ditegakkan on-chain (`onlyOwner`, `onlyAuthorizedIssuer`, pemisahan `Owner` vs `Issuer`, validasi penerbit asli pada pencabutan oleh Issuer).
+- **Error Handling & Propagation:**
+  - Seluruh error transport RPC, revert kontrak, dan penolakan Wallet dinormalisasi di `web/src/lib/gateway/errors.ts` menjadi typed domain errors sebelum mencapai `features/`.
+  - Setiap alur UI memodelkan 4 state eksplisit (`loading`, `empty`, `error`, `success`) dengan pemisahan tegas antara *hashing lokal*, *RPC read*, dan *wallet TX confirmation*.
+- **Observability & Logging:**
+  - Jejak audit permanen bersumber dari event terindeks on-chain (`IssuerGranted`, `IssuerRevoked`, `CertificateIssued`, `CertificateRevoked`, `OwnershipTransferStarted`, `OwnershipTransferred`, `Upgraded`).
+  - Log diagnostik klien/CLI dilarang keras mencatat private key, seed phrase, API key Etherscan/RPC sensitif, atau data PII di luar metadata sertifikat yang disetujui publik.
+- **Validation, UUPS & Testing Invariants:**
+  - **UUPS Safety:** Constructor kontrak implementasi wajib memanggil `_disableInitializers()`, `initialize(initialOwner)` memakai `initializer` atomik saat deploy Proxy, `_authorizeUpgrade` dibatasi `onlyOwner`, `renounceOwnership()` dinonaktifkan (`OwnershipRenunciationDisabled`), dan storage ERC-7201 (`erc7201:certiproof.storage.CertificateRegistry`) wajib terjaga + lolos `Upgrades.upgradeProxy` (`--ffi`).
+  - **Input & Status Delegation:** Batas ukuran/format file, panjang metadata on-chain, privasi publikasi, dan prioritas status (`NOT_FOUND` / `REVOKED` / `EXPIRED` / `VALID`) mengikuti single source of truth [PRD.md](./PRD.md#skema-data-on-chain--kontrak-interaksi) & [PRD.md](./PRD.md#2-logika-state-machine--evaluasi-status-verifikasi).
+  - **Testing Layer Map:**
 
 | Layer | Toolchain | Cakupan Batas |
 | :--- | :--- | :--- |

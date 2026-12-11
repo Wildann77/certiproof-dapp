@@ -1,14 +1,15 @@
 # AGENTS.md
 
 ## §1 Project Context & Commands
-**CertiProof DApp** adalah aplikasi verifikasi sertifikat digital terdesentralisasi berbasis EVM Testnet dengan hash SHA-256 lokal di browser (tanpa unggah file & tanpa backend server) serta Smart Contract UUPS Proxy. Tech stack terkunci: **Foundry + Solidity `^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`) + OpenZeppelin Upgradeable `5.x`** (`contracts/`) dan **Bun + TanStack Start SPA + Vite 8 + React 19 + Tailwind CSS v4 + shadcn/ui + Viem/Wagmi v2 + TanStack Query** (`web/`).
+**CertiProof DApp** adalah aplikasi verifikasi sertifikat digital terdesentralisasi berbasis EVM Testnet dengan hash SHA-256 lokal di browser (tanpa unggah file & tanpa backend server) serta Smart Contract UUPS Proxy (`contracts/` Foundry + Solidity `^0.8.28`, `web/` Bun + TanStack Start SPA + Vite 8 + React 19 + Tailwind v4 + shadcn/ui + Viem/Wagmi v2).
 
 - **Install:** `cd contracts && forge install` | `bun install --cwd web`
 - **Dev:** `anvil` *(terminal lokal)* | `bun run --cwd web dev`
 - **Build / Typecheck:** `cd contracts && forge build` | `bun run --cwd web sync:abi && bun run --cwd web build && cd web && bunx tsc --noEmit`
 - **Lint / Format:** `cd contracts && forge fmt --check` | `cd web && bunx biome check .`
-- **Boundary Check:** Cek batas impor `ARCHITECTURE.md §3.2` via aturan Biome / `grep -rnE` (larangan `createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
-- **Test (Unit / Integration / E2E):** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
+- **Boundary Check:** Cek batas impor `ARCHITECTURE.md §4` via Biome `noRestrictedImports` & `grep -rnE` (larangan `createServerFn`, `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, atau impor silang antar `features/*`) | `cd contracts && slither .` *(opsional)*
+- **Targeted Test:** `cd contracts && forge test --match-path <path> --ffi` | `cd web && bunx vitest run <path>`
+- **Full Test Suite:** `cd contracts && forge test --ffi` | `cd web && bunx vitest run` | `cd web && bunx playwright test`
 
 ## §2 Guardrails (Always / Ask First / Never)
 - **Always:**
@@ -22,8 +23,8 @@
   - Menjalankan transaksi tulis ke jaringan publik (`forge script --broadcast`, `cast send`).
 - **Never:**
   - Menulis private key, seed phrase, atau kredensial sensitif secara hardcoded di kode atau `.env.example`.
-  - Mengedit manual file ABI hasil generate (`web/src/lib/gateway/abi/`) atau `web/src/routeTree.gen.ts`.
-  - Melanggar batas arsitektur `ARCHITECTURE.md §3.2` (memakai `createServerFn`/backend DB, mengimpor `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`, atau mengunggah file dokumen ke server eksternal).
+  - Mengedit manual file hasil generate atau lockfile/artefak terproteksi (`web/src/lib/gateway/abi/`, `web/src/routeTree.gen.ts`, `contracts/foundry.lock`, `web/bun.lock`, `contracts/out/`, `web/dist/`).
+  - Melanggar batas arsitektur `ARCHITECTURE.md §4` (memakai `createServerFn`/backend DB, mengimpor `viem`/`wagmi`/ABI mentah di `routes/`/`features/`/`components/`, impor silang antar `features/*`, atau mengunggah file dokumen ke server eksternal).
 
 ## §3 Workspace & Companion Skills
 Baca skill terkait di `.agents/skills/` sebelum implementasi atau review:
@@ -49,6 +50,6 @@ Baca skill terkait di `.agents/skills/` sebelum implementasi atau review:
 | Kebutuhan Konteks | Dokumen Sumber | Seksi Spesifik |
 | :--- | :--- | :--- |
 | Aturan bisnis, user stories, edge cases, NFR, state machine | [PRD.md](./PRD.md) | `User Stories`, `Implementation Decisions`, `Testing Decisions`, `Logic Aplikasi` |
-| Stack terkunci, peta folder, batas modul, alur UUPS/Gateway, invariants | [ARCHITECTURE.md](./ARCHITECTURE.md) | `§1`–`§5` |
+| Stack terkunci, C4, batas modul, runtime, env & invariants | [ARCHITECTURE.md](./ARCHITECTURE.md) | `§1`–`§7` |
 | Token warna/tipografi (YAML), komponen UI, dual-shell, state visual, breakpoints | [DESIGN.md](./DESIGN.md) | `YAML Tokens` & `§1`–`§9` |
 | Roadmap fase, checklist ID (`T001`–`T036`), scope file, verifikasi per-task | [TASK.md](./TASK.md) | `Phase 1`–`Phase 7` |
