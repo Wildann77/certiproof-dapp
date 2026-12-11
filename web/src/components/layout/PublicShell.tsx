@@ -31,12 +31,12 @@ export function PublicShell({
 }: PublicShellProps) {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-40 h-16 border-b border-border bg-canvas text-ink">
-        <div className="mx-auto flex h-full max-w-[1200px] items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-8">
+      <header className="sticky top-0 z-40 min-h-16 border-b border-border bg-canvas text-ink">
+        <div className="mx-auto flex min-h-16 max-w-[1200px] flex-wrap items-center justify-between gap-3 px-4 py-2 sm:gap-4 sm:px-6">
+          <div className="flex items-center gap-5 lg:gap-8">
             <BrandMark href="/" />
 
-            <nav aria-label="Seksi halaman" className="hidden items-center gap-6 md:flex">
+            <nav aria-label="Seksi halaman" className="hidden items-center gap-4 md:flex lg:gap-6">
               {PUBLIC_NAV_LINKS.map((item) => (
                 <a
                   key={item.href}
@@ -59,9 +59,11 @@ export function PublicShell({
 
             <ThemeToggle />
 
-            <Button asChild variant="outline" size="default">
+            <Button asChild variant="outline" size="default" className="px-3.5 lg:px-5">
               <a href={portalHref}>
-                <span>Portal Issuer / Admin</span>
+                <span>
+                  Portal <span className="hidden lg:inline">Issuer / Admin</span>
+                </span>
                 <ArrowUpRight className="size-4 text-accent" aria-hidden="true" />
               </a>
             </Button>

@@ -8,6 +8,7 @@ import {
   History,
   KeyRound,
   Lock,
+  LogOut,
   type LucideIcon,
   Menu,
   ShieldAlert,
@@ -340,9 +341,9 @@ export function PortalShell({
 
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
-      <header className="sticky top-0 z-40 h-16 border-b border-border bg-canvas text-ink">
-        <div className="flex h-full w-full items-center justify-between gap-3 px-4 sm:px-6">
-          <div className="flex items-center gap-2 lg:w-[264px] lg:shrink-0">
+      <header className="sticky top-0 z-40 min-h-16 border-b border-border bg-canvas text-ink">
+        <div className="flex min-h-16 w-full flex-wrap items-center justify-between gap-2 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:px-6">
+          <div className="flex min-w-0 items-center gap-2 lg:w-[264px] lg:shrink-0">
             <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
               <SheetTrigger asChild>
                 <Button
@@ -428,7 +429,8 @@ export function PortalShell({
                 </span>
                 {onDisconnect && (
                   <Button type="button" variant="outline" onClick={onDisconnect}>
-                    Putus Koneksi
+                    <LogOut className="size-4 sm:hidden" aria-hidden="true" />
+                    <span className="sr-only sm:not-sr-only">Putus Koneksi</span>
                   </Button>
                 )}
               </div>
