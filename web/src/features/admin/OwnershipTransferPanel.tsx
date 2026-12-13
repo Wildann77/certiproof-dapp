@@ -97,6 +97,7 @@ export function OwnershipTransferPanel({
     }
   }
 
+  const isPendingOwnerOnly = !roleStatus.isOwner && roleStatus.isPendingOwner
   const transferState = txState?.action === 'transfer' ? txState : null
   const acceptState = txState?.action === 'accept' ? txState : null
 
@@ -418,82 +419,84 @@ export function OwnershipTransferPanel({
         </div>
       )}
 
-      {/* UUPS Contract Upgrade Audit History */}
-      <div data-testid="uups-upgrade-history" className="border-t border-border/80 pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <History className="size-5 text-primary" aria-hidden="true" />
-            <div>
-              <h3 className="text-lg font-medium text-ink">Riwayat Upgrade Kontrak UUPS</h3>
-              <p className="text-xs text-muted-ink">
-                Jejak event <code className="font-mono">Upgraded</code> pada alamat{' '}
-                <code className="font-mono">ERC1967Proxy</code> (read-only audit).
-              </p>
+      {/* UUPS Contract Upgrade Audit History (Active Owner only) */}
+      {!isPendingOwnerOnly && (
+        <div data-testid="uups-upgrade-history" className="border-t border-border/80 pt-8">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <History className="size-5 text-primary" aria-hidden="true" />
+              <div>
+                <h3 className="text-lg font-medium text-ink">Riwayat Upgrade Kontrak UUPS</h3>
+                <p className="text-xs text-muted-ink">
+                  Jejak event <code className="font-mono">Upgraded</code> pada alamat{' '}
+                  <code className="font-mono">ERC1967Proxy</code> (read-only audit).
+                </p>
+              </div>
             </div>
+
+            <Button
+              type="button"
+              variant="outline"
+              disabled={isLoadingUpgrades || isFetchingUpgrades}
+              aria-busy={isFetchingUpgrades}
+              onClick={refetchUpgrades}
+            >
+              <RefreshCw className={cn(isFetchingUpgrades && 'animate-spin')} aria-hidden="true" />
+              <span>{isFetchingUpgrades ? 'Memuat...' : 'Muat Ulang'}</span>
+            </Button>
           </div>
 
-          <Button
-            type="button"
-            variant="outline"
-            disabled={isLoadingUpgrades || isFetchingUpgrades}
-            aria-busy={isFetchingUpgrades}
-            onClick={refetchUpgrades}
-          >
-            <RefreshCw className={cn(isFetchingUpgrades && 'animate-spin')} aria-hidden="true" />
-            <span>{isFetchingUpgrades ? 'Memuat...' : 'Muat Ulang'}</span>
-          </Button>
-        </div>
-
-        <div className="mt-5">
-          {isLoadingUpgrades ? (
-            <div className="flex flex-col gap-2" aria-busy="true">
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : upgradeLogsError ? (
-            <ErrorBanner
-              title="Gagal Membaca Riwayat Upgrade"
-              message={upgradeLogsError.message}
-              code={upgradeLogsError.code}
-              onRetry={refetchUpgrades}
-            />
-          ) : upgradeEvents.length === 0 ? (
-            <p className="rounded-xl border border-dashed border-border bg-surface-soft px-6 py-6 text-center text-sm text-muted-ink">
-              Belum ada event upgrade implementasi tercatat sejak blok deployment awal.
-            </p>
-          ) : (
-            <ul className="flex flex-col gap-2.5">
-              {upgradeEvents.map((ev) => {
-                const txLink = buildExplorerTxUrl(resolvedConfig?.explorerUrl, ev.txHash)
-                return (
-                  <li
-                    key={`${ev.txHash}-${ev.logIndex}`}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-canvas px-4 py-3 text-xs"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <Badge variant="default">Implementasi Baru</Badge>
-                        <code className="break-all font-mono text-ink">{ev.implementation}</code>
+          <div className="mt-5">
+            {isLoadingUpgrades ? (
+              <div className="flex flex-col gap-2" aria-busy="true">
+                <Skeleton className="h-12 w-full" />
+              </div>
+            ) : upgradeLogsError ? (
+              <ErrorBanner
+                title="Gagal Membaca Riwayat Upgrade"
+                message={upgradeLogsError.message}
+                code={upgradeLogsError.code}
+                onRetry={refetchUpgrades}
+              />
+            ) : upgradeEvents.length === 0 ? (
+              <p className="rounded-xl border border-dashed border-border bg-surface-soft px-6 py-6 text-center text-sm text-muted-ink">
+                Belum ada event upgrade implementasi tercatat sejak blok deployment awal.
+              </p>
+            ) : (
+              <ul className="flex flex-col gap-2.5">
+                {upgradeEvents.map((ev) => {
+                  const txLink = buildExplorerTxUrl(resolvedConfig?.explorerUrl, ev.txHash)
+                  return (
+                    <li
+                      key={`${ev.txHash}-${ev.logIndex}`}
+                      className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-canvas px-4 py-3 text-xs"
+                    >
+                      <div className="space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Badge variant="default">Implementasi Baru</Badge>
+                          <code className="break-all font-mono text-ink">{ev.implementation}</code>
+                        </div>
+                        <p className="font-mono text-muted-ink tabular-nums">
+                          Blok #{ev.blockNumber.toString()} · TX {ev.txHash}
+                        </p>
                       </div>
-                      <p className="font-mono text-muted-ink tabular-nums">
-                        Blok #{ev.blockNumber.toString()} · TX {ev.txHash}
-                      </p>
-                    </div>
 
-                    {txLink && (
-                      <Button asChild variant="outline">
-                        <a href={txLink} target="_blank" rel="noopener noreferrer">
-                          <span>Explorer</span>
-                          <ExternalLink aria-hidden="true" />
-                        </a>
-                      </Button>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
-          )}
+                      {txLink && (
+                        <Button asChild variant="outline">
+                          <a href={txLink} target="_blank" rel="noopener noreferrer">
+                            <span>Explorer</span>
+                            <ExternalLink aria-hidden="true" />
+                          </a>
+                        </Button>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            )}
+          </div>
         </div>
-      </div>
+      )}
     </section>
   )
 }
