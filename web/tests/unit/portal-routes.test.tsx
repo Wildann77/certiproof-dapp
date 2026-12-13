@@ -265,10 +265,11 @@ describe('T031 Portal Lazy Routes & Workspace Integration', () => {
         'aria-current',
         'page',
       )
-      expect(screen.getByRole('link', { name: /kelola issuer/i })).toHaveAttribute(
-        'aria-disabled',
-        'true',
-      )
+      expect(screen.queryByRole('link', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /transfer ownership/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: /audit semua sertifikat/i }),
+      ).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('link', { name: /riwayat saya/i }))
       expect(onPortalNavigate).toHaveBeenCalledWith('/issuer?tab=history')
@@ -318,14 +319,20 @@ describe('T031 Portal Lazy Routes & Workspace Integration', () => {
         expect(screen.getByTestId('role-badge')).toHaveTextContent('Calon Owner')
       })
 
-      expect(screen.getByRole('link', { name: /transfer ownership/i })).toHaveAttribute(
+      expect(screen.getByRole('link', { name: /terima ownership/i })).toHaveAttribute(
         'aria-current',
         'page',
       )
-      expect(screen.getByRole('tab', { name: /transfer ownership/i })).toHaveAttribute(
+      expect(screen.queryByRole('link', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: /audit semua sertifikat/i }),
+      ).not.toBeInTheDocument()
+      expect(screen.getByRole('tab', { name: /terima ownership/i })).toHaveAttribute(
         'aria-selected',
         'true',
       )
+      expect(screen.queryByRole('tab', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('tab', { name: /audit semua sertifikat/i })).not.toBeInTheDocument()
     })
   })
 })
