@@ -130,7 +130,7 @@ describe('T027 Role Status Hook & WalletGuard', () => {
       expect(summarizeRoleStatus(createRole({ isPendingOwner: true }), true).label).toBe(
         'Calon Owner',
       )
-      expect(summarizeRoleStatus(createRole(), true).label).toBe('Tidak Terotorisasi')
+      expect(summarizeRoleStatus(createRole(), true).label).toBe('Tidak Terdaftar')
     })
 
     it('configures 60s staleTime, no window focus refetch, and address-bound query keys', () => {
