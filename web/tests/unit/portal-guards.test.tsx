@@ -31,7 +31,7 @@ const GUEST_ADDRESS = '0x90F79bf6EB2c4f870365E785982E1f101E93b906' as Address
 
 const TEST_CONFIG: GatewayConfig = {
   chainId: 11155111,
-  rpcUrl: 'https://ethereum-sepolia-rpc.publicnode.com',
+  rpcUrl: 'https://sepolia.gateway.tenderly.co',
   contractAddress: PROXY_ADDRESS,
   deployBlock: 100n,
   explorerUrl: 'https://sepolia.etherscan.io',
