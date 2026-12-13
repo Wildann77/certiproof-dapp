@@ -353,23 +353,29 @@ describe('T030 Super Admin Domain & UI Panels', () => {
       expect(walletGateway.transferOwnership).toHaveBeenCalledWith(PENDING_OWNER)
     })
 
-    it('lets Pending Owner acceptOwnership and locks Owner-only tabs in AdminWorkspace', async () => {
+    it('lets Pending Owner acceptOwnership and hides Owner-only tabs and upgrade history in AdminWorkspace', async () => {
       const queryClient = createTestQueryClient()
       const invalidateSpy = vi.spyOn(queryClient, 'invalidateQueries')
+      const publicGateway = createMockPublicGateway()
       const walletGateway = createMockWalletGateway()
 
       renderWithQuery(
         <AdminWorkspace
           roleStatus={PENDING_OWNER_ROLE_STATUS}
-          publicGateway={createMockPublicGateway()}
+          activeTab="issuers"
+          publicGateway={publicGateway}
           walletGateway={walletGateway}
           config={TEST_CONFIG}
         />,
         queryClient,
       )
 
-      // Defaults to ownership tab when pendingOwner && !isOwner
+      // Always renders acceptance panel only when pendingOwner && !isOwner
       expect(await screen.findByTestId('accept-ownership-card')).toBeInTheDocument()
+      expect(screen.queryByRole('tab', { name: /Kelola Issuer/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('tab', { name: /Audit Semua Sertifikat/i })).not.toBeInTheDocument()
+      expect(screen.queryByTestId('uups-upgrade-history')).not.toBeInTheDocument()
+      expect(publicGateway.getUpgradedLogs).not.toHaveBeenCalled()
 
       fireEvent.click(screen.getByRole('button', { name: /Terima Kepemilikan/i }))
       await waitFor(() => {
@@ -379,21 +385,6 @@ describe('T030 Super Admin Domain & UI Panels', () => {
       expect(invalidateSpy).toHaveBeenCalledWith({
         queryKey: gatewayKeys.roleRoot(TEST_CONFIG.chainId, PROXY_ADDRESS, PENDING_OWNER),
       })
-
-      // Switch to Kelola Issuer -> shows lock banner and disabled button
-      const issuersTab = screen.getByRole('tab', { name: /Kelola Issuer/i })
-      fireEvent.mouseDown(issuersTab, { button: 0 })
-      fireEvent.click(issuersTab)
-      expect(await screen.findByTestId('admin-owner-lock-banner')).toBeInTheDocument()
-      expect(screen.getByRole('button', { name: /Tambah Issuer/i })).toBeDisabled()
-
-      // Switch to Audit Semua Sertifikat -> shows lock notice and no revoke button
-      const auditTab = screen.getByRole('tab', { name: /Audit Semua Sertifikat/i })
-      fireEvent.mouseDown(auditTab, { button: 0 })
-      fireEvent.click(auditTab)
-      expect(
-        await screen.findByText(/Pencabutan lintas Issuer hanya tersedia untuk Owner aktif/i),
-      ).toBeInTheDocument()
     })
   })
 
