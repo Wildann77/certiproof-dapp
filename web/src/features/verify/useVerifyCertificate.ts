@@ -647,3 +647,73 @@ export function useVerifyCertificate(
     },
   }
 }
+
+export interface PublicRegistryStats {
+  readonly totalCertificates: bigint | null
+  readonly blockNumber: bigint | null
+  readonly status: 'loading' | 'connected' | 'offline' | 'unconfigured'
+}
+
+/**
+ * Reads live registry count and latest block number from the read-only PublicGateway without Wallet.
+ */
+export function usePublicRegistryStats({
+  gateway,
+  config,
+}: VerifyGatewayDeps): PublicRegistryStats {
+  const runtime = useMemo(() => resolveRuntime({ gateway, config }), [config, gateway])
+  const activeGateway = runtime.gateway
+  const activeConfig = runtime.config
+  const readBlockNumber = activeGateway?.getBlockNumber
+
+  const totalQuery = useQuery(
+    activeGateway && activeConfig
+      ? {
+          queryKey: gatewayKeys.totalCertificates(
+            activeConfig.chainId,
+            activeConfig.contractAddress,
+          ),
+          queryFn: ({ signal }) => activeGateway.getTotalCertificates({ signal }),
+          staleTime: VERIFY_STALE_TIME_MS,
+          retry: false,
+          refetchOnWindowFocus: false,
+        }
+      : {
+          queryKey: gatewayKeys.totalCertificates(FALLBACK_CHAIN_ID, FALLBACK_PROXY_ADDRESS),
+          queryFn: skipToken,
+        },
+  )
+
+  const blockQuery = useQuery(
+    readBlockNumber && activeConfig
+      ? {
+          queryKey: gatewayKeys.blockNumber(activeConfig.chainId, activeConfig.contractAddress),
+          queryFn: ({ signal }) => readBlockNumber({ signal }),
+          staleTime: VERIFY_STALE_TIME_MS,
+          retry: false,
+          refetchOnWindowFocus: false,
+        }
+      : {
+          queryKey: gatewayKeys.blockNumber(FALLBACK_CHAIN_ID, FALLBACK_PROXY_ADDRESS),
+          queryFn: skipToken,
+        },
+  )
+
+  if (!activeGateway || !activeConfig) {
+    return { totalCertificates: null, blockNumber: null, status: 'unconfigured' }
+  }
+
+  if (totalQuery.isLoading) {
+    return { totalCertificates: null, blockNumber: null, status: 'loading' }
+  }
+
+  if (totalQuery.isError) {
+    return { totalCertificates: null, blockNumber: null, status: 'offline' }
+  }
+
+  return {
+    totalCertificates: totalQuery.data ?? null,
+    blockNumber: blockQuery.data ?? null,
+    status: 'connected',
+  }
+}
