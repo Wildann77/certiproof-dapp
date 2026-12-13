@@ -72,6 +72,10 @@ export const gatewayKeys = {
     return [...gatewayKeys.verifyRoot(chainId, proxyAddress), 'total'] as const
   },
 
+  blockNumber(chainId: number, proxyAddress: Address) {
+    return [...gatewayKeys.verifyRoot(chainId, proxyAddress), 'blockNumber'] as const
+  },
+
   roleRoot(chainId: number, proxyAddress: Address, connectedAddress: Address) {
     return [
       ...gatewayKeys.scope(chainId, proxyAddress),
