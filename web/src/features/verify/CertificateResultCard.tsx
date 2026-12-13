@@ -14,6 +14,9 @@ export interface CertificateResultCardProps {
   readonly searchedId?: bigint | null
   readonly config?: VerifyGatewayConfig | null
   readonly txProof?: TxProofControls
+  readonly isDemo?: boolean
+  readonly demoBlockNumber?: bigint | null
+  readonly demoTxHash?: string | null
   readonly className?: string
 }
 
@@ -40,6 +43,9 @@ export function CertificateResultCard({
   searchedId,
   config,
   txProof,
+  isDemo = false,
+  demoBlockNumber,
+  demoTxHash,
   className,
 }: CertificateResultCardProps) {
   const { status, certificate } = result
@@ -88,6 +94,21 @@ export function CertificateResultCard({
         </CardHeader>
 
         <CardContent className="flex flex-col gap-5">
+          {isDemo && (
+            <div
+              role="note"
+              data-testid="demo-simulation-banner"
+              className="flex items-start gap-2.5 rounded-lg border border-warning/40 bg-warning-soft/80 px-3.5 py-2.5 text-xs leading-relaxed text-ink"
+            >
+              <Info className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
+              <p>
+                <strong className="font-semibold">Simulasi Demo Interaktif:</strong> Hash SHA-256
+                dihitung asli dari file sampel di browser Anda, sedangkan metadata, nomor blok, dan
+                transaction hash berikut adalah data contoh simulasi (bukan transaksi produksi).
+              </p>
+            </div>
+          )}
+
           {mode === 'id' ? (
             <div
               role="note"
@@ -242,13 +263,16 @@ export function CertificateResultCard({
           certificateId={certificate?.certificateId ?? searchedId ?? null}
           issuerAddress={certificate?.issuer ?? null}
           contractAddress={config?.contractAddress ?? null}
-          blockNumber={txProof?.proof?.issuedBlockNumber ?? null}
-          txHash={txProof?.proof?.issuedTxHash ?? null}
-          secondaryTxHash={txProof?.proof?.revokedTxHash ?? null}
-          txLookupState={certificate && txProof ? txProof.state : undefined}
-          txLookupError={certificate && txProof ? txProof.error : undefined}
-          onLookupTx={certificate && txProof ? txProof.lookup : undefined}
-          explorerUrl={config?.explorerUrl}
+          blockNumber={
+            isDemo ? (demoBlockNumber ?? null) : (txProof?.proof?.issuedBlockNumber ?? null)
+          }
+          txHash={isDemo ? (demoTxHash ?? null) : (txProof?.proof?.issuedTxHash ?? null)}
+          secondaryTxHash={isDemo ? null : (txProof?.proof?.revokedTxHash ?? null)}
+          txLookupState={!isDemo && certificate && txProof ? txProof.state : undefined}
+          txLookupError={!isDemo && certificate && txProof ? txProof.error : undefined}
+          onLookupTx={!isDemo && certificate && txProof ? txProof.lookup : undefined}
+          explorerUrl={isDemo ? undefined : config?.explorerUrl}
+          isDemo={isDemo}
         />
       </div>
     </div>
