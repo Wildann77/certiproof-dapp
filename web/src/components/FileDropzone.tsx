@@ -1,4 +1,4 @@
-import { Cpu, FileText, Loader2, Lock, Trash2, Upload } from 'lucide-react'
+import { CheckCircle2, Cpu, FileText, Loader2, Lock, Trash2, Upload } from 'lucide-react'
 import { type DragEvent, useId, useRef, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -28,7 +28,7 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(2)} MB`
 }
 
-/** Accessible client-side file dropzone with full-surface click, drag-and-drop, and keyboard support. */
+/** Accessible client-side file dropzone with neon coral glass styling, drag-and-drop, and hashing progress. */
 export function FileDropzone({
   onFileSelect,
   onClear,
@@ -102,11 +102,13 @@ export function FileDropzone({
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
-          'rounded-xl border-[1.5px] border-dashed border-primary/55 bg-surface-soft transition-all duration-150 ease-out',
-          !hasFile && 'hover:border-primary hover:bg-surface/70',
-          isDragging && 'scale-[1.005] border-primary bg-surface ring-4 ring-primary/15',
+          'rounded-2xl border-[1.5px] border-dashed border-primary/65 bg-surface-soft/80 backdrop-blur-sm transition-[border-color,box-shadow,transform] duration-200 ease-out',
+          !hasFile &&
+            'hover:border-primary hover:bg-surface/85 hover:shadow-[0_0_32px_rgba(217,106,67,0.16)]',
+          isDragging &&
+            'scale-[1.005] border-primary bg-surface ring-4 ring-primary/20 shadow-[0_0_36px_rgba(217,106,67,0.24)]',
           status === 'error' && 'border-error bg-error-soft/50',
-          isInteractiveDisabled && 'opacity-70',
+          isInteractiveDisabled && 'opacity-75',
         )}
       >
         <input
@@ -125,7 +127,7 @@ export function FileDropzone({
           <div className="p-6">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex min-w-0 items-center gap-3.5">
-                <div className="flex size-11 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink">
+                <div className="flex size-12 shrink-0 items-center justify-center rounded-xl border border-border bg-surface text-ink">
                   {isBusy ? (
                     <Loader2 className="size-5 animate-spin text-primary" aria-hidden="true" />
                   ) : (
@@ -170,8 +172,17 @@ export function FileDropzone({
               </div>
             </div>
 
-            <div className="mt-5 flex items-center justify-center gap-2 border-t border-border pt-3.5 text-xs font-medium text-muted-ink">
-              <Lock className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
+            {isBusy && (
+              <div
+                aria-hidden="true"
+                className="mt-4 h-1.5 w-full overflow-hidden rounded-full bg-surface-strong"
+              >
+                <div className="h-full w-2/3 animate-pulse rounded-full bg-gradient-to-r from-primary via-primary-hover to-emerald" />
+              </div>
+            )}
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 border-t border-border pt-3.5 text-xs font-medium text-muted-ink">
+              <Lock className="size-3.5 shrink-0 text-emerald" aria-hidden="true" />
               <Cpu className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
               <span>Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
             </div>
@@ -182,29 +193,44 @@ export function FileDropzone({
             disabled={isInteractiveDisabled}
             aria-busy={isBusy}
             onClick={openFilePicker}
-            className="group flex w-full cursor-pointer flex-col items-center gap-3 rounded-xl px-6 py-9 text-center transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:cursor-not-allowed"
+            className="group flex w-full cursor-pointer flex-col items-center gap-3.5 rounded-2xl px-6 py-9 text-center focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/30 disabled:cursor-not-allowed"
           >
-            <div className="flex size-12 items-center justify-center rounded-full border border-border bg-surface text-primary transition-transform duration-150 group-hover:scale-105 group-hover:border-primary/50">
+            <div className="relative flex size-16 items-center justify-center rounded-2xl border border-border/80 bg-surface-dark/90 p-2 shadow-[0_0_24px_rgba(217,106,67,0.18)] transition-transform duration-200 group-hover:scale-105 group-hover:border-primary/60">
               {isBusy ? (
-                <Loader2 className="size-5 animate-spin" aria-hidden="true" />
+                <Loader2 className="size-7 animate-spin text-primary" aria-hidden="true" />
               ) : (
-                <Upload className="size-5" aria-hidden="true" />
+                <img
+                  src="/images/workbench-upload-icon.png"
+                  alt=""
+                  width={48}
+                  height={48}
+                  aria-hidden="true"
+                  decoding="async"
+                  className="size-12 object-contain"
+                />
               )}
             </div>
 
-            <div className="flex flex-col gap-1">
+            <div className="flex flex-col gap-1.5">
               <span className="text-base font-medium text-ink">
-                {isBusy ? 'Menghitung SHA-256 di browser...' : 'Pilih atau Seret File Sertifikat'}
+                {isBusy
+                  ? 'Menghitung SHA-256 di browser...'
+                  : 'Pilih atau Seret File Sertifikat ke Sini'}
               </span>
               <span id={hintId} className="text-sm text-muted-ink">
-                Klik area ini atau lepaskan dokumen (tanpa unggah ke server).
+                Format PDF, PNG, JPG (Maks 10MB) — Diproses lokal di browser Anda
               </span>
             </div>
 
-            <div className="mt-2 inline-flex items-center gap-2 rounded-full border border-border bg-canvas/80 px-3.5 py-1.5 text-xs font-medium text-muted-ink">
-              <Lock className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-              <Cpu className="size-3.5 shrink-0 text-accent" aria-hidden="true" />
-              <span>Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
+            <span className="mt-1 inline-flex min-h-10 items-center gap-2 rounded-lg border border-border bg-canvas/85 px-4 py-2 text-sm font-medium text-ink transition-colors group-hover:border-primary/60 group-hover:bg-surface">
+              <Upload className="size-4 text-primary" aria-hidden="true" />
+              <span>Pilih File</span>
+            </span>
+
+            <div className="mt-1 inline-flex flex-wrap items-center justify-center gap-2 rounded-full border border-border bg-canvas/80 px-3.5 py-1.5 text-xs font-medium text-muted-ink">
+              <CheckCircle2 className="size-3.5 shrink-0 text-emerald" aria-hidden="true" />
+              <span>Enkripsi lokal SHA-256 langsung di browser — Tanpa unggah ke server</span>
+              <span className="sr-only">Diproses 100% di browser · Maks 10 MB · PDF/PNG/JPG</span>
             </div>
           </button>
         )}
