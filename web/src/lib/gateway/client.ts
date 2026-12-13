@@ -293,6 +293,17 @@ export function createPublicGateway({
       }
     },
 
+    async getBlockNumber(options) {
+      assertNotAborted(options?.signal)
+      try {
+        const blockNumber = await publicClient.getBlockNumber()
+        assertNotAborted(options?.signal)
+        return blockNumber
+      } catch (error) {
+        throw normalizeGatewayError(error)
+      }
+    },
+
     async getCertificateIssuedLogs(params) {
       const args: Record<string, unknown> = {}
       if (params?.issuer) args.issuer = params.issuer
