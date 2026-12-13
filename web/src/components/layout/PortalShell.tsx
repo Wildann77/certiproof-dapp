@@ -7,7 +7,6 @@ import {
   FilePlus2,
   History,
   KeyRound,
-  Lock,
   LogOut,
   type LucideIcon,
   Menu,
@@ -72,26 +71,23 @@ interface NavItemConfig {
   readonly href: string
   readonly icon: LucideIcon
   readonly group: 'issuer' | 'admin'
-  readonly requirementHint: string
-  readonly isAllowed: (flags: RoleFlags) => boolean
 }
 
 interface RoleFlags {
   readonly isConnected: boolean
+  readonly isWrongChain: boolean
   readonly isOwner: boolean
   readonly isIssuer: boolean
   readonly isPendingOwner: boolean
 }
 
-const PORTAL_NAV_ITEMS: readonly NavItemConfig[] = [
+const ISSUER_NAV_ITEMS: readonly NavItemConfig[] = [
   {
     id: 'issue',
     label: 'Terbitkan Sertifikat',
     href: '/issuer',
     icon: FilePlus2,
     group: 'issuer',
-    requirementHint: 'Perlu Issuer',
-    isAllowed: (f) => f.isConnected && f.isIssuer,
   },
   {
     id: 'history',
@@ -99,17 +95,16 @@ const PORTAL_NAV_ITEMS: readonly NavItemConfig[] = [
     href: '/issuer?tab=history',
     icon: History,
     group: 'issuer',
-    requirementHint: 'Perlu Issuer',
-    isAllowed: (f) => f.isConnected && f.isIssuer,
   },
+]
+
+const OWNER_ADMIN_NAV_ITEMS: readonly NavItemConfig[] = [
   {
     id: 'admin-issuers',
     label: 'Kelola Issuer',
     href: '/admin',
     icon: Users,
     group: 'admin',
-    requirementHint: 'Khusus Owner',
-    isAllowed: (f) => f.isConnected && f.isOwner,
   },
   {
     id: 'admin-ownership',
@@ -117,8 +112,6 @@ const PORTAL_NAV_ITEMS: readonly NavItemConfig[] = [
     href: '/admin?tab=ownership',
     icon: KeyRound,
     group: 'admin',
-    requirementHint: 'Owner / Calon Owner',
-    isAllowed: (f) => f.isConnected && (f.isOwner || f.isPendingOwner),
   },
   {
     id: 'admin-audit',
@@ -126,10 +119,34 @@ const PORTAL_NAV_ITEMS: readonly NavItemConfig[] = [
     href: '/admin?tab=audit',
     icon: ClipboardList,
     group: 'admin',
-    requirementHint: 'Khusus Owner',
-    isAllowed: (f) => f.isConnected && f.isOwner,
   },
 ]
+
+const PENDING_OWNER_NAV_ITEM: NavItemConfig = {
+  id: 'admin-ownership',
+  label: 'Terima Ownership',
+  href: '/admin?tab=ownership',
+  icon: KeyRound,
+  group: 'admin',
+}
+
+function resolveVisibleNavItems(flags: RoleFlags): {
+  readonly issuerItems: readonly NavItemConfig[]
+  readonly adminItems: readonly NavItemConfig[]
+} {
+  if (!flags.isConnected || flags.isWrongChain) {
+    return { issuerItems: [], adminItems: [] }
+  }
+
+  const issuerItems = flags.isIssuer ? ISSUER_NAV_ITEMS : []
+  const adminItems = flags.isOwner
+    ? OWNER_ADMIN_NAV_ITEMS
+    : flags.isPendingOwner
+      ? [PENDING_OWNER_NAV_ITEM]
+      : []
+
+  return { issuerItems, adminItems }
+}
 
 function truncateAddress(address: Address): string {
   if (address.length <= 12) return address
@@ -163,80 +180,69 @@ function resolveRoleBadge(flags: RoleFlags): {
   if (flags.isPendingOwner) {
     return { label: 'Calon Owner', variant: 'expired', icon: KeyRound }
   }
-  return { label: 'Tidak Terotorisasi', variant: 'revoked', icon: ShieldAlert }
+  return { label: 'Tidak Terdaftar', variant: 'revoked', icon: ShieldAlert }
 }
 
 interface PortalSidebarNavProps {
   readonly activeNav?: PortalNavId
-  readonly flags: RoleFlags
+  readonly issuerItems: readonly NavItemConfig[]
+  readonly adminItems: readonly NavItemConfig[]
   readonly onNavigate?: (navId: PortalNavId, href: string) => void
   readonly onItemSelected?: () => void
 }
 
-function PortalSidebarNav({ activeNav, flags, onNavigate, onItemSelected }: PortalSidebarNavProps) {
-  const issuerItems = PORTAL_NAV_ITEMS.filter((item) => item.group === 'issuer')
-  const adminItems = PORTAL_NAV_ITEMS.filter((item) => item.group === 'admin')
+function PortalSidebarNav({
+  activeNav,
+  issuerItems,
+  adminItems,
+  onNavigate,
+  onItemSelected,
+}: PortalSidebarNavProps) {
+  const renderNavGroup = (heading: string, items: readonly NavItemConfig[]) => {
+    if (items.length === 0) return null
 
-  const renderNavGroup = (heading: string, items: readonly NavItemConfig[]) => (
-    <div className="flex flex-col gap-1.5">
-      <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
-        {heading}
-      </p>
-      <ul className="flex flex-col gap-1">
-        {items.map((item) => {
-          const Icon = item.icon
-          const isActive = activeNav === item.id
-          const unlocked = item.isAllowed(flags)
+    return (
+      <div className="flex flex-col gap-1.5">
+        <p className="px-3 text-[11px] font-semibold tracking-[0.08em] text-muted-ink uppercase">
+          {heading}
+        </p>
+        <ul className="flex flex-col gap-1">
+          {items.map((item) => {
+            const Icon = item.icon
+            const isActive = activeNav === item.id
 
-          return (
-            <li key={item.id}>
-              <a
-                href={item.href}
-                aria-current={isActive ? 'page' : undefined}
-                aria-disabled={!unlocked ? 'true' : undefined}
-                onClick={(event) => {
-                  if (onNavigate) {
-                    event.preventDefault()
-                    onNavigate(item.id, item.href)
-                  }
-                  onItemSelected?.()
-                }}
-                className={cn(
-                  'flex min-h-11 items-center justify-between gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25',
-                  isActive
-                    ? 'bg-surface-strong text-ink'
-                    : unlocked
-                      ? 'text-body hover:bg-surface hover:text-ink'
-                      : 'text-muted-ink hover:bg-surface/70',
-                )}
-              >
-                <span className="flex min-w-0 flex-1 items-start gap-2.5">
+            return (
+              <li key={item.id}>
+                <a
+                  href={item.href}
+                  aria-current={isActive ? 'page' : undefined}
+                  onClick={(event) => {
+                    if (onNavigate) {
+                      event.preventDefault()
+                      onNavigate(item.id, item.href)
+                    }
+                    onItemSelected?.()
+                  }}
+                  className={cn(
+                    'flex min-h-11 items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-[3px] focus-visible:ring-primary/25',
+                    isActive
+                      ? 'bg-surface-strong text-ink'
+                      : 'text-body hover:bg-surface hover:text-ink',
+                  )}
+                >
                   <Icon
-                    className={cn(
-                      'mt-0.5 size-4 shrink-0',
-                      isActive ? 'text-primary' : 'text-muted-ink',
-                    )}
+                    className={cn('size-4 shrink-0', isActive ? 'text-primary' : 'text-muted-ink')}
                     aria-hidden="true"
                   />
-                  <span className="min-w-0 flex-1">
-                    <span className="block leading-snug">{item.label}</span>
-                    {!unlocked && (
-                      <span className="mt-0.5 block text-[11px] font-normal text-muted-ink">
-                        {flags.isConnected ? item.requirementHint : 'Terkunci'}
-                      </span>
-                    )}
-                  </span>
-                </span>
-                {!unlocked && (
-                  <Lock className="mt-0.5 size-3.5 shrink-0 text-muted-ink" aria-hidden="true" />
-                )}
-              </a>
-            </li>
-          )
-        })}
-      </ul>
-    </div>
-  )
+                  <span className="min-w-0 flex-1 leading-snug">{item.label}</span>
+                </a>
+              </li>
+            )
+          })}
+        </ul>
+      </div>
+    )
+  }
 
   return (
     <nav aria-label="Navigasi portal" className="flex flex-1 flex-col justify-between gap-6">
@@ -318,18 +324,21 @@ export function PortalShell({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const [connectorDialogOpen, setConnectorDialogOpen] = useState(false)
 
+  const connectedFlag = isConnected && Boolean(connectedAddress)
+  const isWrongChain = connectedFlag && activeChainId !== null && activeChainId !== targetChainId
   const flags: RoleFlags = {
-    isConnected: isConnected && Boolean(connectedAddress),
+    isConnected: connectedFlag,
+    isWrongChain,
     isOwner,
     isIssuer,
     isPendingOwner,
   }
 
-  const isWrongChain =
-    flags.isConnected && activeChainId !== null && activeChainId !== targetChainId
   const displayChainId = flags.isConnected ? (activeChainId ?? targetChainId) : targetChainId
   const roleBadge = resolveRoleBadge(flags)
   const RoleIcon = roleBadge.icon
+  const { issuerItems, adminItems } = resolveVisibleNavItems(flags)
+  const hasSidebarNav = issuerItems.length > 0 || adminItems.length > 0
 
   const handleWalletButtonClick = () => {
     if (connectors.length > 1) {
@@ -344,46 +353,55 @@ export function PortalShell({
       <header className="sticky top-0 z-40 min-h-16 border-b border-border bg-canvas text-ink">
         <div className="flex min-h-16 w-full flex-wrap items-center justify-between gap-2 px-4 py-2 sm:flex-nowrap sm:gap-3 sm:px-6">
           <div className="flex min-w-0 items-center gap-2 lg:w-[264px] lg:shrink-0">
-            <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
-              <SheetTrigger asChild>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label="Buka menu navigasi portal"
-                  className="lg:hidden"
-                >
-                  <Menu className="size-5" aria-hidden="true" />
-                </Button>
-              </SheetTrigger>
-              <SheetContent side="left" className="w-[280px] p-5">
-                <SheetHeader>
-                  <SheetTitle className="font-display text-xl font-medium">
-                    Portal CertiProof
-                  </SheetTitle>
-                  <SheetDescription>Navigasi Issuer dan Super Admin</SheetDescription>
-                </SheetHeader>
-                <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-border pb-3 md:hidden">
-                  <NetworkPill
-                    isWrongChain={isWrongChain}
-                    activeChainId={activeChainId}
-                    displayChainId={displayChainId}
-                  />
-                  <Badge variant={roleBadge.variant}>
-                    <RoleIcon aria-hidden="true" />
-                    <span>{roleBadge.label}</span>
-                  </Badge>
-                </div>
-                <div className="mt-4 flex flex-1 flex-col">
-                  <PortalSidebarNav
-                    activeNav={activeNav}
-                    flags={flags}
-                    onNavigate={onNavigate}
-                    onItemSelected={() => setMobileMenuOpen(false)}
-                  />
-                </div>
-              </SheetContent>
-            </Sheet>
+            {hasSidebarNav && (
+              <Sheet open={mobileMenuOpen} onOpenChange={setMobileMenuOpen}>
+                <SheetTrigger asChild>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="icon"
+                    aria-label="Buka menu navigasi portal"
+                    className="lg:hidden"
+                  >
+                    <Menu className="size-5" aria-hidden="true" />
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-[280px] p-5">
+                  <SheetHeader>
+                    <SheetTitle className="font-display text-xl font-medium">
+                      Portal CertiProof
+                    </SheetTitle>
+                    <SheetDescription>
+                      {issuerItems.length > 0 && adminItems.length > 0
+                        ? 'Navigasi Issuer dan Super Admin'
+                        : adminItems.length > 0
+                          ? 'Navigasi Super Admin'
+                          : 'Navigasi Portal Issuer'}
+                    </SheetDescription>
+                  </SheetHeader>
+                  <div className="mt-3 flex flex-wrap items-center gap-2 border-b border-border pb-3 md:hidden">
+                    <NetworkPill
+                      isWrongChain={isWrongChain}
+                      activeChainId={activeChainId}
+                      displayChainId={displayChainId}
+                    />
+                    <Badge variant={roleBadge.variant}>
+                      <RoleIcon aria-hidden="true" />
+                      <span>{roleBadge.label}</span>
+                    </Badge>
+                  </div>
+                  <div className="mt-4 flex flex-1 flex-col">
+                    <PortalSidebarNav
+                      activeNav={activeNav}
+                      issuerItems={issuerItems}
+                      adminItems={adminItems}
+                      onNavigate={onNavigate}
+                      onItemSelected={() => setMobileMenuOpen(false)}
+                    />
+                  </div>
+                </SheetContent>
+              </Sheet>
+            )}
 
             <BrandMark href="/" subtitle="Portal Workspace" />
           </div>
@@ -452,12 +470,19 @@ export function PortalShell({
       </header>
 
       <div className="flex w-full flex-1">
-        <aside
-          aria-label="Sidebar portal"
-          className="hidden w-72 shrink-0 flex-col border-r border-border bg-surface-soft p-5 lg:flex"
-        >
-          <PortalSidebarNav activeNav={activeNav} flags={flags} onNavigate={onNavigate} />
-        </aside>
+        {hasSidebarNav && (
+          <aside
+            aria-label="Sidebar portal"
+            className="hidden w-72 shrink-0 flex-col border-r border-border bg-surface-soft p-5 lg:flex"
+          >
+            <PortalSidebarNav
+              activeNav={activeNav}
+              issuerItems={issuerItems}
+              adminItems={adminItems}
+              onNavigate={onNavigate}
+            />
+          </aside>
+        )}
 
         <main className={cn('min-w-0 flex-1 px-4 py-6 sm:px-8 sm:py-8', className)}>
           <div className="mx-auto w-full max-w-[1120px]">{children}</div>
