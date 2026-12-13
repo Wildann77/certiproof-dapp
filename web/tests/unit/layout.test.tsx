@@ -44,10 +44,8 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
       )
 
       expect(screen.getByRole('link', { name: /certiproof beranda/i })).toHaveAttribute('href', '/')
-      expect(screen.getByRole('link', { name: /portal issuer \/ admin/i })).toHaveAttribute(
-        'href',
-        '/issuer',
-      )
+      expect(screen.getByRole('link', { name: /^portal$/i })).toHaveAttribute('href', '/issuer')
+      expect(screen.queryByRole('link', { name: /super admin/i })).not.toBeInTheDocument()
       expect(screen.getByText('Sepolia · 11155111')).toBeInTheDocument()
       expect(screen.getByText('Konten Verifikasi')).toBeInTheDocument()
       expect(screen.getByText(/tanpa unggah file dan tanpa akun atau wallet/i)).toBeInTheDocument()
@@ -73,6 +71,12 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
 
       expect(screen.getByTestId('role-badge')).toHaveTextContent('Belum Terhubung')
       expect(screen.getByTestId('network-pill')).toHaveTextContent('Sepolia · 11155111')
+      expect(screen.queryByLabelText('Sidebar portal')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /buka menu navigasi portal/i }),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /terbitkan sertifikat/i })).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByTestId('wallet-connect-button'))
       expect(screen.getByText('Pilih Penyedia Wallet (EIP-6963)')).toBeInTheDocument()
@@ -81,7 +85,25 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
       expect(onConnect).toHaveBeenCalledWith('io.rabby')
     })
 
-    it('renders connected Authorized Issuer state with locked Super Admin items and disconnect action', () => {
+    it('hides sidebar completely for unregistered wallet with Tidak Terdaftar badge', () => {
+      render(
+        <PortalShell
+          isConnected
+          connectedAddress={ISSUER_ADDRESS}
+          activeChainId={11155111}
+          targetChainId={11155111}
+        >
+          <div>Blocked</div>
+        </PortalShell>,
+      )
+
+      expect(screen.getByTestId('role-badge')).toHaveTextContent('Tidak Terdaftar')
+      expect(screen.queryByLabelText('Sidebar portal')).not.toBeInTheDocument()
+      expect(screen.queryByText('Super Admin')).not.toBeInTheDocument()
+      expect(screen.queryByText('Portal Issuer')).not.toBeInTheDocument()
+    })
+
+    it('renders connected Authorized Issuer state without Super Admin section and opens mobile drawer', () => {
       const onDisconnect = vi.fn()
 
       render(
@@ -105,15 +127,47 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
       expect(issueLink).toHaveAttribute('aria-current', 'page')
       expect(issueLink).not.toHaveAttribute('aria-disabled')
 
-      const adminLink = screen.getByRole('link', { name: /kelola issuer/i })
-      expect(adminLink).toHaveAttribute('aria-disabled', 'true')
-      expect(adminLink).toHaveTextContent('Khusus Owner')
+      expect(screen.queryByText('Super Admin')).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(screen.queryByRole('link', { name: /transfer ownership/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: /audit semua sertifikat/i }),
+      ).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: /putus koneksi/i }))
       expect(onDisconnect).toHaveBeenCalledTimes(1)
+
+      fireEvent.click(screen.getByRole('button', { name: /buka menu navigasi portal/i }))
+      expect(screen.getByText('Portal CertiProof')).toBeInTheDocument()
     })
 
-    it('renders wrong-network warning pill with switch network action and mobile drawer', () => {
+    it('shows only Terima Ownership for Pending Owner on valid network', () => {
+      render(
+        <PortalShell
+          activeNav="admin-ownership"
+          isConnected
+          connectedAddress={ISSUER_ADDRESS}
+          activeChainId={11155111}
+          targetChainId={11155111}
+          isPendingOwner
+        >
+          <div>Pending Owner Panel</div>
+        </PortalShell>,
+      )
+
+      expect(screen.getByTestId('role-badge')).toHaveTextContent('Calon Owner')
+      expect(screen.getByRole('link', { name: /terima ownership/i })).toHaveAttribute(
+        'aria-current',
+        'page',
+      )
+      expect(screen.queryByRole('link', { name: /kelola issuer/i })).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('link', { name: /audit semua sertifikat/i }),
+      ).not.toBeInTheDocument()
+      expect(screen.queryByText('Portal Issuer')).not.toBeInTheDocument()
+    })
+
+    it('renders wrong-network warning pill with switch network action and hides sidebar', () => {
       const onSwitchNetwork = vi.fn()
 
       render(
@@ -132,12 +186,13 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
 
       expect(screen.getByTestId('role-badge')).toHaveTextContent('Owner · Authorized Issuer')
       expect(screen.getByTestId('network-pill')).toHaveTextContent('Jaringan Salah (1)')
+      expect(screen.queryByLabelText('Sidebar portal')).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('button', { name: /buka menu navigasi portal/i }),
+      ).not.toBeInTheDocument()
 
       fireEvent.click(screen.getByRole('button', { name: /pindah jaringan/i }))
       expect(onSwitchNetwork).toHaveBeenCalledTimes(1)
-
-      fireEvent.click(screen.getByRole('button', { name: /buka menu navigasi portal/i }))
-      expect(screen.getByText('Portal CertiProof')).toBeInTheDocument()
     })
   })
 
