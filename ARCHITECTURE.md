@@ -94,6 +94,7 @@ certiproof-dapp/
 │   │   └── lib/              # hasher/ (Web Crypto), gateway/ (+ abi/ generated), format, portalSearch, utils
 │   ├── tests/                # unit/ (Vitest + RTL) & e2e/ (Playwright + @axe-core/playwright)
 │   └── dist/                 # Bundel produksi SPA client/ & server/ (generated)
+├── README.md                 # Panduan proyek, setup lokal Anvil, testing & deploy Vercel SPA
 ├── PRD.md                    # Single Source of Truth aturan bisnis, user stories, skema on-chain & NFR
 ├── ARCHITECTURE.md           # Dokumen arsitektur teknis makro ini (§1–§7)
 ├── DESIGN.md                 # Sistem desain YAML tokens, tema editorial, komponen & wireframe (§1–§9)
