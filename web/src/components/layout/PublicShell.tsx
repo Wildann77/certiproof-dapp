@@ -61,9 +61,7 @@ export function PublicShell({
 
             <Button asChild variant="outline" size="default" className="px-3.5 lg:px-5">
               <a href={portalHref}>
-                <span>
-                  Portal <span className="hidden lg:inline">Issuer / Admin</span>
-                </span>
+                <span>Portal</span>
                 <ArrowUpRight className="size-4 text-accent" aria-hidden="true" />
               </a>
             </Button>
@@ -112,9 +110,6 @@ export function PublicShell({
                 </p>
                 <a href={portalHref} className="transition-colors hover:text-on-dark">
                   Portal Issuer
-                </a>
-                <a href="/admin" className="transition-colors hover:text-on-dark">
-                  Super Admin
                 </a>
               </div>
 
