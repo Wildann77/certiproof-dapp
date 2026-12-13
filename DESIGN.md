@@ -1,60 +1,64 @@
 ---
-version: "2.0"
-name: "CertiProof Claude Editorial Design System"
+version: "3.0"
+name: "CertiProof Cryptographic Dark & Editorial Design System"
 description: >-
-  Warm-editorial & cryptographic verification design system untuk CertiProof DApp.
-  Default Warm Dark (#181715) dengan toggle Warm Cream Light (#faf9f5), aksen
-  coral (#cc785c / #a9583e), tipografi Newsreader skala editorial, serta
-  komposisi 1200px berirama band untuk Tailwind CSS v4 + shadcn/ui.
+  Sistem desain Deep Cryptographic Dark (#0e0d0c) & Warm Cream Light (#faf9f5) untuk CertiProof DApp.
+  Aksen coral bercahaya (#d96a43 / #f07c56), emerald status (#4ade80 dark / #166534 light),
+  tipografi Newsreader skala editorial + JetBrains Mono, serta 7-band landing + Portal Workspace
+  untuk Tailwind CSS v4 + shadcn/ui + motion/react.
 colors:
   dark:
-    bg: "#181715"
-    surface-soft: "#1f1e1b"
-    surface: "#252320"
-    surface-strong: "#2e2b27"
-    surface-dark: "#141311"
-    surface-dark-soft: "#1b1a17"
-    surface-dark-elevated: "#252320"
+    bg: "#0e0d0c"
+    surface-soft: "#131210"
+    surface: "#161514"
+    surface-strong: "#201e1b"
+    surface-dark: "#0b0a09"
+    surface-dark-soft: "#12110f"
+    surface-dark-elevated: "#1c1a17"
     text: "#faf9f5"
     body: "#d4d0c7"
     muted: "#a09d96"
     border: "#2e2b27"
-    border-soft: "#252320"
-    primary: "#cc785c"
-    primary-active: "#a9583e"
+    border-soft: "#211f1c"
+    primary: "#d96a43"
+    primary-hover: "#f07c56"
+    primary-active: "#c25732"
     primary-disabled: "#2e2b27"
     on-primary: "#141413"
-    accent: "#cc785c"
-    accent-teal: "#5db8a6"
+    accent: "#d96a43"
+    accent-teal: "#4ade80"
     accent-amber: "#e8a55a"
-    success: "#5db872"
-    success-soft: "#1a2b1e"
+    success: "#4ade80"
+    emerald-glow: "#3bd882"
+    success-soft: "#102819"
     warning: "#e8a55a"
     warning-soft: "#2d2414"
     error: "#e06c6c"
     error-soft: "#311b1b"
-    info: "#5db8a6"
+    info: "#4ade80"
   light:
     bg: "#faf9f5"
     surface-soft: "#f5f0e8"
     surface: "#efe9de"
     surface-strong: "#e8e0d2"
-    surface-dark: "#181715"
-    surface-dark-soft: "#1f1e1b"
-    surface-dark-elevated: "#252320"
+    surface-dark: "#0b0a09"
+    surface-dark-soft: "#12110f"
+    surface-dark-elevated: "#1c1a17"
     text: "#141413"
     body: "#3d3d3a"
     muted: "#5c5a54"
     border: "#e6dfd8"
     border-soft: "#ebe6df"
-    primary: "#cc785c"
-    primary-active: "#a9583e"
+    primary: "#d96a43"
+    primary-hover: "#f07c56"
+    primary-active: "#b84a27"
     primary-disabled: "#e6dfd8"
     on-primary: "#141413"
-    accent: "#a9583e"
+    accent: "#b84a27"
     accent-teal: "#2d7d6e"
     accent-amber: "#8a6200"
-    success: "#2f7a44"
+    success: "#166534"
+    emerald-glow: "#3bd882"
     success-soft: "#edf6ef"
     warning: "#8a6200"
     warning-soft: "#fdf6e7"
@@ -64,8 +68,8 @@ colors:
   invariant:
     on-dark: "#faf9f5"
     on-dark-soft: "#a09d96"
-    dark-success: "#5db872"
-    dark-accent-teal: "#5db8a6"
+    dark-success: "#4ade80"
+    dark-accent-teal: "#4ade80"
     qr-quiet-bg: "#ffffff"
 typography:
   sans: "Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif"
@@ -179,18 +183,18 @@ spacing:
   xxl: "48px"
   section: "96px"
 motion:
-  engine: "CSS transitions + tw-animate-css (zero external motion runtime)"
+  engine: "motion/react (LazyMotion + domAnimation + MotionConfig reducedMotion='user') + CSS transitions + tw-animate-css"
   tab-duration: "150ms"
-  reveal-duration: "200ms"
+  reveal-duration: "350ms"
   press-scale: "0.98"
   easing: "cubic-bezier(0.16, 1, 0.3, 1)"
 components:
   public-header:
-    backgroundColor: "{colors.bg}"
+    backgroundColor: "{colors.bg} (80% Light / 75% Dark + backdrop-blur-md)"
     textColor: "{colors.text}"
-    borderBottom: "1px solid {colors.border}"
-    height: "64px"
-    maxWidth: "1200px"
+    border: "1px solid {colors.border}"
+    rounded: "9999px"
+    maxWidth: "1280px"
   portal-shell-sidebar:
     backgroundColor: "{colors.surface-soft}"
     textColor: "{colors.text}"
@@ -309,13 +313,13 @@ components:
 
 ## 1. Visual Theme & Atmosphere
 
-**Mode Desain Utama:** **Claude Warm Editorial + Cryptographic Workbench** (*Editorial Landing + High-Trust Utility*).
+**Mode Desain Utama:** **Cryptographic Dark Mode + Editorial Workbench** (*Web3 High-Trust Landing + Zero-Upload Verification Utility*).
 
-CertiProof memadukan kehangatan editorial ala Claude dengan presisi workbench kriptografis:
-- **Default Warm Dark (`#181715`) & Toggle Warm Cream Light (`#faf9f5`):** Aplikasi dibuka pada **Dark Mode** bernuansa arang hangat (`#181715` / `#1f1e1b` / `#252320`) dan menyediakan **ThemeToggle** di header publik maupun topbar portal untuk beralih ke **Warm Cream Light** (`#faf9f5` / `#f5f0e8` / `#efe9de`). Preferensi tema disimpan lokal di browser (`localStorage`).
-- **Aksen Coral Hangat (`#cc785c` / `#a9583e`):** Memberi *brand voltage* khas pada CTA utama, garis fokus, badge kategori, dan blok *Coral Callout*.
-- **Tipografi Editorial Serif + Monospace Kriptografis:** Judul utama memakai **Newsreader** skala besar (`64px` / `48px` / `36px` / `28px`, weight `400`, *negative tracking*) dipadukan **Inter** (`16px` / `14px`) untuk isi dan **JetBrains Mono** (`tabular-nums`) untuk hash `SHA-256` serta alamat on-chain.
-- **Irama Band `1200px` Tanpa Kotak Bertumpuk:** Halaman publik mengalir dalam ritme editorial 6-band selang-seling (`Hero 6/6` → `Workbench` → `3-up Feature Cards` → `Dark Code/Proof Showcase` → `Coral Callout` → `Dark Footer`) dengan batas permukaan bersih dan tanpa *nested card* berlebihan.
+CertiProof memadukan kedalaman estetika Web3 kriptografis dengan keterbacaan editorial berstandar WCAG 2.2 AA:
+- **Default Deep Cryptographic Dark (`#0e0d0c`) & Toggle Warm Cream Light (`#faf9f5`):** Aplikasi dibuka pada **Dark Mode** (`#0e0d0c` / `#161514` / `#0b0a09`) dan menyediakan **ThemeToggle** di navbar mengambang maupun topbar portal untuk beralih secara instan (tanpa transisi warna perantara yang merusak kontras) ke **Warm Cream Light** (`#faf9f5` / `#f5f0e8` / `#efe9de`). Preferensi tema disimpan lokal di browser (`localStorage`).
+- **Aksen Coral Bercahaya (`#d96a43` / `#f07c56`) & Emerald Status (`#4ade80` / `#166534`):** Memberi *brand voltage* pada CTA utama, garis fokus, dropzone neon coral, dan status validasi on-chain. Pada kanvas cream terang, teks aksen inline memakai `#b84a27` dan emerald memakai `#166534` agar seluruh pasangan teks lolos AA (`>= 4.5:1`).
+- **Tipografi Editorial Serif + Monospace Kriptografis:** Judul utama memakai **Newsreader** skala besar (`64px` / `48px` / `36px` / `28px`, weight `400`, *negative tracking*) dipadukan **Inter** (`16px` / `14px`) untuk isi dan **JetBrains Mono** (`tabular-nums`) untuk hash `SHA-256`, nomor blok, serta kode Solidity.
+- **Aset Visual 3D Terbingkai Dark-Obsidian (`web/public/images/`):** Delapan aset gambar dioptimalkan di `web/public/images/` (`certiproof-logo.png`, `hero-verification-3d.jpg`, `workbench-upload-icon.png`, `sample-certificate.jpg`, `feature-*.jpg`, `callout-banner-bg.jpg`). Gambar 3D berlatar gelap dibingkai di dalam panel `#0b0a09` / `#161514` agar menyatu rapi di Dark Mode maupun Light Mode.
 
 ## 2. Color Palette & Roles
 
@@ -325,20 +329,21 @@ Seluruh pasangan teks dan latar wajib memenuhi baseline **WCAG 2.2 Level AA** (`
 
 | Peran Token | Dark Mode (Default) | Light Mode | Peran & Penjaga Kontras AA |
 | :--- | :--- | :--- | :--- |
-| `{colors.bg}` | `#181715` | `#faf9f5` | Kanvas halaman utama & input field |
-| `{colors.surface-soft}` | `#1f1e1b` | `#f5f0e8` | Latar dropzone, sidebar portal, pita pemisah lembut |
-| `{colors.surface}` | `#252320` | `#efe9de` | Kartu fitur, kartu hasil verifikasi, form penerbitan |
-| `{colors.surface-strong}` | `#2e2b27` | `#e8e0d2` | Tab/navigasi aktif pada permukaan dasar |
-| `{colors.surface-dark}` | `#141311` | `#181715` | Proof Inspector kriptografis, code showcase, footer |
-| `{colors.surface-dark-soft}` | `#1b1a17` | `#1f1e1b` | Blok hash `SHA-256` / kode di dalam Proof Inspector |
+| `{colors.bg}` | `#0e0d0c` | `#faf9f5` | Kanvas halaman utama & input field |
+| `{colors.surface-soft}` | `#131210` | `#f5f0e8` | Latar dropzone, sidebar portal, pita pemisah lembut |
+| `{colors.surface}` | `#161514` | `#efe9de` | Kartu fitur, kartu hasil verifikasi, form penerbitan |
+| `{colors.surface-strong}` | `#201e1b` | `#e8e0d2` | Tab/navigasi aktif pada permukaan dasar |
+| `{colors.surface-dark}` | `#0b0a09` | `#0b0a09` | Proof Inspector kriptografis, Solidity editor, dark-frame 3D, footer |
+| `{colors.surface-dark-soft}` | `#12110f` | `#12110f` | Blok hash `SHA-256` / baris status di dalam Proof Inspector & editor |
 | `{colors.text}` | `#faf9f5` | `#141413` | Judul editorial, nilai sertifikat, label aktif |
 | `{colors.body}` | `#d4d0c7` | `#3d3d3a` | Teks paragraf, deskripsi langkah, isi tabel |
 | `{colors.muted}` | `#a09d96` | `#5c5a54` | Subjudul, metadata sekunder, caption |
 | `{colors.border}` | `#2e2b27` | `#e6dfd8` | Garis batas 1px halus antar panel & baris tabel |
-| `{colors.primary}` | `#cc785c` | `#cc785c` | Latar CTA primer & *Coral Callout* |
-| `{colors.on-primary}` | `#141413` | `#141413` | Teks di atas `#cc785c` agar rasio kontras tetap `> 6:1` AA |
-| `{colors.primary-active}` | `#a9583e` | `#a9583e` | State hover/tekan CTA; teks link inline pada Light Mode |
-| `{colors.accent-teal}` | `#5db8a6` | `#2d7d6e` | Status koneksi/verifikasi kriptografis di permukaan gelap/terang |
+| `{colors.primary}` | `#d96a43` | `#d96a43` | Latar CTA primer, glow dropzone, highlight aksen |
+| `{colors.primary-hover}` | `#f07c56` | `#f07c56` | State hover CTA primer |
+| `{colors.on-primary}` | `#141413` | `#141413` | Teks di atas `#d96a43` / `#f07c56` agar rasio kontras tetap `> 5.3:1` AA |
+| `{colors.primary-active}` | `#c25732` | `#b84a27` | State tekan CTA; teks aksen inline AA pada Light Mode (`accent`) |
+| `{colors.success}` | `#4ade80` | `#166534` | Sinyal on-chain aktif & status `VALID` (`#166534` lolos `>= 5.9:1` pada Light surface) |
 
 ### Semantic Status & Domain Signals
 
@@ -371,10 +376,10 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
 ### Dual-Shell Navigation Chrome
 
 1. **Public Editorial Shell (`/`, `/verify`):**
-   - Header `64px` terpusat `max-w-[1200px]`:
-     - Kiri: `BrandMark` (radial seal + wordmark `Newsreader`).
-     - Tengah (desktop): tautan jangkar ringan `Verifikasi` (`#workbench`), `Cara Kerja` (`#cara-kerja`), `Arsitektur` (`#arsitektur`).
-     - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal** (`/issuer`). **Dilarang** menampilkan tombol *Connect Wallet* maupun tautan *Super Admin* di header atau footer halaman publik.
+   - Floating Translucent Pill Navbar (`max-w-7xl`, `mt-4`, `rounded-full`, `backdrop-blur-md`):
+     - Kiri: `BrandMark` (logo emblem `certiproof-logo.png` + wordmark `Newsreader`).
+     - Tengah (`>= 768px` / `md:flex`): 4 tautan jangkar ringan `Verifikasi` (`#workbench`), `Cara Kerja` (`#cara-kerja`), `Arsitektur` (`#arsitektur`), `Keamanan` (`#keamanan`), serta mobile `Sheet` drawer pada `< md`.
+     - Kanan: **Network Pill** (read-only dari `PublicGateway`, `xl:inline-flex` di navbar + fallback badge di Hero), **ThemeToggle** (`44×44px`), dan CTA **Buka Portal Issuer** (`/issuer`). **Dilarang** menampilkan tombol *Connect Wallet* maupun tautan *Super Admin* di header atau footer halaman publik.
 2. **Portal Workspace Shell (`/issuer`, `/admin`):**
    - Full-width app shell dengan topbar sticky `64px` (`100%` lebar) berisi `BrandMark` sejajar sidebar, **Network Pill**, **Role Badge** (`Belum Terhubung` / `Tidak Terdaftar` / `Authorized Issuer` / `Calon Owner` / `Owner` / `Owner · Authorized Issuer`), **ThemeToggle**, dan **Wallet Pill** EIP-6963; area kerja `<main>` terpusat `max-w-[1120px]`.
    - **Visibilitas Sidebar & Menu Berbasis Role & Jaringan Valid:**
@@ -388,38 +393,39 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
 
 ```text
 +---------------------------------------------------------------------------------------------------+
-|  (o) CertiProof        Verifikasi · Cara Kerja · Arsitektur      [Network] [Theme] [Portal ->]    |
+|  (*) CertiProof     Verifikasi · Cara Kerja · Arsitektur · Keamanan   [Net] [Theme] [Portal ->]   |
 +---------------------------------------------------------------------------------------------------+
 |                                                                                                   |
-|  1. HERO 6/6 EDITORIAL (max-w-1200px, py-16/24)                                                  |
-|  [6 cols: Newsreader 64px Headline + Subhead + CTA "Periksa Sertifikat"]   [6 cols: Proof Mockup] |
+|  1. HERO 6/6 CRYPTOGRAPHIC (max-w-1200px, py-12/20)                                               |
+|  [6 cols: Badge + Newsreader 64px + Live On-Chain Stats Pill + CTA]  [6 cols: 3D Floating Card]   |
 |                                                                                                   |
 +---------------------------------------------------------------------------------------------------+
 |  2. BAND WORKBENCH (#workbench, max-w-1200px)                                                     |
-|  [Tabs: File Sertifikat | Certificate ID / QR]                                                    |
-|  [Clean Single-Surface Panel: Dropzone Full-Click / Input ID + Semantic Mode Note di dalam tab]   |
+|  [Tabs: File Sertifikat (PDF, PNG, JPG) | Certificate ID & Scan QR]                               |
+|  [Dropzone Neon Coral + Sample Certificate Preview & Simulasi Demo Fallback terlabel]             |
 |  --> Saat hasil tersedia: 12-col Grid (7 cols CertificateResultCard | 5 cols ProofInspector Dark)  |
 +---------------------------------------------------------------------------------------------------+
-|  3. BAND 3-UP FEATURE CARDS (surface-card, gap-6)                                                 |
-|  [1. SHA-256 Lokal 100% Browser]   [2. Kontrak UUPS Imutabel]   [3. QR Code & Proof On-Demand]    |
+|  3. BAND 3-UP FEATURE CARDS (#cara-kerja, 3D dark-framed cards, gap-6)                            |
+|  [1. 100% Hash Lokal di Browser]  [2. Registry Imutabel UUPS Proxy]  [3. QR Instan & Explorer]    |
 +---------------------------------------------------------------------------------------------------+
-|  4. BAND DARK CRYPTOGRAPHIC SHOWCASE (surface-dark, 6/6 split)                                    |
-|  [Kiri: Penjelasan Verifikasi File vs ID/QR]   [Kanan: code-window-card ICertificateRegistry/Hash]|
+|  4. BAND SMART CONTRACT SHOWCASE (#arsitektur, surface-dark, Header atas + 5/7 aligned grid)     |
+|  [Header: Alur Verifikasi Kriptografis]                                                          |
+|  [Kiri 5-col: Alur 4-Tahap garis coral + box akhir emerald] [Kanan 7-col: Solidity Editor + Copy]  |
 +---------------------------------------------------------------------------------------------------+
-|  5. BAND CORAL CALLOUT (#cc785c, rounded-lg)                                                      |
-|  [Headline "Terbitkan Sertifikat Terverifikasi On-Chain" + Tombol kontras ke /issuer]              |
+|  5. BAND CALLOUT BANNER (callout-banner-bg.jpg + coral-to-dark scrim)                             |
+|  [Headline "Ingin Menerbitkan Sertifikat Digital?" + Frosted Glass Button "Buka Portal Issuer ->"]|
 +---------------------------------------------------------------------------------------------------+
-|  6. FOOTER GELAP (#141311 / #181715)                                                              |
+|  6. WEB3 FOOTER (#keamanan, #0b0a09 + Badges Solidity/Ethereum/SHA-256 + Disclaimer Blockchain)   |
 +---------------------------------------------------------------------------------------------------+
 ```
 
 ### Komponen Inti & Aturan Motion Language
 
-- **Motion Engine (`CSS + tw-animate-css`):**
-  - Gunakan **satu** animasi masuk tunggal per transisi (`animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out`) pada hasil verifikasi dan panel tab.
-  - **Dilarang** menggabungkan `grid-rows-[0fr -> 1fr]` dengan animasi keyframe anak di dalam `overflow-hidden` (*double-competing animation*).
-  - **Sinkronisasi Tab:** Penjelas semantik mode (*Integritas File* vs *Catatan ID/QR*) berada **di dalam** `TabsContent` (atau bagian langsung dari panel tab) agar beranimasi serempak, bukan berubah mendadak di luar panel.
-  - **Tactile Feedback:** Tombol memakai `active:scale-[0.98] transition-all duration-150`; area `FileDropzone` harus dapat diklik di **seluruh permukaan dashed** (`onClick`), bukan hanya tombol kecil di tengah, dengan umpan balik `hover:border-primary/70 hover:bg-surface/40` dan `data-dragging="true"` yang tegas.
+- **Motion Engine (`motion/react` `LazyMotion` + CSS + `tw-animate-css`):**
+  - Gunakan `LazyMotion` (`domAnimation`) + `MotionConfig reducedMotion="user"` di `__root.tsx` agar bundle motion ringan dan patuh `prefers-reduced-motion`.
+  - Konten *above-the-fold* (Hero) dan blok terungkap (`RevealSection`) menjaga `opacity: 1` tanpa `opacity: 0` awal yang menghambat LCP atau memicu rasio kontras semu saat audit.
+  - Gunakan **satu** animasi masuk tunggal (`animate-in fade-in-0 slide-in-from-bottom-2 duration-200 ease-out`) pada hasil verifikasi dan panel tab; hindari `transition-colors` pada pembungkus latar saat toggle tema (pakai `ThemeToggle` synchronous transition-lock di `applyThemeMode` agar tema berpindah tanpa frame abu-abu perantara).
+  - **Tactile Feedback:** Tombol memakai `active:scale-[0.98] transition-all duration-150`; area `FileDropzone` interaktif penuh dengan ikon `workbench-upload-icon.png`, border dashed neon coral, progress bar hashing lokal, dan kartu uji sertifikat sampel (`sample-certificate.jpg`) dengan penanda eksplisit `[Simulasi Demo]` bila data on-chain belum tersedia.
   - **Loading Stabil (`CLS = 0`):** Gunakan `Skeleton` proporsional saat `rpc-loading` atau `tx-confirming`.
   - **Reduced Motion Global:** Hormati `@media (prefers-reduced-motion: reduce)` dengan mematikan durasi animasi/transisi dekoratif secara global sambil menjaga indikator status & `aria-busy` tetap jelas.
 - **Cryptographic Proof Inspector & QR Code:**
@@ -439,12 +445,12 @@ Setiap alur asinkron wajib menampilkan 4 state eksplisit:
 - **Skala Lebar Kontainer:** Area publik `max-w-[1200px]` terpusat; Portal Workspace memakai app-shell penuh (sidebar `288px` menempel kiri + konten `<main>` terpusat `max-w-[1120px]`).
 - **Ritme Vertikal Editorial:** Jarak antar band publik `py-16 lg:py-24` (`64px–96px`), memberi napas seimbang ala Claude Editorial. Jarak internal di dalam workbench & form portal tetap terstruktur `24px–32px`.
 - **Tanpa Kotak Berlapis (*No Nested Card-in-Card*):** Hindari menaruh kartu berborder di dalam kartu berborder lain dengan warna bolak-balik. Pisahkan sub-bagian memakai garis tipis `border-border/70` atau variasi transparansi (`bg-surface/50` vs `bg-surface-soft`).
-- **Deep-Link QR (`?id=`) & Scroll Stability:** Saat halaman dimuat awal dengan query `?id=`, sistem otomatis memilih tab `Certificate ID / QR` dan menggulir halus ke `#workbench` sekali saja. Seluruh perubahan URL search saat pindah tab/submit/reset (`navigate({ search, replace: true, resetScroll: false })`) wajib mempertahankan posisi scroll pengguna agar tidak melompat kembali ke Hero.
+- **Deep-Link QR (`?id=`) & Scroll Stability:** Saat halaman dimuat awal dengan query `?id=`, sistem otomatis memilih tab `Certificate ID & Scan QR` dan menggulir halus ke `#workbench` sekali saja. Seluruh perubahan URL search saat pindah tab/submit/reset (`navigate({ search, replace: true, resetScroll: false })`) wajib mempertahankan posisi scroll pengguna agar tidak melompat kembali ke Hero.
 
 ## 6. Depth & Elevation
 
 Mengikuti prinsip **Color-Block First, Layered Transparency, Shadow Minimal**:
-- **Level 0 (Kanvas):** `{colors.bg}` (`#181715` Dark / `#faf9f5` Light), tanpa bayangan.
+- **Level 0 (Kanvas):** `{colors.bg}` (`#0e0d0c` Dark / `#faf9f5` Light), tanpa bayangan.
 - **Level 1 (Permukaan Interaktif):** `{colors.surface-soft}` / `bg-surface/60` + `1px solid border-border` (hover menuju `border-primary/50` & `bg-surface/90`).
 - **Level 2 (Kartu Fitur & Showcase):** `{colors.surface}` atau `{colors.surface-dark}` dengan kontras blok warna bersih.
 - **Level 3 (Modal / Sheet):** Dialog konfirmasi destruktif & mobile drawer dengan `border-border` dan bayangan halus `0 12px 32px rgba(0, 0, 0, 0.28)`.
@@ -452,8 +458,8 @@ Mengikuti prinsip **Color-Block First, Layered Transparency, Shadow Minimal**:
 ## 7. Do's and Don'ts
 
 ### Do
-- Buka aplikasi pada Warm Dark (`#181715`) sebagai default dengan `ThemeToggle` mudah dijangkau ke Warm Cream (`#faf9f5`).
-- Gunakan `#cc785c` dengan teks `#141413` pada tombol coral primer agar tetap lolos WCAG 2.2 AA di kedua tema.
+- Buka aplikasi pada Deep Cryptographic Dark (`#0e0d0c`) sebagai default dengan `ThemeToggle` mudah dijangkau ke Warm Cream (`#faf9f5`).
+- Gunakan `#d96a43` / `#f07c56` dengan teks `#141413` pada tombol coral primer agar tetap lolos WCAG 2.2 AA di kedua tema.
 - Pastikan seluruh area `FileDropzone` interaktif (klik, seret, keyboard native) tanpa membungkusnya di dalam dua kotak berborder bertumpuk.
 - Jaga quiet zone QR `#ffffff` (`p-4`) di Dark maupun Light mode.
 
@@ -462,8 +468,9 @@ Mengikuti prinsip **Color-Block First, Layered Transparency, Shadow Minimal**:
 - **Jangan** membuat *nested box-in-box* atau menumpuk banner berborder tebal sebelah kiri (`border-l-4` di atas `rounded-lg`) maupun kotak alert berwarna bertumpuk di dalam kartu hasil — pisahkan catatan ruang lingkup memakai strip garis tipis (`border-y`) dan gunakan border `1px` seragam dengan badge ikon rapi untuk panel status `REVOKED`/`EXPIRED`/`Error`.
 - **Jangan** menumpuk animasi `grid-rows-[0fr->1fr]` dengan keyframe di dalam `overflow-hidden`.
 - **Jangan** menebalkan `Newsreader` hingga `font-weight: 700`.
-- **Jangan** memakai warna `#cc785c` dengan teks putih kecil atau tautan tipis di kanvas cream terang (`#faf9f5`) tanpa penggelapan ke `#a9583e`.
+- **Jangan** memakai warna `#d96a43` atau `#4ade80` sebagai teks kecil di kanvas cream terang (`#faf9f5`) tanpa penggelapan AA ke `#b84a27` (coral teks) dan `#166534` (emerald teks).
 - **Jangan** menyamakan tampilan hasil `ID/QR` dengan `File` tanpa keterangan pembeda semantik.
+- **Jangan** menampilkan data simulasi sampel (`sample-certificate.jpg`) atau mock blockchain sebagai transaksi on-chain produksi.
 
 ## 8. Responsive Behavior & Breakpoints
 
