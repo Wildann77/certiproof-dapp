@@ -82,6 +82,7 @@ certiproof-dapp/
 │   ├── script/               # Skrip deployment & upgrade UUPS Proxy
 │   ├── test/                 # Suite unit, fuzz, invariant & upgrade test (*.t.sol)
 │   ├── lib/                  # Submodule dependensi (forge-std, OpenZeppelin Upgradeable/Upgrades)
+│   ├── broadcast/            # Receipt broadcast live (11155111); 31337/dry-run/*.recovery.lock di-ignore
 │   └── out/                  # Artefak kompilasi & ABI/storageLayout (generated)
 ├── web/                      # Workspace TanStack Start SPA (package.json, vite.config.ts, biome.json)
 │   ├── scripts/              # Otomasi sync-abi dari artefak Foundry ke gateway
@@ -99,7 +100,7 @@ certiproof-dapp/
 ├── AGENTS.md                 # Gerbang orkestrasi agen (§1–§4: toolchain, guardrails, skills, nav map)
 ├── PROMPT.md                 # Wrapper prompt eksekusi tugas (merujuk AGENTS.md §1–§4)
 ├── skills-lock.json          # Lockfile versi workspace skills
-└── .env.example              # Template env tanpa rahasia (.env lokal diabaikan via .gitignore/.gitmodules)
+└── .env.example              # Template env tanpa rahasia (.env lokal diabaikan via .gitignore)
 ```
 
 - **Anchor Symbols & Entry Points:**
@@ -156,7 +157,7 @@ certiproof-dapp/
      - `UI` koneksi EIP-6963 (`wagmi`) → `Gateway` validasi `chainId` (`31337`/`11155111`) & status peran (`isIssuer`/`owner`) → pra-cek `verifyByHash` sebelum tanda tangan penerbitan → kirim write TX (`issueCertificate`, `revokeCertificate`, `grantIssuer`, `revokeIssuer`, `transferOwnership`, `acceptOwnership`) via `Wallet Write Client` ke `ERC1967Proxy`.
   3. **Riwayat Issuer & Audit (Chunked Event Log & Batching):**
      - Tanpa indexer server dan tanpa polling berkala: `getLogs` hanya dipanggil saat halaman riwayat/audit dibuka atau refresh manual.
-     - Filter alamat `ERC1967Proxy` + event terindeks dari `VITE_DEPLOY_BLOCK` hingga `latest` (`getBlockNumber({ cacheTime: 0 })`) dalam **batch 5.000–10.000 blok** dengan *adaptive half-split* fallback jika RPC menolak lebar chunk.
+     - Filter alamat `ERC1967Proxy` + event terindeks dari `VITE_DEPLOY_BLOCK` hingga `latest` (`getBlockNumber({ cacheTime: 0 })`) dalam **batch 5.000–10.000 blok** dengan *adaptive half-split* fallback (`MIN_ADAPTIVE_CHUNK_SIZE = 100`) — node RPC target wajib mendukung rentang `eth_getLogs` memadai & histori non-pruned sejak `VITE_DEPLOY_BLOCK`.
      - Status terkini banyak `certificateId` di-batch via **Viem `multicall` (`Multicall3`) di Sepolia (`11155111`)** dan fallback **`useQueries` / `Promise.all` di Anvil (`31337`)**, memakai **`AbortSignal`** untuk pembatalan saat navigasi.
   4. **Route Code Splitting & Vite 8 Performance Boundary:**
      - Urutan plugin `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` → `viteReact()` → `tailwindcss()`, disertai `resolve: { tsconfigPaths: true }`.
@@ -190,11 +191,12 @@ certiproof-dapp/
 | Lingkungan | Target Chain (`chainId`) | Kontrak Target | Signing Method CLI | Konfigurasi Web (`VITE_*`) |
 | :--- | :--- | :--- | :--- | :--- |
 | **Local Simulation** | Anvil (`31337`) | Local `ERC1967Proxy` | Anvil local test account / Keystore | `VITE_CHAIN_ID=31337`, `VITE_RPC_URL=http://127.0.0.1:8545`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK` |
-| **Staging / Demo** | Ethereum Sepolia (`11155111`) | Sepolia `ERC1967Proxy` | Foundry Keystore (`--account`) | `VITE_CHAIN_ID=11155111`, `VITE_RPC_URL` (domain-restricted public RPC), `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL` |
+| **Staging / Demo** | Ethereum Sepolia (`11155111`) | Sepolia `ERC1967Proxy` (`0x06c73c5BFD7CA5E68cF9650E008f80FBf46abb36`, V1 `0x01Fd6849d24EC326Bb34bEa8001A5EB40887b0B4`, block `12317374`) | Foundry Keystore (`--account`) | `VITE_CHAIN_ID=11155111`, `VITE_RPC_URL` (public non-pruned RPC), `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK=12317374`, `VITE_EXPLORER_URL` |
 
 - **Configuration & Secrets Policy:**
   - `web/` melakukan validasi env `VITE_*` secara *lazy fail-fast* saat akses pertama `getGatewayConfig()` / `getWagmiConfig()` (agar prerender/rute publik tanpa env wallet tetap aman), dengan tipe `ImportMetaEnv` di `web/src/vite-env.d.ts` (`VITE_CHAIN_ID`, `VITE_RPC_URL`, `VITE_CONTRACT_ADDRESS`, `VITE_DEPLOY_BLOCK`, `VITE_EXPLORER_URL`, `VITE_LOG_CHUNK_SIZE`).
-  - `contracts/` memakai `RPC_URL`, `PROXY_ADDRESS`, serta opsional `INITIAL_OWNER` dan `ETHERSCAN_API_KEY`, plus `--account <KEYSTORE_NAME>` untuk signing.
+  - Pisahkan `RPC_URL` (Foundry CLI) dari `VITE_RPC_URL` (terekspos di SPA klien): `VITE_RPC_URL` tidak boleh memuat API key berbayar tanpa proteksi domain dan wajib memakai endpoint Sepolia non-pruned yang mendukung `eth_getLogs` sesuai `VITE_LOG_CHUNK_SIZE`.
+  - `contracts/` memakai `RPC_URL`, `PROXY_ADDRESS`, serta opsional `INITIAL_OWNER` dan `ETHERSCAN_API_KEY`, plus `--account <KEYSTORE_NAME>` untuk signing. Receipt live tercatat di `contracts/broadcast/Deploy.s.sol/11155111/run-latest.json`.
   - `.env` wajib berada di `.gitignore`; `.env.example` hanya memuat nama variabel tanpa nilai rahasia atau private key.
 
 ## 7. Crosscutting Concepts
