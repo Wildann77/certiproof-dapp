@@ -54,7 +54,7 @@ export interface RoleSummary {
     | 'Owner'
     | 'Authorized Issuer'
     | 'Calon Owner'
-    | 'Tidak Terotorisasi'
+    | 'Tidak Terdaftar'
   readonly isOwner: boolean
   readonly isIssuer: boolean
   readonly isPendingOwner: boolean
@@ -148,7 +148,7 @@ export function summarizeRoleStatus(
 
   return {
     key: 'unauthorized',
-    label: 'Tidak Terotorisasi',
+    label: 'Tidak Terdaftar',
     isOwner: false,
     isIssuer: false,
     isPendingOwner: false,
