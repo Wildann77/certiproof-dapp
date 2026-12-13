@@ -19,6 +19,7 @@ export interface ProofInspectorProps {
   readonly onLookupTx?: () => void
   readonly explorerUrl?: string
   readonly title?: string
+  readonly isDemo?: boolean
   readonly className?: string
 }
 
@@ -68,6 +69,7 @@ export function ProofInspector({
   onLookupTx,
   explorerUrl,
   title = 'Cryptographic Proof Inspector',
+  isDemo = false,
   className,
 }: ProofInspectorProps) {
   const [copiedHash, setCopiedHash] = useState(false)
@@ -134,8 +136,16 @@ export function ProofInspector({
           <h3 className="text-sm font-medium tracking-wide text-on-dark">{title}</h3>
         </div>
         <span className="inline-flex items-center gap-1.5 text-xs text-dark-accent-teal">
-          <span className="size-2 rounded-full bg-dark-success" aria-hidden="true" />
-          Verifikasi Kriptografis
+          <span
+            className={cn(
+              'size-2 rounded-full',
+              isDemo
+                ? 'bg-warning shadow-[0_0_8px_var(--warning)]'
+                : 'bg-dark-success shadow-[0_0_8px_var(--emerald-glow)]',
+            )}
+            aria-hidden="true"
+          />
+          {isDemo ? 'Simulasi Demo (Non-Chain)' : 'Verifikasi Kriptografis'}
         </span>
       </div>
 
