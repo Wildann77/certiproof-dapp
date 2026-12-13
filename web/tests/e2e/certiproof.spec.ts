@@ -141,7 +141,7 @@ test.describe
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
       await expect(page.getByText('Tanpa akun · Tanpa Wallet · Read-only')).toBeVisible()
 
-      await page.getByRole('tab', { name: 'Certificate ID / QR' }).click()
+      await page.getByRole('tab', { name: 'Certificate ID & Scan QR' }).click()
       await page.locator('#verify-certificate-id').fill('999')
       await page.getByRole('button', { name: 'Periksa Sertifikat' }).click()
 

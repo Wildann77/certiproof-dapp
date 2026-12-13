@@ -244,7 +244,16 @@ export default async function globalSetup(): Promise<() => Promise<void>> {
 
     viteProcess = spawn(
       'bunx',
-      ['vite', 'dev', '--host', '127.0.0.1', '--port', String(E2E_WEB_PORT), '--strictPort'],
+      [
+        'vite',
+        'dev',
+        '--bypass-lock',
+        '--host',
+        '127.0.0.1',
+        '--port',
+        String(E2E_WEB_PORT),
+        '--strictPort',
+      ],
       {
         cwd: WEB_DIR,
         stdio: 'pipe',

@@ -209,7 +209,7 @@ test.describe
 
       // Trigger a verification result so ProofInspector dark panel is also audited
       await page.setViewportSize({ width: 1280, height: 800 })
-      await page.getByRole('tab', { name: 'Certificate ID / QR' }).click()
+      await page.getByRole('tab', { name: 'Certificate ID & Scan QR' }).click()
       await page.locator('#verify-certificate-id').fill('999')
       await page.getByRole('button', { name: 'Periksa Sertifikat' }).click()
       await expect(page.getByTestId('verification-result')).toBeVisible({ timeout: 15_000 })
@@ -404,7 +404,7 @@ test.describe
       const fileTab = page.getByRole('tab', { name: 'File Sertifikat' })
       await fileTab.focus()
       await page.keyboard.press('ArrowRight')
-      const idTab = page.getByRole('tab', { name: 'Certificate ID / QR' })
+      const idTab = page.getByRole('tab', { name: 'Certificate ID & Scan QR' })
       await expect(idTab).toBeFocused()
       await expect(idTab).toHaveAttribute('aria-selected', 'true')
 
@@ -415,10 +415,20 @@ test.describe
       await page.keyboard.press('Enter')
       await expect(page.getByTestId('verification-result')).toBeVisible({ timeout: 15_000 })
 
-      // Mobile Sheet drawer keyboard focus & Escape focus restoration
+      // Mobile Sheet drawer keyboard focus & Escape focus restoration (requires connected authorized wallet per T037)
+      await installEip6963Wallet(page, {
+        rpcUrl,
+        initialAccount: E2E_ACCOUNTS.owner,
+        initialChainId: 31337,
+      })
       await page.setViewportSize({ width: 375, height: 812 })
       await page.goto('/issuer')
+      const connectBtn = page
+        .getByTestId('wallet-guard-disconnected')
+        .getByRole('button', { name: 'Hubungkan Wallet' })
+      await connectBtn.click()
       const drawerTrigger = page.getByRole('button', { name: 'Buka menu navigasi portal' })
+      await expect(drawerTrigger).toBeVisible({ timeout: 15_000 })
       await drawerTrigger.focus()
       await page.keyboard.press('Enter')
       const drawerDialog = page.getByRole('dialog')
@@ -435,7 +445,7 @@ test.describe
       await page.setViewportSize({ width: 640, height: 400 })
       await assertNoHorizontalOverflow(page, '/verify @ 640px (200% zoom reflow)')
       await expect(page.getByRole('tab', { name: 'File Sertifikat' })).toBeVisible()
-      await expect(page.getByRole('tab', { name: 'Certificate ID / QR' })).toBeVisible()
+      await expect(page.getByRole('tab', { name: 'Certificate ID & Scan QR' })).toBeVisible()
 
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.addStyleTag({ content: 'html { font-size: 200% !important; }' })
@@ -444,7 +454,7 @@ test.describe
       // prefers-reduced-motion: reduce
       await page.emulateMedia({ reducedMotion: 'reduce' })
       await page.goto('/verify')
-      await page.getByRole('tab', { name: 'Certificate ID / QR' }).click()
+      await page.getByRole('tab', { name: 'Certificate ID & Scan QR' }).click()
       await page.locator('#verify-certificate-id').fill('999')
       await page.getByRole('button', { name: 'Periksa Sertifikat' }).click()
       const resultCard = page.getByTestId('verification-result')
@@ -618,7 +628,7 @@ test.describe
         expect(loadedJsUrls.some((url) => url.includes('admin.lazy'))).toBe(false)
 
         // Interact with tabs & submit verify to measure CLS and real browser INP (event duration)
-        await page.getByRole('tab', { name: 'Certificate ID / QR' }).click()
+        await page.getByRole('tab', { name: 'Certificate ID & Scan QR' }).click()
         await page.getByTestId('theme-toggle').click()
 
         await page.locator('#verify-certificate-id').fill('999')
