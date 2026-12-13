@@ -330,8 +330,8 @@ export function PublicVerifyPage({
               Institusi Anda menerbitkan sertifikat digital?
             </h2>
             <p className="max-w-[54ch] text-sm leading-relaxed text-on-primary/85 sm:text-base">
-              Masuk ke Portal Issuer &amp; Super Admin dengan Wallet EIP-6963 untuk mencatat hash
-              dokumen, mengunduh QR Code, atau mengelola otorisasi penerbit.
+              Masuk ke Portal CertiProof dengan Wallet EIP-6963 untuk mencatat hash dokumen,
+              mengunduh QR Code, atau mengelola otorisasi penerbit.
             </p>
           </div>
 
