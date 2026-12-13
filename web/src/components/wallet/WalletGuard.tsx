@@ -333,6 +333,13 @@ export function WalletGuardView({
                   tidak terdaftar sebagai <strong>Authorized Issuer</strong> aktif pada kontrak
                   Proxy. Hubungi Super Admin (Owner) untuk mendapatkan otorisasi penerbitan.
                 </>
+              ) : requiredRole === 'admin' && !roleStatus.isIssuer ? (
+                <>
+                  Wallet{' '}
+                  <code className="break-all font-mono text-xs text-ink">{session.address}</code>{' '}
+                  belum memiliki role <strong>Issuer</strong>, <strong>Owner</strong>, maupun{' '}
+                  <strong>Calon Owner</strong> pada kontrak saat ini.
+                </>
               ) : (
                 <>
                   Alamat{' '}
