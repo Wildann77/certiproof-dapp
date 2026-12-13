@@ -34,12 +34,13 @@ export function AdminWorkspace({
   hideDesktopTabs = false,
   className,
 }: AdminWorkspaceProps) {
-  const defaultTab: AdminTabId =
-    !roleStatus.isOwner && roleStatus.isPendingOwner ? 'ownership' : 'issuers'
+  const isPendingOwnerOnly = !roleStatus.isOwner && roleStatus.isPendingOwner
+  const defaultTab: AdminTabId = isPendingOwnerOnly ? 'ownership' : 'issuers'
   const [internalTab, setInternalTab] = useState<AdminTabId>(defaultTab)
-  const resolvedTab = activeTab ?? internalTab
+  const resolvedTab: AdminTabId = isPendingOwnerOnly ? 'ownership' : (activeTab ?? internalTab)
 
   const handleTabChange = (nextTab: AdminTabId) => {
+    if (isPendingOwnerOnly) return
     if (activeTab === undefined) {
       setInternalTab(nextTab)
     }
@@ -53,29 +54,40 @@ export function AdminWorkspace({
       className={className}
     >
       <TabsList aria-label="Menu Super Admin" className={hideDesktopTabs ? 'lg:hidden' : undefined}>
-        <TabsTrigger value="issuers">
-          <Users className="size-4" aria-hidden="true" />
-          <span>Kelola Issuer</span>
-        </TabsTrigger>
-        <TabsTrigger value="ownership">
-          <KeyRound className="size-4" aria-hidden="true" />
-          <span>Transfer Ownership</span>
-        </TabsTrigger>
-        <TabsTrigger value="audit">
-          <ClipboardList className="size-4" aria-hidden="true" />
-          <span>Audit Semua Sertifikat</span>
-        </TabsTrigger>
+        {isPendingOwnerOnly ? (
+          <TabsTrigger value="ownership">
+            <KeyRound className="size-4" aria-hidden="true" />
+            <span>Terima Ownership</span>
+          </TabsTrigger>
+        ) : (
+          <>
+            <TabsTrigger value="issuers">
+              <Users className="size-4" aria-hidden="true" />
+              <span>Kelola Issuer</span>
+            </TabsTrigger>
+            <TabsTrigger value="ownership">
+              <KeyRound className="size-4" aria-hidden="true" />
+              <span>Transfer Ownership</span>
+            </TabsTrigger>
+            <TabsTrigger value="audit">
+              <ClipboardList className="size-4" aria-hidden="true" />
+              <span>Audit Semua Sertifikat</span>
+            </TabsTrigger>
+          </>
+        )}
       </TabsList>
 
-      <TabsContent value="issuers" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
-        <ManageIssuersPanel
-          roleStatus={roleStatus}
-          publicGateway={publicGateway}
-          walletGateway={walletGateway}
-          config={config}
-          onOpenOwnershipTab={() => handleTabChange('ownership')}
-        />
-      </TabsContent>
+      {!isPendingOwnerOnly && (
+        <TabsContent value="issuers" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
+          <ManageIssuersPanel
+            roleStatus={roleStatus}
+            publicGateway={publicGateway}
+            walletGateway={walletGateway}
+            config={config}
+            onOpenOwnershipTab={() => handleTabChange('ownership')}
+          />
+        </TabsContent>
+      )}
 
       <TabsContent value="ownership" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
         <OwnershipTransferPanel
@@ -86,14 +98,16 @@ export function AdminWorkspace({
         />
       </TabsContent>
 
-      <TabsContent value="audit" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
-        <AdminAuditTable
-          roleStatus={roleStatus}
-          publicGateway={publicGateway}
-          walletGateway={walletGateway}
-          config={config}
-        />
-      </TabsContent>
+      {!isPendingOwnerOnly && (
+        <TabsContent value="audit" className={hideDesktopTabs ? 'mt-2 lg:mt-0' : 'mt-6'}>
+          <AdminAuditTable
+            roleStatus={roleStatus}
+            publicGateway={publicGateway}
+            walletGateway={walletGateway}
+            config={config}
+          />
+        </TabsContent>
+      )}
     </Tabs>
   )
 }
