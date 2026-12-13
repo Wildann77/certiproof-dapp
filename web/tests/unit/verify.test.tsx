@@ -576,7 +576,7 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
       })
 
       // 2. Switch to ID tab -> RPC error -> retry -> REVOKED
-      activateTab(screen.getByRole('tab', { name: /certificate id \/ qr/i }))
+      activateTab(screen.getByRole('tab', { name: /certificate id & scan qr/i }))
       const idInput = screen.getByLabelText('Certificate ID')
       fireEvent.change(idInput, { target: { value: '2' } })
       fireEvent.click(screen.getByRole('button', { name: /periksa sertifikat/i }))
@@ -608,10 +608,18 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
       })
     })
 
-    it('renders Claude Editorial bands, anchor links, and ThemeToggle on PublicVerifyPage', () => {
-      renderWithQueryClient(
-        <PublicVerifyPage search={{}} gateway={createMockGateway()} config={TEST_CONFIG} />,
-      )
+    it('renders Cryptographic Dark/Light bands, live registry stats, Solidity copy, and Sample Demo flow', async () => {
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: { writeText: vi.fn().mockResolvedValue(undefined) },
+      })
+
+      const gateway = createMockGateway({
+        getTotalCertificates: vi.fn().mockResolvedValue(7n),
+        getBlockNumber: vi.fn().mockResolvedValue(42_000n),
+      })
+
+      renderWithQueryClient(<PublicVerifyPage search={{}} gateway={gateway} config={TEST_CONFIG} />)
 
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(
         /buktikan keaslian sertifikat secara instan/i,
@@ -619,8 +627,26 @@ describe('T023 & T024 Public Verification Domain & Workbench', () => {
       expect(document.getElementById('workbench')).toBeInTheDocument()
       expect(document.getElementById('cara-kerja')).toBeInTheDocument()
       expect(document.getElementById('arsitektur')).toBeInTheDocument()
+      expect(document.getElementById('keamanan')).toBeInTheDocument()
       expect(screen.getByTestId('theme-toggle')).toBeInTheDocument()
       expect(screen.queryByRole('button', { name: /wallet/i })).not.toBeInTheDocument()
+
+      await waitFor(() => {
+        expect(screen.getByText(/Tercatat On-Chain: 7 Sertifikat/i)).toBeInTheDocument()
+      })
+      expect(screen.getAllByText('Block #42,000').length).toBeGreaterThan(0)
+
+      fireEvent.click(screen.getByRole('button', { name: /salin kode/i }))
+      await waitFor(() => {
+        expect(navigator.clipboard.writeText).toHaveBeenCalled()
+        expect(screen.getByRole('button', { name: /tersalin/i })).toBeInTheDocument()
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: /uji sampel/i }))
+      await waitFor(() => {
+        expect(screen.getByTestId('demo-simulation-banner')).toBeInTheDocument()
+      })
+      expect(screen.getByText(/Simulasi Demo \(Non-Chain\)/i)).toBeInTheDocument()
     })
   })
 })

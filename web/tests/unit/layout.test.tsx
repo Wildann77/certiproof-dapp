@@ -44,7 +44,9 @@ describe('T021 Dual-Shell Layout & Provider Boundaries', () => {
       )
 
       expect(screen.getByRole('link', { name: /certiproof beranda/i })).toHaveAttribute('href', '/')
-      expect(screen.getByRole('link', { name: /^portal$/i })).toHaveAttribute('href', '/issuer')
+      expect(
+        screen.getByRole('link', { name: /portal.*buka portal issuer|buka portal issuer/i }),
+      ).toHaveAttribute('href', '/issuer')
       expect(screen.queryByRole('link', { name: /super admin/i })).not.toBeInTheDocument()
       expect(screen.getByText('Sepolia · 11155111')).toBeInTheDocument()
       expect(screen.getByText('Konten Verifikasi')).toBeInTheDocument()
