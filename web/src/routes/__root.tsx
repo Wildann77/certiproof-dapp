@@ -7,6 +7,7 @@ import {
   Scripts,
   useRouter,
 } from '@tanstack/react-router'
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react'
 import type { ReactNode } from 'react'
 import { ErrorBanner } from '@/components/ErrorBanner'
 import { THEME_BOOTSTRAP_SCRIPT } from '@/components/ThemeToggle'
@@ -24,7 +25,10 @@ export const Route = createRootRouteWithContext<RouterContext>()({
         title: 'CertiProof — Verifikasi Sertifikat Digital Terdesentralisasi',
       },
     ],
-    links: [{ rel: 'stylesheet', href: stylesUrl }],
+    links: [
+      { rel: 'icon', type: 'image/png', href: '/images/certiproof-logo.png' },
+      { rel: 'stylesheet', href: stylesUrl },
+    ],
   }),
   shellComponent: RootDocument,
   component: RootComponent,
@@ -49,7 +53,11 @@ function RootDocument({ children }: Readonly<{ children: ReactNode }>) {
         />
       </head>
       <body className="min-h-screen bg-canvas text-ink antialiased">
-        <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+        <QueryClientProvider client={queryClient}>
+          <LazyMotion features={domAnimation}>
+            <MotionConfig reducedMotion="user">{children}</MotionConfig>
+          </LazyMotion>
+        </QueryClientProvider>
         <Scripts />
       </body>
     </html>
