@@ -133,6 +133,7 @@ export interface PublicGatewayPort {
   ): Promise<readonly VerificationResult[]>
   getRoleStatus(account: Address, options?: ReadOptions): Promise<RoleStatus>
   getTotalCertificates(options?: ReadOptions): Promise<bigint>
+  getBlockNumber?(options?: ReadOptions): Promise<bigint>
   getCertificateIssuedLogs(
     params?: LogRangeParams & { readonly issuer?: Address; readonly certificateId?: bigint },
   ): Promise<readonly CertificateIssuedEvent[]>
