@@ -33,6 +33,10 @@ export default defineConfig({
               test: /[\\/]node_modules[\\/](react|react-dom|scheduler)[\\/]/,
             },
             {
+              name: 'motion-vendor',
+              test: /[\\/]node_modules[\\/](motion|framer-motion|motion-dom|motion-utils)[\\/]/,
+            },
+            {
               name: 'web3-vendor',
               test: /[\\/]node_modules[\\/](viem|wagmi|@wagmi)[\\/]/,
             },
