@@ -52,4 +52,4 @@ Baca `SKILL.md` terkait di `.agents/skills/<nama>/SKILL.md` sebelum implementasi
 | Aturan bisnis, user stories, edge cases, NFR, state machine | [PRD.md](./PRD.md) | `User Stories`, `Implementation Decisions`, `Testing Decisions`, `Logic Aplikasi` |
 | Stack terkunci, C4, batas modul, runtime, env & invariants | [ARCHITECTURE.md](./ARCHITECTURE.md) | `§1`–`§7` |
 | Token warna/tipografi (YAML), komponen UI, dual-shell, state visual, breakpoints | [DESIGN.md](./DESIGN.md) | `YAML Tokens` & `§1`–`§9` |
-| Roadmap fase, checklist ID (`T001`–`T037`), scope file, verifikasi per-task | [TASK.md](./TASK.md) | `Phase 1`–`Phase 8` |
+| Roadmap fase, checklist ID (`T001`–`T042`), scope file, verifikasi per-task | [TASK.md](./TASK.md) | `Phase 1`–`Phase 10` |
