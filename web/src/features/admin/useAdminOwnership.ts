@@ -100,7 +100,7 @@ export function useAdminOwnership({
       }
       return resolvedPublicGateway.getUpgradedLogs({ signal })
     },
-    enabled: Boolean(resolvedPublicGateway && config),
+    enabled: Boolean(resolvedPublicGateway && config && roleStatus.isOwner),
     staleTime: ADMIN_LOGS_STALE_TIME_MS,
     retry: shouldRetryGatewayQuery,
     refetchOnWindowFocus: false,
