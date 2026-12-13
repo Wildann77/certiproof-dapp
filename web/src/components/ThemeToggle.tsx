@@ -37,8 +37,17 @@ export function readStoredTheme(): ThemeMode {
 
 export function applyThemeMode(theme: ThemeMode): void {
   if (typeof document !== 'undefined') {
-    document.documentElement.classList.toggle('dark', theme === 'dark')
-    document.documentElement.style.colorScheme = theme
+    const style = document.createElement('style')
+    style.textContent =
+      '*,*::before,*::after{-webkit-transition:none!important;transition:none!important}'
+    document.head.appendChild(style)
+    try {
+      document.documentElement.classList.toggle('dark', theme === 'dark')
+      document.documentElement.style.colorScheme = theme
+      void document.documentElement.offsetHeight
+    } finally {
+      style.remove()
+    }
   }
   if (typeof window !== 'undefined') {
     try {
@@ -53,7 +62,7 @@ export interface ThemeToggleProps {
   readonly className?: string
 }
 
-/** Accessible Dark/Light theme switcher defaulting to Warm Dark (#181715) with Warm Cream (#faf9f5) toggle. */
+/** Accessible Dark/Light theme switcher defaulting to Deep Cryptographic Dark (#0e0d0c) with Warm Cream (#faf9f5) toggle. */
 export function ThemeToggle({ className }: ThemeToggleProps) {
   const [theme, setTheme] = useState<ThemeMode>('dark')
 
