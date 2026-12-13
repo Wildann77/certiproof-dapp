@@ -16,11 +16,10 @@ function resolveAdminTab(
   requestedTab: AdminTabId | undefined,
   roleStatus: RoleStatus | null,
 ): AdminTabId {
-  if (requestedTab) return requestedTab
   if (roleStatus && !roleStatus.isOwner && roleStatus.isPendingOwner) {
     return 'ownership'
   }
-  return 'issuers'
+  return requestedTab ?? 'issuers'
 }
 
 function resolveAdminNav(
