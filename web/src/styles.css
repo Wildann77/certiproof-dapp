@@ -10,25 +10,29 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
-/* Light Mode — Claude Warm Cream (#faf9f5) */
+/* Light Mode — Warm Editorial Cream (#faf9f5) with AA contrast coral & emerald */
 :root {
   color-scheme: light;
   --canvas: #faf9f5;
   --surface-soft: #f5f0e8;
   --surface: #efe9de;
   --surface-strong: #e8e0d2;
-  --surface-dark: #181715;
-  --surface-dark-soft: #1f1e1b;
-  --surface-dark-elevated: #252320;
+  --surface-dark: #0b0a09;
+  --surface-dark-soft: #12110f;
+  --surface-dark-elevated: #1c1a17;
 
-  --primary: #cc785c;
-  --primary-active: #a9583e;
+  --primary: #d96a43;
+  --primary-hover: #f07c56;
+  --primary-active: #b84a27;
   --primary-disabled: #e6dfd8;
   --on-primary: #141413;
-  --accent: #a9583e;
-  --coral: #cc785c;
+  --accent: #b84a27;
+  --coral: #d96a43;
+  --emerald: #166534;
+  --emerald-glow: #3bd882;
+  --dark-emerald: #4ade80;
   --accent-teal: #2d7d6e;
-  --dark-accent-teal: #5db8a6;
+  --dark-accent-teal: #4ade80;
   --accent-amber: #8a6200;
 
   --ink: #141413;
@@ -40,9 +44,9 @@
   --border: #e6dfd8;
   --border-soft: #ebe6df;
 
-  --success: #2f7a44;
+  --success: #166534;
   --success-soft: #edf6ef;
-  --dark-success: #5db872;
+  --dark-success: #4ade80;
   --warning: #8a6200;
   --warning-soft: #fdf6e7;
   --error: #b33636;
@@ -50,25 +54,29 @@
   --destructive-foreground: #ffffff;
 }
 
-/* Dark Mode (Default) — Claude Warm Charcoal (#181715) */
+/* Dark Mode (Default) — Deep Cryptographic Dark (#0e0d0c) */
 .dark {
   color-scheme: dark;
-  --canvas: #181715;
-  --surface-soft: #1f1e1b;
-  --surface: #252320;
-  --surface-strong: #2e2b27;
-  --surface-dark: #141311;
-  --surface-dark-soft: #1b1a17;
-  --surface-dark-elevated: #252320;
+  --canvas: #0e0d0c;
+  --surface-soft: #131210;
+  --surface: #161514;
+  --surface-strong: #201e1b;
+  --surface-dark: #0b0a09;
+  --surface-dark-soft: #12110f;
+  --surface-dark-elevated: #1c1a17;
 
-  --primary: #cc785c;
-  --primary-active: #a9583e;
+  --primary: #d96a43;
+  --primary-hover: #f07c56;
+  --primary-active: #c25732;
   --primary-disabled: #2e2b27;
   --on-primary: #141413;
-  --accent: #cc785c;
-  --coral: #cc785c;
-  --accent-teal: #5db8a6;
-  --dark-accent-teal: #5db8a6;
+  --accent: #d96a43;
+  --coral: #d96a43;
+  --emerald: #4ade80;
+  --emerald-glow: #3bd882;
+  --dark-emerald: #4ade80;
+  --accent-teal: #4ade80;
+  --dark-accent-teal: #4ade80;
   --accent-amber: #e8a55a;
 
   --ink: #faf9f5;
@@ -78,11 +86,11 @@
   --on-dark-soft: #a09d96;
 
   --border: #2e2b27;
-  --border-soft: #252320;
+  --border-soft: #211f1c;
 
-  --success: #5db872;
-  --success-soft: #1a2b1e;
-  --dark-success: #5db872;
+  --success: #4ade80;
+  --success-soft: #102819;
+  --dark-success: #4ade80;
   --warning: #e8a55a;
   --warning-soft: #2d2414;
   --error: #e06c6c;
@@ -100,11 +108,15 @@
   --color-surface-dark-elevated: var(--surface-dark-elevated);
 
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-active: var(--primary-active);
   --color-primary-disabled: var(--primary-disabled);
   --color-on-primary: var(--on-primary);
   --color-accent: var(--accent);
   --color-coral: var(--coral);
+  --color-emerald: var(--emerald);
+  --color-emerald-glow: var(--emerald-glow);
+  --color-dark-emerald: var(--dark-emerald);
   --color-accent-teal: var(--accent-teal);
   --color-dark-accent-teal: var(--dark-accent-teal);
   --color-accent-amber: var(--accent-amber);
