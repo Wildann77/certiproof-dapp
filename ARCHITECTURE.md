@@ -14,14 +14,14 @@
   - *Zero-Wallet Public Verify* → Pemisahan `web/src/lib/gateway/public.ts` dari `wallet.ts` + lazy route splitting `/issuer` & `/admin`.
   - *RPC Quota & Latency Efficiency* → Verifikasi awal 1-RPC (`verifyByHash`/`verifyById`), chunked `getLogs` (5.000–10.000 blok + *adaptive half-split*), `Multicall3` (Sepolia) / `Promise.all` (Anvil), `AbortSignal`, dan tiered `staleTime` tanpa polling otomatis.
   - *Contract Upgradeability & Security* → Proxy dua lapis `ERC1967Proxy` + `UUPSUpgradeable` + `Ownable2StepUpgradeable` + ERC-7201 namespaced storage + `_disableInitializers()`.
-  - *SPA Core Web Vitals* → Vite 8 Rolldown chunk grouping (`react-vendor`, `web3-vendor`), `React.lazy()` untuk komponen berat, target `LCP <= 2.5s`, `INP <= 100ms`, `CLS <= 0.1`.
+  - *SPA Core Web Vitals* → Vite 8 Rolldown chunk grouping (`react-vendor`, `motion-vendor`, `web3-vendor`), `React.lazy()` untuk komponen berat, target `LCP <= 2.5s`, `INP <= 100ms`, `CLS <= 0.1`.
 
 | Layer | Technology & Locked Version | Role / Rationale |
 | :--- | :--- | :--- |
 | **Package Manager & Web Runtime** | Bun (`bun install`, `bun run`, `bunx`) | Package manager cepat dan script runner lokal (`sync:abi`, dev, test). |
 | **Frontend Framework & Router** | `@tanstack/react-start` `^1.170.1`, `@tanstack/react-router` `^1.171.0`, React `^19.3.1`, TypeScript `^7.0.2` (`strict`) | SPA mode (`spa: { enabled: true }`) dengan file-based routing, `validateSearch`, dan `.lazy.tsx` code-splitting. |
 | **Bundler & Build Toolchain** | Vite `^8.0.0` (Rolldown + Oxc), `@vitejs/plugin-react` `^6.3.1` | Bundling SPA cepat tanpa Babel/React Compiler, chunk isolation, dev server port `5173`. |
-| **UI Styling & Primitives** | Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), `tw-animate-css` `^1.4.0`, `shadcn/ui` (`new-york`, unified `radix-ui` `^1.8.4`), `lucide-react` `^1.89.0`, `@fontsource/{inter,newsreader,jetbrains-mono}` `^5.3.1` | Token desain editorial terisolasi lokal (tanpa CDN font eksternal) dan aksesibilitas WCAG 2.2 AA. |
+| **UI Styling & Primitives** | Tailwind CSS `^4.3.5` (`@tailwindcss/vite`), `tw-animate-css` `^1.4.0`, `motion` `^15.0.2` (`LazyMotion` + `MotionConfig`), `shadcn/ui` (`new-york`, unified `radix-ui` `^1.8.4`), `lucide-react` `^1.89.0`, `@fontsource/{inter,newsreader,jetbrains-mono}` `^5.3.1` | Token desain Deep Cryptographic Dark + Light terisolasi lokal (tanpa CDN font eksternal), animasi `reducedMotion="user"`, dan aksesibilitas WCAG 2.2 AA. |
 | **Client Hashing & QR** | Web Crypto API (`crypto.subtle`), `qrcode.react` `^4.2.0` | Hashing SHA-256 deterministik di browser dan generasi QR SVG/Canvas lokal. |
 | **Web3 Gateway & State** | `viem` `^2.58.10`, `wagmi` `^2.19.5` (`ssr: false`, EIP-6963), `@tanstack/react-query` `^5.108.7` | Pemisahan Public Read vs Wallet Write client, deteksi multi-wallet EIP-6963, dan cache state on-chain terstruktur. |
 | **Smart Contract Toolchain** | Foundry (`forge`, `anvil`, `cast`), Solidity `^0.8.28` (`solc = "0.8.28"`, `evm_version = "cancun"`, optimizer `200`) | Kompilasi, simulasi Anvil lokal, serta unit/fuzz/invariant/upgrade testing (`--ffi`). |
@@ -84,7 +84,8 @@ certiproof-dapp/
 │   ├── lib/                  # Submodule dependensi (forge-std, OpenZeppelin Upgradeable/Upgrades)
 │   ├── broadcast/            # Receipt broadcast live (11155111); 31337/dry-run/*.recovery.lock di-ignore
 │   └── out/                  # Artefak kompilasi & ABI/storageLayout (generated)
-├── web/                      # Workspace TanStack Start SPA (package.json, vite.config.ts, biome.json)
+├── web/                      # Workspace TanStack Start SPA (package.json, vite.config.ts, biome.json, vercel.json)
+│   ├── public/images/        # 8 aset visual statis teroptimasi (logo, hero 3D, workbench, feature cards, callout)
 │   ├── scripts/              # Otomasi sync-abi dari artefak Foundry ke gateway
 │   ├── src/
 │   │   ├── routes/           # File-based routes & split kritis/lazy (routeTree.gen.ts generated)
@@ -96,7 +97,7 @@ certiproof-dapp/
 ├── PRD.md                    # Single Source of Truth aturan bisnis, user stories, skema on-chain & NFR
 ├── ARCHITECTURE.md           # Dokumen arsitektur teknis makro ini (§1–§7)
 ├── DESIGN.md                 # Sistem desain YAML tokens, tema editorial, komponen & wireframe (§1–§9)
-├── TASK.md                   # Checklist eksekusi bertahap (Phase 1–7, T001–T036)
+├── TASK.md                   # Checklist eksekusi bertahap (Phase 1–10, T001–T042)
 ├── AGENTS.md                 # Gerbang orkestrasi agen (§1–§4: toolchain, guardrails, skills, nav map)
 ├── PROMPT.md                 # Wrapper prompt eksekusi tugas (merujuk AGENTS.md §1–§4)
 ├── skills-lock.json          # Lockfile versi workspace skills
@@ -150,7 +151,8 @@ certiproof-dapp/
 
 - **Critical Flows (Read / Write / Event / Chunking):**
   1. **Verifikasi Publik (Public Read Flow — Zero Wallet):**
-     - *Via File:* `UI` → `Hasher` (`crypto.subtle.digest('SHA-256')` → `bytes32`) → `Gateway Public Read Client` → `verifyByHash(hash)` pada `ERC1967Proxy` → `UI` tampilkan status (`VALID | REVOKED | EXPIRED | NOT_FOUND`) + kecocokan hash.
+     - *Live Registry Stats:* `PublicVerifyPage` membaca `getTotalCertificates()` dan `getBlockNumber()` via `PublicGatewayPort` tanpa Wallet (`retry: false`, tanpa polling).
+     - *Via File:* `UI` → `Hasher` (`crypto.subtle.digest('SHA-256')` → `bytes32`) → `Gateway Public Read Client` → `verifyByHash(hash)` pada `ERC1967Proxy` → `UI` tampilkan status (`VALID | REVOKED | EXPIRED | NOT_FOUND`) + kecocokan hash. (Tombol *Uji Sampel* menghitung SHA-256 lokal atas `sample-certificate.jpg` dan memakai penanda `[Simulasi Demo]` bila catatan on-chain belum tersedia).
      - *Via ID / QR:* Scan QR → `/verify?id=<certificateId>` (divalidasi runtime `validateSearch`) → `verifyById(id)` tanpa Wallet → `UI` tegaskan verifikasi ID ≠ verifikasi integritas file biner.
      - *Efisiensi 1-RPC + TX Proof On-Demand:* Verifikasi awal hanya 1 panggilan kontrak; scan chunked `getLogs` (`CertificateIssued`/`CertificateRevoked`) hanya jalan jika user klik `Cari Bukti TX`.
   2. **Penerbitan & Pencabutan (Wallet Write Flow):**
@@ -162,7 +164,7 @@ certiproof-dapp/
   4. **Route Code Splitting & Vite 8 Performance Boundary:**
      - Urutan plugin `web/vite.config.ts`: `tanstackStart({ spa: { enabled: true } })` → `viteReact()` → `tailwindcss()`, disertai `resolve: { tsconfigPaths: true }`.
      - Rute `/`, `/verify` hanya memuat `@/lib/gateway/public`; `/issuer` & `/admin` memakai pasangan kritis `createFileRoute` (`issuer.tsx`/`admin.tsx` untuk `validateSearch` + `pendingComponent: PortalRoutePending`) + `createLazyFileRoute` (`issuer.lazy.tsx`/`admin.lazy.tsx` berisi `GatewayWalletProvider`, `PortalWorkspaceFrame`, `IssuerWorkspace`/`AdminWorkspace`; `__root.tsx` tidak di-split); komponen berat (`qrcode.react`, panel wallet) dimuat via `React.lazy()` + `Suspense`.
-     - `build.rolldownOptions.output.codeSplitting.groups` memisahkan chunk `react-vendor` & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`.
+     - `build.rolldownOptions.output.codeSplitting.groups` memisahkan chunk `react-vendor`, `motion-vendor`, & `web3-vendor` (`viem`/`wagmi`), target `baseline-widely-available`, `sourcemap: false` di prod, `chunkSizeWarningLimit: 500`.
 
 - **State, Cache & Persistence Boundaries:**
   - **Authoritative Store & 4-Layer State Ownership:**
@@ -185,7 +187,7 @@ certiproof-dapp/
 ## 6. Deployment View & Environment Policy
 *(arc42 §7)*
 
-- **Runtime Topology:** Bundel SPA statis (`web/dist/client/` dengan SPA shell `/_shell.html` dan content-hashed `assets/`) berjalan sepenuhnya di browser klien, berkomunikasi langsung via JSON-RPC ke node EVM target (`Anvil` lokal atau RPC publik Sepolia yang dibatasi domain). Kontrak dideploy ke EVM sebagai `ERC1967Proxy` + kontrak implementasi.
+- **Runtime Topology:** Bundel SPA statis (`web/dist/client/` dengan SPA shell `/_shell.html` dan content-hashed `assets/`) berjalan sepenuhnya di browser klien, berkomunikasi langsung via JSON-RPC ke node EVM target (`Anvil` lokal atau RPC publik Sepolia yang dibatasi domain). Hosting statis Vercel (`web/vercel.json`, Root Directory `web`) melayani `dist/client/` dengan `framework: null`, `outputDirectory: "dist/client"`, dan SPA fallback rewrite `/(.*)` → `/_shell.html`. Kontrak dideploy ke EVM sebagai `ERC1967Proxy` + kontrak implementasi.
 - **Environment Parity:**
 
 | Lingkungan | Target Chain (`chainId`) | Kontrak Target | Signing Method CLI | Konfigurasi Web (`VITE_*`) |
