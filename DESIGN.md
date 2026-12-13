@@ -374,9 +374,15 @@ Seluruh komponen dibangun di atas primitif **`shadcn/ui` (`new-york`, unified `r
    - Header `64px` terpusat `max-w-[1200px]`:
      - Kiri: `BrandMark` (radial seal + wordmark `Newsreader`).
      - Tengah (desktop): tautan jangkar ringan `Verifikasi` (`#workbench`), `Cara Kerja` (`#cara-kerja`), `Arsitektur` (`#arsitektur`).
-     - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal Issuer / Admin** (`/issuer`, disingkat `Portal` di bawah `1024px` agar tidak overflow di `375px`/`768px`). **Dilarang** menampilkan tombol *Connect Wallet* di halaman publik.
+     - Kanan: **Network Pill** (read-only), **ThemeToggle** (`44×44px`), dan tautan tombol **Portal** (`/issuer`). **Dilarang** menampilkan tombol *Connect Wallet* maupun tautan *Super Admin* di header atau footer halaman publik.
 2. **Portal Workspace Shell (`/issuer`, `/admin`):**
-   - Full-width app shell dengan topbar sticky `64px` (`100%` lebar) berisi `BrandMark` sejajar sidebar, **Network Pill**, **Role Badge**, **ThemeToggle**, dan **Wallet Pill** EIP-6963; sidebar kiri menempel penuh di tepi kiri (`288px`, `{colors.surface-soft}`) dengan label penuh + sub-baris lock hint (`Khusus Owner`/`Perlu Issuer`) + ikon `Lock` di kanan agar tidak terpotong; area kerja `<main>` terpusat `max-w-[1120px]`. Di desktop (`>= 1024px`), tab switcher duplikat di `<main>` disembunyikan (`lg:hidden`) karena navigasi ditangani sidebar.
+   - Full-width app shell dengan topbar sticky `64px` (`100%` lebar) berisi `BrandMark` sejajar sidebar, **Network Pill**, **Role Badge** (`Belum Terhubung` / `Tidak Terdaftar` / `Authorized Issuer` / `Calon Owner` / `Owner` / `Owner · Authorized Issuer`), **ThemeToggle**, dan **Wallet Pill** EIP-6963; area kerja `<main>` terpusat `max-w-[1120px]`.
+   - **Visibilitas Sidebar & Menu Berbasis Role & Jaringan Valid:**
+     - *Belum terhubung*, *salah jaringan*, atau *wallet tidak terdaftar*: **Sidebar kiri (`288px`) dan drawer seluler disembunyikan total**; dashboard diblokir oleh `WalletGuard` dan topbar hanya menampilkan identitas jaringan, badge status (`Belum Terhubung` / `Tidak Terdaftar`), serta aksi koneksi / pindah jaringan.
+     - *Authorized Issuer valid* (`isIssuer` di jaringan target): hanya menampilkan grup **Portal Issuer** (`Terbitkan Sertifikat`, `Riwayat Saya`); grup **Super Admin** tidak ditampilkan.
+     - *Calon Owner valid* (`isPendingOwner && !isOwner` di jaringan target): hanya menampilkan grup **Super Admin** dengan satu opsi **Terima Ownership** (`/admin?tab=ownership`); tab/menu `Kelola Issuer`, `Audit Semua Sertifikat`, serta `Riwayat Upgrade Kontrak UUPS` disembunyikan total.
+     - *Owner aktif valid* (`isOwner` di jaringan target): menampilkan grup **Super Admin** penuh (`Kelola Issuer`, `Transfer Ownership`, `Audit Semua Sertifikat`), dan grup **Portal Issuer** hanya jika juga terdaftar `isIssuer`.
+     - Di desktop (`>= 1024px`), tab switcher duplikat di `<main>` disembunyikan (`lg:hidden`) karena navigasi ditangani sidebar.
 
 ### Wireframe Halaman Publik (`/`, `/verify`)
 
